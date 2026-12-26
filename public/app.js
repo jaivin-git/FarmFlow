@@ -219,7 +219,7 @@ function toggleTheme(event) {
     if (!reducedMotion) {
       root.classList.add('theme-fade');
       applyTheme(next, true, false);
-      setTimeout(() => root.classList.remove('theme-fade'), 380);
+      setTimeout(() => root.classList.remove('theme-fade'), 620);
     } else {
       applyTheme(next, true, true);
     }
@@ -262,8 +262,8 @@ function toggleTheme(event) {
         ]
       },
       {
-        duration: 540,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        duration: 900,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
         pseudoElement: '::view-transition-new(root)'
       }
     );

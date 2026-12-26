@@ -4028,11 +4028,11 @@ html.theme-fade *,
 html.theme-fade *::before,
 html.theme-fade *::after {
   transition:
-    background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    fill 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    stroke 340ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color 560ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 560ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 560ms cubic-bezier(0.4, 0, 0.2, 1),
+    fill 560ms cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 560ms cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 /* Tactile spring motion on the Sun / Moon button icon */
@@ -4040,10 +4040,10 @@ html.theme-fade *::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 680ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .theme-icon.pop {
-  animation: themeIconPop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: themeIconPop 680ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes themeIconPop {
   0% { transform: rotate(-110deg) scale(0.62); opacity: 0.4; }
