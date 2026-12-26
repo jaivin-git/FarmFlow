@@ -77,6 +77,12 @@ function hydrateIcons() {
   document.querySelectorAll('.pw-toggle').forEach(el => {
     if (!el.innerHTML.trim()) el.innerHTML = ico('eye');
   });
+  document.querySelectorAll('.mode-ico-farmer').forEach(el => {
+    el.innerHTML = ico('sprout');
+  });
+  document.querySelectorAll('.mode-ico-tech').forEach(el => {
+    el.innerHTML = ico('sliders');
+  });
 }
 
 function weatherIconName(cond) {
@@ -88,6 +94,10 @@ function weatherIconName(cond) {
 
 // ==================== GLOBAL STATE ====================
 let currentRole = 'farmer';
+let adminSetupRequired = false;
+let authRole = null;       // 'farmer' | 'admin'
+let interfaceMode = 'farmer'; // 'farmer' | 'technical'
+let previewFarmerId = null;
 let editingFarmerId = null;
 let editingPlotId = null;
 let pwTargetFarmerId = null;
@@ -118,16 +128,16 @@ function isDarkMode() {
 function chartPalette() {
   const dark = isDarkMode();
   return {
-    text: dark ? '#edf4ef' : '#102016',
-    muted: dark ? '#8ea596' : '#5b6e61',
-    grid: dark ? 'rgba(255,255,255,0.08)' : 'rgba(16,32,22,0.07)',
-    surface: dark ? '#0f1e16' : '#ffffff',
-    green: dark ? '#22c55e' : '#0e5a36',
-    greenBright: dark ? '#4ade80' : '#16a34a',
-    sky: dark ? '#38bdf8' : '#0284c7',
-    gold: dark ? '#fbbf24' : '#d97706',
-    danger: dark ? '#f87171' : '#dc2626',
-    neutral: dark ? '#475569' : '#94a3b8'
+    text: dark ? '#f3f1ec' : '#141917',
+    muted: dark ? '#919e98' : '#59635d',
+    grid: dark ? 'rgba(255,255,255,0.07)' : 'rgba(20,25,23,0.07)',
+    surface: dark ? '#131917' : '#ffffff',
+    green: dark ? '#38c698' : '#0f5243',
+    greenBright: dark ? '#45cf9f' : '#0f6b4b',
+    sky: dark ? '#4db8ee' : '#0b6291',
+    gold: dark ? '#f5b942' : '#9a4e06',
+    danger: dark ? '#f57a73' : '#c42b2b',
+    neutral: dark ? '#4c5753' : '#9aa39e'
   };
 }
 
@@ -137,8 +147,18 @@ function initTheme() {
   applyTheme(saved || (prefersDark ? 'dark' : 'light'), false);
 }
 
-function applyTheme(theme, reRender = true) {
-  document.documentElement.setAttribute('data-theme', theme);
+let chartThemeInstant = false;
+
+function chartAnimOption() {
+  return chartThemeInstant ? { duration: 0 } : { duration: 420, easing: 'easeOutQuart' };
+}
+
+function applyTheme(theme, reRender = true, snap = false) {
+  const root = document.documentElement;
+  if (snap) {
+    root.classList.add('theme-switching');
+  }
+  root.setAttribute('data-theme', theme);
   localStorage.setItem('farmflow_theme', theme);
   const dark = theme === 'dark';
 
@@ -147,32 +167,111 @@ function applyTheme(theme, reRender = true) {
     if (!btn) return;
     const iconEl = btn.querySelector('.theme-icon');
     const labelEl = btn.querySelector('.theme-label');
-    if (iconEl) iconEl.innerHTML = ico(dark ? 'sun' : 'moon');
+    if (iconEl) {
+      iconEl.innerHTML = ico(dark ? 'sun' : 'moon');
+      if (reRender) {
+        iconEl.classList.remove('pop');
+        void iconEl.offsetWidth;
+        iconEl.classList.add('pop');
+      }
+    }
     if (labelEl) labelEl.textContent = dark ? 'Light' : 'Dark';
     btn.title = dark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
   });
 
   if (reRender) {
-    if (lastDashboardData) {
-      renderCropChart(lastDashboardData.crop_distribution || {});
-      renderSatisfactionChart(lastDashboardData.recent_history || []);
+    chartThemeInstant = true;
+    try {
+      if (lastDashboardData) {
+        renderCropChart(lastDashboardData.crop_distribution || {});
+        renderSatisfactionChart(lastDashboardData.recent_history || []);
+      }
+      if (lastIrrResult && document.getElementById('irrigation-results')?.style.display !== 'none') {
+        renderIrrResultChart(lastIrrResult.rows);
+      }
+      if (lastCompareResult && document.getElementById('compare-results')?.style.display !== 'none') {
+        renderCompareChart(lastCompareResult.performance);
+      }
+      if (lastSimResult && document.getElementById('sim-results')?.style.display !== 'none') {
+        renderSimTrendChart(lastSimResult.epochs);
+      }
+    } finally {
+      chartThemeInstant = false;
     }
-    if (lastIrrResult && document.getElementById('irrigation-results')?.style.display !== 'none') {
-      renderIrrResultChart(lastIrrResult.rows);
-    }
-    if (lastCompareResult && document.getElementById('compare-results')?.style.display !== 'none') {
-      renderCompareChart(lastCompareResult.performance);
-    }
-    if (lastSimResult && document.getElementById('sim-results')?.style.display !== 'none') {
-      renderSimTrendChart(lastSimResult.epochs);
-    }
+  }
+
+  if (snap) {
+    // Allow snapshot to commit cleanly before removing guard
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
   }
 }
 
-function toggleTheme() {
+let themeTransitionBusy = false;
+
+function toggleTheme(event) {
+  if (themeTransitionBusy) return;
   const next = isDarkMode() ? 'light' : 'dark';
-  applyTheme(next, true);
-  toast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} theme`, 'info');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fallback for browsers without View Transitions API or reduced motion preference
+  if (!document.startViewTransition || reducedMotion) {
+    const root = document.documentElement;
+    if (!reducedMotion) {
+      root.classList.add('theme-fade');
+      applyTheme(next, true, false);
+      setTimeout(() => root.classList.remove('theme-fade'), 380);
+    } else {
+      applyTheme(next, true, true);
+    }
+    return;
+  }
+
+  // Locate exact radial ripple origin from click or visible toggle button
+  let x = window.innerWidth - 90;
+  let y = 32;
+  const btn = event?.currentTarget
+    || ['theme-toggle-admin', 'theme-toggle-farmer', 'theme-toggle-login']
+      .map(id => document.getElementById(id))
+      .find(el => el && el.offsetParent !== null);
+
+  if (btn) {
+    const rect = btn.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  } else if (event && typeof event.clientX === 'number') {
+    x = event.clientX;
+    y = event.clientY;
+  }
+
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  themeTransitionBusy = true;
+  const transition = document.startViewTransition(() => {
+    applyTheme(next, true, true);
+  });
+
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${maxRadius}px at ${x}px ${y}px)`
+        ]
+      },
+      {
+        duration: 540,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        pseudoElement: '::view-transition-new(root)'
+      }
+    );
+  }).catch(() => {});
+
+  transition.finished.finally(() => {
+    themeTransitionBusy = false;
+  });
 }
 
 // ==================== TOAST & CONFIRM MODAL ====================
@@ -288,13 +387,44 @@ function switchRole(role) {
 function quickFillFarmer() {
   document.getElementById('farmer-id-input').value = 'JAI101';
   document.getElementById('farmer-pass-input').value = 'jaivin';
-  toast('Demo farmer credentials filled (JAI101)', 'info');
+  document.getElementById('farmer-error').style.display = 'none';
+  toast('Demo farmer credentials filled (JAI101 / jaivin)', 'info');
 }
 
 function quickFillAdmin() {
   document.getElementById('admin-user-input').value = 'jaivin';
   document.getElementById('admin-pass-input').value = 'jaivin';
-  toast('Demo coordinator credentials filled (jaivin)', 'info');
+  document.getElementById('admin-error').style.display = 'none';
+  toast('Demo coordinator credentials filled (jaivin / jaivin)', 'info');
+}
+
+function focusLoginCard(event, role = null) {
+  if (event) event.preventDefault();
+  if (role === 'farmer' || role === 'admin') switchRole(role);
+  const card = document.getElementById('auth-card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => {
+    const inp = document.getElementById(currentRole === 'admin' ? 'admin-user-input' : 'farmer-id-input');
+    if (inp) inp.focus({ preventScroll: true });
+  }, 320);
+}
+
+function initLandingReveals() {
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('in-view'));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
 }
 
 async function loadLoginTelemetryPreview() {
@@ -302,10 +432,12 @@ async function loadLoginTelemetryPreview() {
   if (!tel || tel.error) return;
   const wEl = document.getElementById('ltc-weather');
   const sEl = document.getElementById('ltc-soc');
+  const vEl = document.getElementById('ltc-volt');
   const gEl = document.getElementById('ltc-gen');
   const pEl = document.getElementById('ltc-status');
   if (wEl) wEl.textContent = tel.weather || 'Online';
   if (sEl) sEl.textContent = `${tel.battery_soc_pct ?? '--'}%`;
+  if (vEl) vEl.textContent = `${tel.battery_voltage ?? '--'} V`;
   if (gEl) gEl.textContent = `${Number(tel.solar_generation_watts ?? 0).toLocaleString()} W`;
   if (pEl) {
     pEl.textContent = tel.pump_interlock_safe ? 'Safe' : 'Locked';
@@ -328,7 +460,7 @@ async function farmerLogin() {
   btn.textContent = 'Signing in…';
   const res = await api('/api/auth/farmer/login', 'POST', { farmerId: id, password: pw });
   btn.disabled = false;
-  btn.textContent = 'Sign in to Field Portal';
+  btn.textContent = 'Open Farmer Mode';
   if (res.ok) {
     showFarmer(res.name);
   } else {
@@ -344,7 +476,7 @@ async function adminLogin() {
   const btn = document.getElementById('admin-login-btn');
   errEl.style.display = 'none';
 
-  const isSetup = document.getElementById('admin-setup-note').style.display !== 'none';
+  const isSetup = adminSetupRequired;
   if (isSetup) {
     const confirmPw = document.getElementById('admin-confirm-input').value;
     if (!username) {
@@ -374,7 +506,7 @@ async function adminLogin() {
   btn.textContent = 'Signing in…';
   const res = await api('/api/auth/admin/login', 'POST', { username, password });
   btn.disabled = false;
-  btn.textContent = isSetup ? 'Create Admin Account' : 'Sign in as Coordinator';
+  btn.textContent = isSetup ? 'Create Admin Account' : 'Open Edge Coordinator';
   if (res.ok) {
     showAdmin(res.username || username);
   } else {
@@ -389,6 +521,10 @@ async function logout() {
     isSpeaking = false;
   }
   await api('/api/auth/logout', 'POST');
+  authRole = null;
+  previewFarmerId = null;
+  currentFarmerProfile = null;
+  document.documentElement.removeAttribute('data-interface');
   document.querySelectorAll('#login-page input').forEach(i => i.value = '');
   document.getElementById('notif-drawer').classList.remove('open');
   toggleSidebar(false);
@@ -399,10 +535,57 @@ async function logout() {
 function showPage(id) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  const stack = document.getElementById('toast-stack');
+  if (stack && id !== 'login-page') stack.innerHTML = '';
+}
+
+function syncModeButtons() {
+  document.documentElement.setAttribute('data-interface', interfaceMode);
+  document.querySelectorAll('.mode-switch-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === interfaceMode);
+  });
+  const coordSwitch = document.getElementById('farmer-coord-switch');
+  if (coordSwitch) {
+    coordSwitch.style.display = authRole === 'admin' ? 'inline-flex' : 'none';
+  }
+}
+
+async function switchInterfaceMode(mode) {
+  if (mode !== 'farmer' && mode !== 'coordinator') return;
+
+  // Strict role separation: Farmers cannot access Edge Coordinator view
+  if (authRole !== 'admin') {
+    interfaceMode = 'farmer';
+    syncModeButtons();
+    showPage('farmer-page');
+    toast('Edge Coordinator access is restricted to coordinator accounts.', 'warning');
+    return;
+  }
+
+  interfaceMode = mode;
+  syncModeButtons();
+  document.getElementById('notif-drawer')?.classList.remove('open');
+  toggleSidebar(false);
+
+  if (mode === 'coordinator') {
+    showPage('admin-page');
+    loadDashboard();
+    toast('Switched to Edge Coordinator', 'info');
+  } else {
+    const fName = document.getElementById('admin-username-display')?.textContent || 'Coordinator';
+    document.getElementById('farmer-username-display').textContent = fName;
+    document.getElementById('farmer-avatar').textContent = initials(fName);
+    showPage('farmer-page');
+    await loadFarmerPortal();
+    toast('Previewing Farmer Mode', 'info');
+  }
 }
 
 function showAdmin(username) {
+  authRole = 'admin';
   currentRole = 'admin';
+  interfaceMode = 'coordinator';
+  syncModeButtons();
   document.getElementById('admin-username-display').textContent = username;
   const av = document.getElementById('admin-avatar');
   if (av) av.textContent = initials(username);
@@ -413,7 +596,10 @@ function showAdmin(username) {
 }
 
 function showFarmer(name) {
+  authRole = 'farmer';
   currentRole = 'farmer';
+  interfaceMode = 'farmer';
+  syncModeButtons();
   document.getElementById('farmer-username-display').textContent = name;
   const av = document.getElementById('farmer-avatar');
   if (av) av.textContent = initials(name);
@@ -456,7 +642,8 @@ async function loadNotifications() {
   if (!data || data.error) return;
 
   const count = data.unreadCount || 0;
-  const badgeId = currentRole === 'admin' ? 'admin-notif-count' : 'farmer-notif-count';
+  // Logged-in user: keep mode sync on notification clicks for admin
+  const badgeId = authRole === 'admin' ? 'admin-notif-count' : 'farmer-notif-count';
   const countEl = document.getElementById(badgeId);
   if (countEl) {
     countEl.textContent = count > 99 ? '99+' : String(count);
@@ -644,7 +831,7 @@ async function loadDashboard() {
         <span class="stat-icon sky">${ico('droplets')}</span>
       </div>
       <div class="stat-value">${Number(data.est_daily_need_litres || 0).toLocaleString()}<span class="stat-unit">L/day</span></div>
-      <div class="stat-sub">FAO-56 Penman-Monteith ETc</div>
+      <div class="stat-sub">${(Number(data.est_daily_need_litres || 0) === 0 && data.solar_telemetry?.weather === 'Rainy') ? 'Rainfall covers today\'s ETc' : 'FAO-56 Penman-Monteith ETc'}</div>
     </div>
     <div class="stat-card">
       <div class="stat-card-top">
@@ -772,7 +959,9 @@ function renderCropChart(dist) {
   const labels = Object.keys(dist || {});
   const values = Object.values(dist || {});
   const total = values.reduce((a, b) => a + b, 0);
-  const colors = ['#16a34a', '#0284c7', '#d97706', '#8b5cf6', '#0d9488', '#dc2626', '#65a30d'];
+  const colors = isDarkMode()
+    ? ['#38c698', '#4db8ee', '#f5b942', '#b39ddb', '#4fd1c5', '#f57a73', '#a7d158']
+    : ['#0f5243', '#0b6291', '#c06a07', '#6c4d9e', '#0f766e', '#c42b2b', '#5d7c1e'];
 
   const badge = document.getElementById('crop-total-badge');
   if (badge) badge.textContent = `${total} Plot${total === 1 ? '' : 's'}`;
@@ -807,6 +996,7 @@ function renderCropChart(dist) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: chartAnimOption(),
           cutout: '66%',
           plugins: {
             legend: {
@@ -896,6 +1086,7 @@ function renderSatisfactionChart(history) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: chartAnimOption(),
           scales: {
             y: { min: 0, max: 100, ticks: { color: p.muted, callback: v => v + '%' }, grid: { color: p.grid }, border: { display: false } },
             x: { ticks: { color: p.muted }, grid: { display: false }, border: { display: false } }
@@ -1423,6 +1614,7 @@ function renderIrrResultChart(rows) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: chartAnimOption(),
       scales: {
         y: { ticks: { color: p.muted, callback: v => Number(v).toLocaleString() + ' L' }, grid: { color: p.grid }, border: { display: false } },
         x: { ticks: { color: p.muted }, grid: { display: false }, border: { display: false } }
@@ -1505,6 +1697,7 @@ function renderCompareChart(perf) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: chartAnimOption(),
       scales: {
         y: { min: 0, max: 100, ticks: { color: p.muted, callback: v => v + '%' }, grid: { color: p.grid }, border: { display: false } },
         x: { ticks: { color: p.muted }, grid: { display: false }, border: { display: false } }
@@ -1601,6 +1794,7 @@ function renderSimTrendChart(epochs) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: chartAnimOption(),
       scales: {
         y: { ticks: { color: p.muted, callback: v => Number(v).toLocaleString() + ' L' }, grid: { color: p.grid }, border: { display: false } },
         x: { ticks: { color: p.muted }, grid: { display: false }, border: { display: false } }
@@ -1742,7 +1936,52 @@ async function changeCredentials() {
   }
 }
 
-// ==================== FARMER SELF-SERVICE PORTAL ====================
+// ==================== DUAL-MODE HELPERS ====================
+function simpleStageName(stageOrAge, duration) {
+  if (typeof stageOrAge === 'string') {
+    const s = stageOrAge.toLowerCase();
+    if (s.includes('harvest')) return 'Ready to Harvest';
+    if (s.includes('late') || s.includes('ripening')) return 'Almost Ready';
+    if (s.includes('vegetative') || s.includes('mid')) return 'Growing Strong';
+    return 'Just Planted';
+  }
+  const pct = duration > 0 ? stageOrAge / duration : 0;
+  if (pct >= 1) return 'Ready to Harvest';
+  if (pct > 0.8) return 'Almost Ready';
+  if (pct > 0.2) return 'Growing Strong';
+  return 'Just Planted';
+}
+
+function simpleSoilLabel(soilType) {
+  const s = String(soilType || '').toLowerCase();
+  if (s.includes('clay')) return 'Holds water well';
+  if (s.includes('sandy')) return 'Drains quickly';
+  if (s.includes('alluvial')) return 'River soil';
+  if (s.includes('black')) return 'Rich dark soil';
+  if (s.includes('red')) return 'Red farm soil';
+  return soilType || 'Farm soil';
+}
+
+function simpleWeatherWord(cond) {
+  if (cond === 'Rainy') return 'Rainy';
+  if (cond === 'Overcast') return 'Cloudy';
+  if (cond === 'Partly Cloudy') return 'Some Clouds';
+  return 'Sunny';
+}
+
+function simpleUrgencyLabel(u) {
+  if (u === 'emergency') return 'Very Urgent';
+  if (u === 'high') return 'Needed Soon';
+  return 'Normal';
+}
+
+function simpleStatusLabel(s) {
+  if (s === 'fulfilled') return 'Water Given';
+  if (s === 'approved') return 'Approved';
+  if (s === 'declined') return 'Not Approved';
+  return 'Waiting';
+}
+
 function setFarmerTab(tab) {
   currentFarmerTab = tab;
   document.querySelectorAll('.farmer-subnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1750,481 +1989,470 @@ function setFarmerTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+async function selectPreviewFarmer(farmerId) {
+  previewFarmerId = farmerId;
+  await loadFarmerPortal();
+}
+
 async function loadFarmerPortal() {
-  const container = document.getElementById('farmer-data-container');
-  if (!container) return;
+  const simpleHost = document.getElementById('farmer-data-container');
+  if (!simpleHost) return;
 
   try {
+    // Admin previewing Farmer Mode pulls live data from /api/dashboard (no auth bypass)
+    if (authRole === 'admin') {
+      const dash = await api('/api/dashboard');
+      if (!dash || dash.error) {
+        simpleHost.innerHTML = `<div class="card empty-state"><strong>Could not load farm data</strong><span>${esc(dash?.error || 'Try again in a moment.')}</span></div>`;
+        return;
+      }
+      lastDashboardData = dash;
+      farmersData = dash.farmers || [];
+      if (!farmersData.length) {
+        simpleHost.innerHTML = `
+          <div class="farmer-simple-context">
+            <span><strong>Edge Coordinator Preview:</strong> No active farmers yet.</span>
+            <button class="btn btn-primary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Edge Coordinator</button>
+          </div>
+          <div class="card empty-state"><strong>Add a farmer first</strong><span>Switch to Edge Coordinator to register a farmer.</span></div>`;
+        return;
+      }
+      const chosen = farmersData.find(x => x.id === previewFarmerId) || farmersData[0];
+      previewFarmerId = chosen.id;
+      const profile = {
+        ...chosen,
+        crop_duration: (crops.find(c => c.name === chosen.crop) || {}).duration_days || 120,
+        days_to_harvest: Math.max(0, ((crops.find(c => c.name === chosen.crop) || {}).duration_days || 120) - (chosen.crop_age_days || 0)),
+        my_requests: (dash.recent_requests || []).filter(r => r.farmer_id === chosen.id),
+        irrigation_history: (dash.recent_history || [])
+          .filter(h => h.farmer_rows && h.farmer_rows.some(r => r.farmerId === chosen.id))
+          .map(h => {
+            const row = h.farmer_rows.find(r => r.farmerId === chosen.id);
+            return { date: h.timestamp, allocated: row?.allocated, delivered: row?.delivered, satisfied_pct: row?.satisfied_pct };
+          }),
+        solar_telemetry: dash.solar_telemetry,
+        weather_forecast: dash.weather_forecast
+      };
+      currentFarmerProfile = profile;
+      renderSimpleFarmerUI(profile, true);
+      return;
+    }
+
     const prevLive = currentFarmerProfile?.weather_forecast?.is_live ? currentFarmerProfile.weather_forecast : null;
     const f = await api('/api/farmer/me');
     if (!f || f.error) {
-      container.innerHTML = `
+      const errHtml = `
         <div class="card empty-state" style="padding:48px 20px">
           <div class="empty-state-ico">${ico('alert-triangle')}</div>
-          <strong>Unable to load field telemetry</strong>
-          <span>${esc(f?.error || 'Could not reach irrigation controller.')}</span>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="loadFarmerPortal()">${ico('refresh')} Retry</button>
+          <strong>Could not load your farm</strong>
+          <span>Please check your connection and try again.</span>
+          <button class="btn btn-primary btn-farmer-lg" style="margin-top:10px" onclick="loadFarmerPortal()">${ico('refresh')} Try Again</button>
         </div>`;
+      simpleHost.innerHTML = errHtml;
       return;
     }
     if (prevLive) f.weather_forecast = prevLive;
     currentFarmerProfile = f;
 
-    const duration = Number(f.crop_duration) || 120;
-    const age = Number(f.crop_age_days) || 0;
-    const pct = Math.min(100, Math.max(0, Math.round((age / duration) * 100)));
-    const moisture = Number(f.last_soil_moisture != null ? f.last_soil_moisture : 72);
-    const hasPendingReq = (f.my_requests || []).some(r => r.status === 'pending' || r.status === 'approved');
-    const recentFulfilled = (f.my_requests || []).find(r => r.status === 'fulfilled');
+    renderSimpleFarmerUI(f, false);
+  } catch (err) {
+    simpleHost.innerHTML = `<div class="card empty-state" style="padding:40px"><strong>Something went wrong</strong><span>${esc(err.message)}</span></div>`;
+  }
+}
 
-    // Status Banner
-    let statusBanner = '';
-    if (moisture < 35) {
-      statusBanner = `
-        <div class="alert-banner alert-banner-urgent">
-          <div class="alert-banner-left">
-            <div class="alert-banner-ico">${ico('alert-triangle')}</div>
-            <div>
-              <strong>Critical Soil Moisture Deficit (${moisture}%)</strong>
-              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px">Root zone moisture is approaching wilting threshold. Request priority irrigation immediately.</div>
-            </div>
-          </div>
-          <button class="btn btn-danger btn-sm" onclick="openWaterRequestModal(true)">${ico('zap')} Request Urgent Water</button>
-        </div>`;
-    } else if (hasPendingReq) {
-      statusBanner = `
-        <div class="alert-banner alert-banner-info">
-          <div class="alert-banner-left">
-            <div class="alert-banner-ico">${ico('clock')}</div>
-            <div>
-              <strong>Water Request in Coordinator Queue</strong>
-              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px">Your irrigation request is pending dispatch during the next solar pumping window.</div>
-            </div>
-          </div>
-          <span class="badge badge-sky">Queued</span>
-        </div>`;
-    } else if (recentFulfilled && moisture >= 55) {
-      statusBanner = `
-        <div class="alert-banner alert-banner-success">
-          <div class="alert-banner-left">
-            <div class="alert-banner-ico">${ico('check-circle')}</div>
-            <div>
-              <strong>Latest Water Request Fulfilled</strong>
-              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px">Request <code>${esc(recentFulfilled.id)}</code> (${Number(recentFulfilled.requested_litres).toLocaleString()} L) delivered. Root zone is at <strong class="mono">${moisture}%</strong>.</div>
-            </div>
-          </div>
-          <button class="btn btn-secondary btn-sm" onclick="showPastSlip('Latest Session', ${Number(recentFulfilled.requested_litres) || 0}, ${Number(recentFulfilled.allocated_litres || recentFulfilled.requested_litres) || 0})">${ico('file-text')} View Receipt</button>
-        </div>`;
-    }
+// ==================== 1. FARMER MODE (SIMPLE, WARM, JARGON-FREE) ====================
+function renderSimpleFarmerUI(f, isAdminPreview = false) {
+  const container = document.getElementById('farmer-data-container');
+  if (!container) return;
 
-    // Solar card
-    const sol = f.solar_telemetry || { weather: 'Sunny', battery_soc_pct: 84, solar_generation_watts: 3600, pump_interlock_safe: true, charging_state: 'Charging', runtime_hours: 0.5 };
-    const isPumpReady = !!sol.pump_interlock_safe;
-    const soc = Math.round(sol.battery_soc_pct ?? 84);
-    const solarWatts = Math.round(sol.solar_generation_watts ?? 0);
+  const duration = Number(f.crop_duration) || 120;
+  const age = Number(f.crop_age_days) || 0;
+  const pct = Math.min(100, Math.max(0, Math.round((age / duration) * 100)));
+  const moisture = Math.round(Number(f.last_soil_moisture != null ? f.last_soil_moisture : 72));
+  const dailyNeed = Math.round(Number(f.daily_water_estimate) || 0);
+  const totalReceived = Math.round(Number(f.total_delivered_litres) || 0);
+  const daysLeft = Math.max(0, f.days_to_harvest != null ? f.days_to_harvest : duration - age);
+  const hasPendingReq = (f.my_requests || []).some(r => r.status === 'pending' || r.status === 'approved');
+  const recentFulfilled = (f.my_requests || []).find(r => r.status === 'fulfilled');
 
-    const solarCard = `
-      <div class="solar-telemetry-box">
-        <div class="st-header">
-          <div class="st-title-wrap">
-            <div class="st-emblem">${ico(weatherIconName(sol.weather))}</div>
-            <div>
-              <div class="st-title">Solar Power &amp; Canal Pump Status</div>
-              <div class="st-sub">Live renewable power availability for watering your plots</div>
-            </div>
-          </div>
-          <div class="weather-chip-group">
-            ${['Sunny', 'Partly Cloudy', 'Overcast', 'Rainy'].map(w =>
-              `<button type="button" class="weather-btn ${sol.weather === w ? 'active' : ''}" onclick="setWeather('${w}')">${w}</button>`
-            ).join('')}
-          </div>
-        </div>
+  const sol = f.solar_telemetry || { weather: 'Sunny', battery_soc_pct: 84, pump_interlock_safe: true };
+  const isPumpReady = !!sol.pump_interlock_safe;
+  const batteryPct = Math.round(sol.battery_soc_pct ?? 84);
+  const farmerPlots = (f.plots && f.plots.length) ? f.plots : [{
+    id: 'PLOT-' + f.id + '-1', name: 'My ' + f.crop + ' Field', crop: f.crop,
+    area_acres: f.area_acres, sowing_date: f.planting_date, crop_age_days: age, soil_type: 'Clay Loam', duration_days: duration
+  }];
 
-        <div class="st-grid">
-          <div class="st-cell">
-            <div class="battery-wrap">
-              <div class="battery-icon-visual"><div class="battery-level-fill" style="width:${Math.min(100, Math.max(8, soc))}%;background:${soc >= 50 ? '#22c55e' : (soc >= 20 ? '#f59e0b' : '#ef4444')}"></div></div>
-              <div>
-                <div class="battery-pct">${soc}%</div>
-                <div class="battery-state">${sol.charging_state === 'Charging' ? `Charging +${(solarWatts / 1000).toFixed(2)} kW` : 'Battery Ready'}</div>
-              </div>
-            </div>
-          </div>
-          <div class="st-cell">
-            <div class="st-cell-label">Sunlight Output</div>
-            <div class="st-cell-val">${solarWatts.toLocaleString()} W</div>
-            <div class="st-cell-sub">${solarWatts >= 2800 ? 'Strong solar power' : (solarWatts >= 1000 ? 'Moderate sunlight' : 'Low sunlight')}</div>
-          </div>
-          <div class="st-cell">
-            <div class="st-cell-label">Pump Readiness</div>
-            <div class="st-cell-val" style="color:${isPumpReady ? '#86efac' : '#fde047'}">${isPumpReady ? 'Ready' : 'Recharging'}</div>
-            <div class="st-cell-sub">${isPumpReady ? 'Available for dispatch' : 'Waiting for reserve'}</div>
-          </div>
-          <div class="st-cell">
-            <div class="st-cell-label">Peak Free Window</div>
-            <div class="st-cell-val" style="font-size:1rem">10:00–15:30</div>
-            <div class="st-cell-sub">Best solar pump hours</div>
-          </div>
-        </div>
-      </div>`;
+  // Coordinator preview switcher strip
+  const previewBar = isAdminPreview ? `
+    <div class="farmer-simple-context">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="badge badge-gold">Previewing Farmer Mode</span>
+        <label for="preview-farmer-select" style="font-weight:600;margin:0">Viewing farm:</label>
+        <select class="form-control" id="preview-farmer-select" onchange="selectPreviewFarmer(this.value)">
+          ${farmersData.map(x => `<option value="${esc(x.id)}" ${x.id === f.id ? 'selected' : ''}>${esc(x.name)} — ${esc(x.crop)} (${esc(x.id)})</option>`).join('')}
+        </select>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Edge Coordinator</button>
+    </div>` : '';
 
-    // Soil Health Dial (theme-aware SVG!)
-    const soilStatusLabel = moisture >= 55 && moisture <= 80 ? 'Ideal Moisture' : (moisture > 80 ? 'Saturated' : (moisture >= 30 ? 'Moderate' : 'Too Dry'));
-    const soilBadgeCls = moisture >= 55 && moisture <= 80 ? 'badge-green' : (moisture > 80 ? 'badge-sky' : (moisture >= 30 ? 'badge-amber' : 'badge-red'));
-    const needleAngle = (Math.min(100, Math.max(0, moisture)) / 100) * 180 - 90;
+  // Big traffic-light status hero
+  let heroTone = 'good';
+  let heroIcon = 'check-circle';
+  let heroTitle = `Hello ${f.name}, your farm looks good today!`;
+  let heroDesc = `Your soil has enough water (${moisture}%). The solar water pump is ${isPumpReady ? 'ready whenever you need it' : 'charging in the sun'}.`;
+  let heroCta = `<button class="btn btn-primary btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
 
-    const soilCard = `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">${ico('sprout')} Root Zone Soil Health</div>
-            <div class="card-subtitle">Live moisture reading with agronomic stress thresholds</div>
-          </div>
-          <span class="badge ${soilBadgeCls}">${soilStatusLabel}</span>
-        </div>
-        <div class="soil-dial-grid">
-          <div style="text-align:center">
-            <svg viewBox="0 0 180 112" style="width:196px;max-width:100%">
-              <path d="M 20 96 A 70 70 0 0 1 160 96" fill="none" stroke="var(--surface-inset)" stroke-width="16" stroke-linecap="round"/>
-              <path d="M 20 96 A 70 70 0 0 1 48 40" fill="none" stroke="#ef4444" stroke-width="14"/>
-              <path d="M 50 38 A 70 70 0 0 1 90 26" fill="none" stroke="#f59e0b" stroke-width="14"/>
-              <path d="M 92 26 A 70 70 0 0 1 140 48" fill="none" stroke="#22c55e" stroke-width="14"/>
-              <path d="M 142 51 A 70 70 0 0 1 160 96" fill="none" stroke="#38bdf8" stroke-width="14"/>
-              <g transform="rotate(${needleAngle}, 90, 96)">
-                <line x1="90" y1="96" x2="90" y2="38" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="90" cy="96" r="6" fill="var(--text)"/>
-              </g>
-              <text x="90" y="109" text-anchor="middle" font-size="17" font-weight="800" fill="var(--text)" font-family="JetBrains Mono, monospace">${moisture}%</text>
-            </svg>
-          </div>
-          <div>
-            <div class="soil-zones-legend">
-              <span class="soil-zone-item"><span class="soil-zone-dot" style="background:#ef4444"></span>Too Dry (&lt;30%)</span>
-              <span class="soil-zone-item"><span class="soil-zone-dot" style="background:#f59e0b"></span>Moderate (30–55%)</span>
-              <span class="soil-zone-item"><span class="soil-zone-dot" style="background:#22c55e"></span>Ideal (55–80%)</span>
-              <span class="soil-zone-item"><span class="soil-zone-dot" style="background:#38bdf8"></span>Saturated (&gt;80%)</span>
-            </div>
-            <div class="progress-wrap" style="height:12px">
-              <div class="progress-fill" style="width:${Math.min(100, moisture)}%;background:linear-gradient(90deg,#ef4444 0%,#f59e0b 35%,#22c55e 65%,#38bdf8 100%)"></div>
-            </div>
-            <p style="margin-top:12px;font-size:0.86rem;color:var(--text-secondary);line-height:1.55">
-              ${moisture >= 55 && moisture <= 80
-                ? 'Your soil moisture is in the optimal range. Crops have healthy hydration with low risk of stress.'
-                : (moisture > 80
-                    ? 'Soil is well saturated. Pause additional watering to protect roots and conserve canal water.'
-                    : (moisture >= 30
-                        ? 'Moisture is moderate. During warm sunny spells, consider scheduling a routine solar irrigation cycle.'
-                        : 'Root zone is critically dry. Submit an urgent water request to prioritize your valve.'))}
-            </p>
-          </div>
-        </div>
-      </div>`;
+  if (moisture < 35) {
+    heroTone = 'urgent';
+    heroIcon = 'alert-triangle';
+    heroTitle = `Your soil is very dry (${moisture}%)`;
+    heroDesc = 'Your plants need water right away. Press the button to ask for water now.';
+    heroCta = `<button class="btn btn-danger btn-farmer-lg" onclick="openWaterRequestModal(true)">${ico('zap')} Ask for Water Now</button>`;
+  } else if (hasPendingReq) {
+    heroTone = 'info';
+    heroIcon = 'clock';
+    heroTitle = 'Your water request is waiting';
+    heroDesc = 'We received your request. Water will come to your field during the next turn.';
+    heroCta = `<button class="btn btn-secondary btn-farmer-lg" onclick="setFarmerTab('history')">${ico('clock')} Check My Request</button>`;
+  } else if (moisture < 55) {
+    heroTone = 'warn';
+    heroIcon = 'droplets';
+    heroTitle = `Your soil is getting dry (${moisture}%)`;
+    heroDesc = 'It is a good time to plan a watering for your crop today.';
+    heroCta = `<button class="btn btn-gold btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
+  } else if (recentFulfilled && moisture >= 55) {
+    heroDesc = `Your latest water request is done. Soil water is healthy at ${moisture}%.`;
+  }
 
-    // Field Valve Status
-    const valveCard = `
-      <div class="digital-twin-card">
-        <div class="dt-header">
-          <div>
-            <div class="dt-title">Canal Line &amp; Field Valve Status</div>
-            <div class="dt-sub">Live connection from the village solar pump to your plot inlet</div>
-          </div>
-          <div class="btn-row">
-            <span class="dt-badge"><span class="live-dot"></span> Connected</span>
-            <button class="btn btn-glass btn-sm" onclick="testFarmerValvePulse(this)">${ico('play')} Test My Valve</button>
-          </div>
+  // Big touch-friendly quick action buttons
+  const quickActions = `
+    <div class="farmer-quick-actions">
+      <button type="button" class="fqa-card primary-action" onclick="openWaterRequestModal(false)">
+        <div class="fqa-ico">${ico('droplets')}</div>
+        <div>
+          <div class="fqa-title">Ask for Water</div>
+          <div class="fqa-sub">Send a request in one tap</div>
         </div>
-        <div class="dt-stage">
-          <div class="dt-node">
-            <div class="dt-pump-rotor ${isPumpReady ? 'active' : ''}">${ico('droplets')}</div>
-            <div style="font-weight:700;font-size:0.9rem">Village Solar Pump</div>
-            <div style="font-size:0.74rem;color:${isPumpReady ? '#86efac' : '#fde047'};margin-top:3px">${isPumpReady ? 'Active & Pressurized' : 'Standby • Recharging'}</div>
-          </div>
-          <div>
-            <div class="dt-pipe-meta"><span>Main Canal Pipeline</span><span>${isPumpReady ? 'Pressurized' : 'Idle'}</span></div>
-            <div class="dt-pipe"><div class="dt-pipe-flow ${isPumpReady ? '' : 'idle'}" id="farmer-pipe-anim"></div></div>
-            <div class="dt-pipe-meta muted"><span>Canal Sump</span><span>Underground Line</span><span>Plot Inlet</span></div>
-          </div>
-          <div>
-            <div class="dt-valve-chip active" id="farmer-valve-self">
-              <div>
-                <div style="font-weight:700;color:#fff">Valve-${esc(f.id)}</div>
-                <div style="font-size:0.72rem;color:#93c5fd">${esc(f.crop)} &middot; ${f.area_acres} ac</div>
-              </div>
-              <span class="badge ${recentFulfilled ? 'badge-sky' : (hasPendingReq ? 'badge-amber' : 'badge-green')}">
-                ${recentFulfilled ? 'Watered' : (hasPendingReq ? 'Queued' : 'Ready')}
-              </span>
-            </div>
-            <div style="margin-top:8px;font-size:0.74rem;color:rgba(209,250,229,0.78);text-align:right" class="mono">
-              Lifetime delivered: <strong>${Math.round(Number(f.total_delivered_litres) || 0).toLocaleString()} L</strong>
-            </div>
-          </div>
+      </button>
+      <button type="button" class="fqa-card" onclick="openRegisterPlotModal()">
+        <div class="fqa-ico gold">${ico('plus')}</div>
+        <div>
+          <div class="fqa-title">Add a Field</div>
+          <div class="fqa-sub">Save another crop you grow</div>
         </div>
-      </div>`;
+      </button>
+      <button type="button" class="fqa-card" id="voice-advisory-btn" onclick="speakFieldAdvisory()">
+        <div class="fqa-ico sky">${ico('volume-2')}</div>
+        <div>
+          <div class="fqa-title">Listen to Update</div>
+          <div class="fqa-sub">Hear today's farm report</div>
+        </div>
+      </button>
+    </div>`;
 
-    // Crop Lifecycle Stepper
-    const lifecycleCard = `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">${ico('activity')} Crop Lifecycle: ${esc(f.crop)}</div>
-            <div class="card-subtitle">Day ${age} of ${duration}-day cycle (${pct}% complete)</div>
-          </div>
-          <span class="badge badge-sky mono">${f.days_to_harvest || 0} days to harvest</span>
-        </div>
-        <div class="progress-wrap" style="height:10px">
-          <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div>
-        </div>
-        <div class="crop-timeline">
-          <div class="timeline-step ${pct >= 20 ? 'completed' : 'active'}"><div class="timeline-dot">1</div><div class="timeline-label">Initial</div></div>
-          <div class="timeline-step ${pct >= 50 ? 'completed' : (pct >= 20 ? 'active' : '')}"><div class="timeline-dot">2</div><div class="timeline-label">Vegetative</div></div>
-          <div class="timeline-step ${pct >= 80 ? 'completed' : (pct >= 50 ? 'active' : '')}"><div class="timeline-dot">3</div><div class="timeline-label">Mid-Season</div></div>
-          <div class="timeline-step ${pct >= 100 ? 'completed' : (pct >= 80 ? 'active' : '')}"><div class="timeline-dot">4</div><div class="timeline-label">Harvest</div></div>
-        </div>
-      </div>`;
+  // Simple 3-card visual snapshot (no jargon!)
+  const soilWord = moisture >= 55 && moisture <= 80 ? 'Just Right' : (moisture > 80 ? 'Very Wet' : (moisture >= 30 ? 'Getting Dry' : 'Too Dry'));
+  const soilColor = moisture >= 55 && moisture <= 80 ? 'var(--success)' : (moisture > 80 ? 'var(--sky)' : (moisture >= 30 ? 'var(--warning)' : 'var(--danger)'));
+  const soilBadgeCls = moisture >= 55 && moisture <= 80 ? 'badge-green' : (moisture > 80 ? 'badge-sky' : (moisture >= 30 ? 'badge-amber' : 'badge-red'));
 
-    // KPI Stat Strip
-    const statsHtml = `
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-card-top"><span class="stat-label">Daily Water Need</span><span class="stat-icon sky">${ico('droplets')}</span></div>
-          <div class="stat-value">${Math.round(Number(f.daily_water_estimate) || 0).toLocaleString()}<span class="stat-unit">L/d</span></div>
-          <div class="stat-sub">FAO-56 Penman ETc</div>
+  const visualSnapshot = `
+    <div class="farmer-visual-grid">
+      <div class="fv-card">
+        <div class="fv-top">
+          <span class="fv-label">Check Water in Your Soil</span>
+          <span class="badge ${soilBadgeCls}">${soilWord}</span>
         </div>
-        <div class="stat-card">
-          <div class="stat-card-top"><span class="stat-label">Till Harvest Forecast</span><span class="stat-icon gold">${ico('sprout')}</span></div>
-          <div class="stat-value">${Math.round(Number(f.water_until_harvest) || 0).toLocaleString()}<span class="stat-unit">L</span></div>
-          <div class="stat-sub">Cumulative requirement</div>
+        <div class="fv-big" style="color:${soilColor}">${moisture}%</div>
+        <div class="progress-wrap" style="height:12px">
+          <div class="progress-fill" style="width:${Math.min(100, moisture)}%;background:${soilColor}"></div>
         </div>
-        <div class="stat-card">
-          <div class="stat-card-top"><span class="stat-label">Total Delivered</span><span class="stat-icon">${ico('check-circle')}</span></div>
-          <div class="stat-value">${Math.round(Number(f.total_delivered_litres) || 0).toLocaleString()}<span class="stat-unit">L</span></div>
-          <div class="stat-sub">${f.epochs_served || 0} completed cycles</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-card-top"><span class="stat-label">Soil Moisture</span><span class="stat-icon">${ico('activity')}</span></div>
-          <div class="stat-value">${f.last_soil_moisture != null ? f.last_soil_moisture + '%' : 'N/A'}</div>
-          <div class="stat-sub">Root zone sensor</div>
-        </div>
-      </div>`;
+        <div class="fv-hint">${moisture >= 55 ? 'Your plants have plenty of water.' : 'Water your field soon so plants stay fresh.'}</div>
+      </div>
 
-    // Multi-Plot Tab
-    const farmerPlots = (f.plots && f.plots.length) ? f.plots : [{
-      id: 'PLOT-' + f.id + '-1', name: 'Main ' + f.crop + ' Parcel', crop: f.crop,
-      area_acres: f.area_acres, sowing_date: f.planting_date, crop_age_days: f.crop_age_days || 0, soil_type: 'Clay Loam'
-    }];
-
-    const plotsHtml = `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">${ico('layers')} Cultivated Plots &amp; Crops <span class="badge badge-gold">${farmerPlots.length} Active</span></div>
-            <div class="card-subtitle">Manage separate parcels, sowing dates, and crop water demand</div>
-          </div>
-          <button class="btn btn-gold btn-sm" onclick="openRegisterPlotModal()">${ico('plus')} Add Plot</button>
+      <div class="fv-card">
+        <div class="fv-top">
+          <span class="fv-label">Solar Water Pump</span>
+          <span class="badge ${isPumpReady ? 'badge-green' : 'badge-amber'}">${isPumpReady ? 'Ready' : 'Charging'}</span>
         </div>
-        <div class="plots-grid">
-          ${farmerPlots.map(p => {
-            const pAge = p.crop_age_days || 0;
-            const pDur = p.duration_days || 120;
-            const pPct = Math.min(100, Math.max(3, Math.round((pAge / pDur) * 100)));
-            const daysLeft = Math.max(0, pDur - pAge);
-            const pWater = p.daily_water_litres || Math.round((p.area_acres * 4046.85 * 5.0) / 0.85);
-            return `
-              <div class="plot-card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-                  <div>
-                    <div style="font-weight:700;font-size:1rem;color:var(--text)">${esc(p.name || 'Field Parcel')}</div>
-                    <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px" class="mono">${esc(p.id)} &middot; ${esc(p.soil_type || 'Clay Loam')}</div>
-                  </div>
-                  <span class="badge badge-green">${esc(p.crop)}</span>
-                </div>
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:5px;color:var(--text-secondary)">
-                    <span><strong>${esc(p.stage || 'Growing')}</strong> (${pAge}d)</span>
-                    <span class="mono">${daysLeft}d left</span>
-                  </div>
-                  <div class="progress-wrap"><div class="progress-fill" style="width:${pPct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div></div>
-                </div>
-                <div class="plot-metrics-grid">
-                  <div><div class="plot-metric-label">Area</div><div class="plot-metric-val">${Number(p.area_acres).toFixed(2)} ac</div></div>
-                  <div><div class="plot-metric-label">Sown</div><div class="plot-metric-val">${esc(p.sowing_date || 'N/A')}</div></div>
-                  <div><div class="plot-metric-label">Daily Need</div><div class="plot-metric-val" style="color:var(--sky)">${Number(pWater).toLocaleString()} L/d</div></div>
-                  <div><div class="plot-metric-label">Crop Kc</div><div class="plot-metric-val">${p.crop_coefficient || 1.0}</div></div>
-                </div>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto">
-                  <span style="font-size:0.73rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.notes ? esc(p.notes) : ''}</span>
-                  <div class="btn-row">
-                    <button class="btn btn-secondary btn-sm" onclick="openEditPlotModal('${esc(p.id)}')">${ico('edit')} Edit</button>
-                    ${farmerPlots.length > 1 ? `<button class="btn btn-ghost-danger btn-sm btn-icon" onclick="deletePlot('${esc(p.id)}')" title="Remove plot">${ico('trash')}</button>` : ''}
-                  </div>
-                </div>
-              </div>`;
-          }).join('')}
+        <div class="fv-big">${batteryPct}%</div>
+        <div class="progress-wrap" style="height:12px">
+          <div class="progress-fill" style="width:${Math.min(100, batteryPct)}%;background:${batteryPct >= 50 ? '#22c55e' : '#f59e0b'}"></div>
         </div>
-      </div>`;
+        <div class="fv-hint">${isPumpReady ? 'Free sun power is ready. Best time: 10 AM – 3:30 PM.' : 'Waiting for sunlight to charge the pump battery.'}</div>
+      </div>
 
-    // Weather Tab
-    const wf = f.weather_forecast || { current: { condition: sol.weather || 'Sunny', temperature_c: 32, humidity_pct: 55, wind_speed_kmh: 12, rainfall_24h_mm: 0 }, forecast: [], smart_advisory: 'Weather is favorable for crop growth.' };
-    const curW = wf.current || {};
-    const forecastDays = Array.isArray(wf.forecast) ? wf.forecast : [];
-
-    const weatherHtml = `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">${ico('cloud-sun')} Micro-Climate &amp; 5-Day Forecast</div>
-            <div class="card-subtitle" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              ${ico('map-pin')} ${esc(wf.location_name || 'Cauvery Delta / Thanjavur (10.78° N, 79.13° E)')}
-              ${wf.is_live ? '<span class="badge badge-gold">Live Satellite</span>' : '<span class="badge badge-neutral">Simulated</span>'}
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-gold btn-sm" onclick="detectLiveLocation(this)">${ico('map-pin')} Use Live GPS</button>
-            <select class="form-control" style="width:auto;padding:6px 10px;font-size:0.79rem" onchange="changeFarmerWeatherRegion(this.value)">
-              <option value="">Switch region…</option>
-              <option value="thanjavur">Cauvery Delta / Thanjavur</option>
-              <option value="punjab">Punjab / Ludhiana</option>
-              <option value="nashik">Maharashtra / Nashik</option>
-              <option value="mandya">Karnataka / Mandya</option>
-              <option value="karnal">Haryana / Karnal</option>
-            </select>
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="refreshFarmerTelemetry(this)" title="Refresh">${ico('refresh')}</button>
-          </div>
+      <div class="fv-card">
+        <div class="fv-top">
+          <span class="fv-label">Water Needed Today</span>
+          <span class="badge badge-sky">For Your Crop</span>
         </div>
+        <div class="fv-big">${dailyNeed.toLocaleString()} <span style="font-size:1rem;font-weight:600;color:var(--text-muted)">L</span></div>
+        <div class="fv-hint">${(dailyNeed === 0 && sol.weather === 'Rainy') ? 'Rain is watering your crop today — no extra pumping needed.' : `Based on your ${esc(f.crop)} (${f.area_acres} acres) and today's weather.`}</div>
+      </div>
+    </div>`;
 
-        <div class="weather-current-panel">
-          <div class="weather-temp-badge">
-            <div class="weather-temp-ico">${ico(weatherIconName(curW.condition))}</div>
-            <span>${curW.temperature_c ?? 30}°C</span>
-          </div>
-          <div class="weather-pills-row">
-            <span class="weather-pill">${ico('droplets')} Humidity: <strong>${curW.humidity_pct ?? 55}%</strong></span>
-            <span class="weather-pill">${ico('wind')} Wind: <strong>${curW.wind_speed_kmh ?? 12} km/h</strong></span>
-            <span class="weather-pill">${ico('cloud-rain')} Rain: <strong>${curW.rainfall_24h_mm ?? 0} mm</strong></span>
-            <span class="weather-pill">${ico('sun')} Sky: <strong>${esc(curW.condition || 'Sunny')}</strong></span>
-          </div>
+  // Simple 3-step visual water pipe
+  const pipeCard = `
+    <div class="farmer-pipe-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:1.08rem;font-weight:800;color:var(--text)">Water Pipe to Your Farm</div>
+          <div style="font-size:0.86rem;color:var(--text-muted);margin-top:2px">See if water can reach your field tap right now.</div>
         </div>
-
-        <div class="weather-advisory-banner">
-          ${ico('info')}
-          <div><strong>Agronomic Advisory for ${esc(f.crop)}:</strong> ${esc(wf.smart_advisory || '')}</div>
+        <button type="button" class="btn btn-secondary btn-farmer-lg" onclick="testFarmerValvePulse(this)">${ico('play')} Test My Tap</button>
+      </div>
+      <div class="farmer-pipe-steps">
+        <div class="fp-box ${isPumpReady ? 'ready' : ''}">
+          <div style="color:var(--primary)">${ico('sun')}</div>
+          <div class="fp-title">Solar Pump</div>
+          <div class="fp-sub">${isPumpReady ? 'Ready to pump' : 'Charging now'}</div>
         </div>
-
-        <div class="forecast-cards-strip">
-          ${forecastDays.map((day, idx) => `
-            <div class="fc-day-card ${idx === 0 ? 'today' : ''}">
-              <div class="fc-day-name">${esc(day.label || 'Day ' + (idx + 1))}</div>
-              <div class="fc-day-icon">${ico(weatherIconName(day.condition))}</div>
-              <div class="fc-day-condition">${esc(day.condition)}</div>
-              <div class="fc-day-temps">${day.temp_max}° / ${day.temp_min}°</div>
-              <div class="fc-day-rain">${ico('droplets')} ${day.rain_chance_pct || 0}%</div>
-              <div class="fc-day-solar">${esc(day.solar_score || '')}</div>
-            </div>`).join('')}
+        <div class="fp-connector"><div class="fp-connector-flow ${isPumpReady ? '' : 'idle'}" id="farmer-pipe-anim"></div></div>
+        <div class="fp-box">
+          <div style="color:var(--sky)">${ico('droplets')}</div>
+          <div class="fp-title">Village Water Pipe</div>
+          <div class="fp-sub">${isPumpReady ? 'Connected' : 'Waiting'}</div>
         </div>
-      </div>`;
-
-    // Requests & History Tab
-    const reqRows = (f.my_requests && f.my_requests.length)
-      ? f.my_requests.map(r => {
-        const badgeCls = r.status === 'fulfilled' ? 'badge-sky' : (r.status === 'approved' ? 'badge-green' : (r.status === 'declined' ? 'badge-red' : 'badge-amber'));
-        const urgCls = r.urgency === 'emergency' ? 'badge-red' : (r.urgency === 'high' ? 'badge-amber' : 'badge-neutral');
-        return `<tr>
-          <td><code class="mono">${esc(r.id)}</code></td>
-          <td class="mono">${new Date(r.created_at).toLocaleDateString()}</td>
-          <td class="mono"><strong>${Number(r.requested_litres || 0).toLocaleString()} L</strong></td>
-          <td><span class="badge ${urgCls}">${esc(r.urgency)}</span></td>
-          <td><span class="badge ${badgeCls}">${esc(r.status)}</span></td>
-          <td style="font-size:0.8rem;color:var(--text-muted)">${r.admin_feedback ? esc(r.admin_feedback) : 'In queue'}</td>
-          <td><button class="btn btn-secondary btn-sm" onclick="showIrrigationSlip('${esc(r.id)}', ${Number(r.requested_litres) || 0})">${ico('file-text')} Slip</button></td>
-        </tr>`;
-      }).join('')
-      : `<tr><td colspan="7"><div class="empty-state" style="padding:24px"><span>No water requests submitted yet.</span></div></td></tr>`;
-
-    const histRows = (f.irrigation_history && f.irrigation_history.length)
-      ? f.irrigation_history.map(h => `<tr>
-          <td class="mono">${new Date(h.date).toLocaleDateString()} ${new Date(h.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
-          <td class="mono"><strong>${Number(h.allocated || 0).toLocaleString()} L</strong></td>
-          <td class="mono">${Number(h.delivered || 0).toLocaleString()} L</td>
-          <td><span class="badge ${(h.satisfied_pct || 0) >= 90 ? 'badge-green' : 'badge-amber'}">${h.satisfied_pct || 0}%</span></td>
-          <td><button class="btn btn-secondary btn-sm" onclick="showPastSlip('${esc(new Date(h.date).toLocaleDateString())}', ${Number(h.allocated) || 0}, ${Number(h.delivered) || 0})">${ico('file-text')} Receipt</button></td>
-        </tr>`).join('')
-      : `<tr><td colspan="5"><div class="empty-state" style="padding:24px"><span>No past irrigation cycles recorded yet.</span></div></td></tr>`;
-
-    const requestsTabHtml = `
-      <div class="card card-flush">
-        <div class="card-header">
-          <div class="card-title">${ico('inbox')} Your Water Delivery Requests</div>
-          <button class="btn btn-primary btn-sm" onclick="openWaterRequestModal(false)">${ico('plus')} New Request</button>
-        </div>
-        <div class="table-wrap">
-          <table><thead><tr>
-            <th>Request ID</th><th>Date</th><th>Volume</th><th>Urgency</th><th>Status</th><th>Coordinator Note</th><th>Pass</th>
-          </tr></thead><tbody>${reqRows}</tbody></table>
+        <div class="fp-connector"><div class="fp-connector-flow ${isPumpReady ? '' : 'idle'}"></div></div>
+        <div class="fp-box ${isPumpReady ? 'ready' : ''}" id="farmer-valve-self">
+          <div style="color:var(--success)">${ico('check-circle')}</div>
+          <div class="fp-title">Your Field Tap</div>
+          <div class="fp-sub">${hasPendingReq ? 'Waiting for turn' : (recentFulfilled ? 'Watered recently' : 'Ready to open')}</div>
         </div>
       </div>
-      <div class="card card-flush">
-        <div class="card-header"><div class="card-title">${ico('clock')} Historical Irrigation Cycles</div></div>
-        <div class="table-wrap">
-          <table><thead><tr>
-            <th>Date &amp; Time</th><th>Allocated</th><th>Delivered</th><th>Satisfaction</th><th>Receipt</th>
-          </tr></thead><tbody>${histRows}</tbody></table>
+    </div>`;
+
+  // Simple Crop Growth Card
+  const cropGrowthCard = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="font-size:1.08rem">${ico('sprout')} How Your ${esc(f.crop)} is Growing</div>
+          <div class="card-subtitle" style="font-size:0.86rem">Day ${age} of about ${duration} days</div>
         </div>
-      </div>`;
+        <span class="badge badge-gold" style="font-size:0.82rem;padding:5px 12px">Ready in ~${daysLeft} days</span>
+      </div>
+      <div class="progress-wrap" style="height:12px">
+        <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div>
+      </div>
+      <div class="crop-timeline">
+        <div class="timeline-step ${pct >= 20 ? 'completed' : 'active'}"><div class="timeline-dot">1</div><div class="timeline-label">Just Planted</div></div>
+        <div class="timeline-step ${pct >= 50 ? 'completed' : (pct >= 20 ? 'active' : '')}"><div class="timeline-dot">2</div><div class="timeline-label">Growing Strong</div></div>
+        <div class="timeline-step ${pct >= 80 ? 'completed' : (pct >= 50 ? 'active' : '')}"><div class="timeline-dot">3</div><div class="timeline-label">Almost Ready</div></div>
+        <div class="timeline-step ${pct >= 100 ? 'completed' : (pct >= 80 ? 'active' : '')}"><div class="timeline-dot">4</div><div class="timeline-label">Harvest!</div></div>
+      </div>
+    </div>`;
 
-    container.innerHTML = `
-      ${statusBanner}
+  // Weather quick switcher (simple words)
+  const weatherChips = `
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-weight:800;font-size:0.98rem;color:var(--text)">Today's Sky at Your Farm</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Tap if the weather changes outside</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${[['Sunny', 'Sunny'], ['Partly Cloudy', 'Some Clouds'], ['Overcast', 'Cloudy'], ['Rainy', 'Rainy']].map(([val, lbl]) => `
+          <button type="button" class="btn ${sol.weather === val ? 'btn-primary' : 'btn-secondary'} btn-sm" style="min-height:40px;padding:0 14px" onclick="setWeather('${val}')">
+            ${ico(weatherIconName(val))} ${lbl}
+          </button>`).join('')}
+      </div>
+    </div>`;
 
-      <div class="farmer-hero">
-        <div class="farmer-hero-left">
-          <div class="farmer-avatar-lg">${esc(initials(f.name))}</div>
-          <div>
-            <h2>Welcome, ${esc(f.name)}</h2>
-            <div class="farmer-meta-row">
-              <code>${esc(f.id)}</code>
-              <span>${f.area_acres} acres total</span>
-              <span>&middot;</span>
-              <span>${esc(f.crop)}</span>
-              <span class="badge badge-gold">${farmerPlots.length} Plot${farmerPlots.length > 1 ? 's' : ''}</span>
-            </div>
-          </div>
+  // My Fields tab (plain language!)
+  const plotsHtml = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="font-size:1.12rem">${ico('layers')} Your Farm Fields (${farmerPlots.length})</div>
+          <div class="card-subtitle" style="font-size:0.86rem">Keep track of every crop you grow and how much water it needs.</div>
+        </div>
+        <button class="btn btn-gold btn-farmer-lg" onclick="openRegisterPlotModal()">${ico('plus')} Add a New Field</button>
+      </div>
+      <div class="plots-grid">
+        ${farmerPlots.map(p => {
+          const pAge = p.crop_age_days || 0;
+          const pDur = p.duration_days || 120;
+          const pPct = Math.min(100, Math.max(4, Math.round((pAge / pDur) * 100)));
+          const pDaysLeft = Math.max(0, pDur - pAge);
+          const pWater = Math.round(p.daily_water_litres || ((p.area_acres * 4046.85 * 5.0) / 0.85));
+          return `
+            <div class="plot-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                <div>
+                  <div style="font-weight:800;font-size:1.08rem;color:var(--text)">${esc(p.name || 'My Field')}</div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px">${simpleSoilLabel(p.soil_type)}</div>
+                </div>
+                <span class="badge badge-green" style="font-size:0.78rem">${esc(p.crop)}</span>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px;color:var(--text-secondary)">
+                  <strong>${simpleStageName(p.stage || pAge, pDur)}</strong>
+                  <span>Ready in ~${pDaysLeft} days</span>
+                </div>
+                <div class="progress-wrap" style="height:10px"><div class="progress-fill" style="width:${pPct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div></div>
+              </div>
+              <div class="plot-metrics-grid">
+                <div><div class="plot-metric-label">Field Size</div><div class="plot-metric-val">${Number(p.area_acres).toFixed(2)} acres</div></div>
+                <div><div class="plot-metric-label">Water Today</div><div class="plot-metric-val" style="color:var(--sky)">${pWater.toLocaleString()} L</div></div>
+                <div><div class="plot-metric-label">Planted On</div><div class="plot-metric-val">${esc(p.sowing_date || '—')}</div></div>
+                <div><div class="plot-metric-label">Crop Age</div><div class="plot-metric-val">${pAge} days</div></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:auto">
+                <button class="btn btn-secondary btn-sm" style="min-height:40px" onclick="openEditPlotModal('${esc(p.id)}')">${ico('edit')} Change Details</button>
+                ${farmerPlots.length > 1 ? `<button class="btn btn-ghost-danger btn-sm" style="min-height:40px" onclick="deletePlot('${esc(p.id)}')">${ico('trash')} Remove</button>` : ''}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  // Weather tab (friendly language!)
+  const wf = f.weather_forecast || { current: { condition: sol.weather || 'Sunny', temperature_c: 32, humidity_pct: 55, wind_speed_kmh: 12, rainfall_24h_mm: 0 }, forecast: [], smart_advisory: 'Nice weather for your crops today.' };
+  const curW = wf.current || {};
+  const forecastDays = Array.isArray(wf.forecast) ? wf.forecast : [];
+
+  const weatherTabHtml = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="font-size:1.12rem">${ico('cloud-sun')} Weather &amp; Next 5 Days</div>
+          <div class="card-subtitle" style="font-size:0.84rem">${ico('map-pin')} ${esc(wf.location_name || 'Your Farm Area')}</div>
         </div>
         <div class="btn-row">
-          <button class="voice-btn ${isSpeaking ? 'speaking' : ''}" id="voice-advisory-btn" onclick="speakFieldAdvisory()">
-            ${ico('volume-2')} <span>Audio Briefing</span>
-          </button>
-          <button class="btn btn-gold" onclick="openWaterRequestModal(false)">${ico('droplets')} Request Water</button>
+          <button class="btn btn-gold btn-farmer-lg" style="min-height:42px;padding:8px 16px" onclick="detectLiveLocation(this)">${ico('map-pin')} Find My Farm</button>
+          <select class="form-control" style="width:auto;min-height:42px;font-size:0.84rem" onchange="changeFarmerWeatherRegion(this.value)">
+            <option value="">Choose area…</option>
+            <option value="thanjavur">Thanjavur / Cauvery</option>
+            <option value="punjab">Punjab / Ludhiana</option>
+            <option value="nashik">Nashik</option>
+            <option value="mandya">Mandya</option>
+            <option value="karnal">Karnal</option>
+          </select>
         </div>
       </div>
 
-      <nav class="farmer-subnav" aria-label="Farmer Portal Sections">
-        <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'overview' ? 'active' : ''}" data-tab="overview" onclick="setFarmerTab('overview')">${ico('layout-dashboard')} Overview</button>
-        <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'plots' ? 'active' : ''}" data-tab="plots" onclick="setFarmerTab('plots')">${ico('layers')} My Plots (${farmerPlots.length})</button>
-        <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'weather' ? 'active' : ''}" data-tab="weather" onclick="setFarmerTab('weather')">${ico('cloud-sun')} Weather</button>
-        <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'history' ? 'active' : ''}" data-tab="history" onclick="setFarmerTab('history')">${ico('inbox')} Requests &amp; History</button>
-      </nav>
-
-      <div class="farmer-tab-pane ${currentFarmerTab === 'overview' ? 'active' : ''}" id="ftab-overview">
-        ${solarCard}
-        ${statsHtml}
-        ${soilCard}
-        ${valveCard}
-        ${lifecycleCard}
+      <div class="weather-current-panel">
+        <div class="weather-temp-badge">
+          <div class="weather-temp-ico">${ico(weatherIconName(curW.condition))}</div>
+          <span>${curW.temperature_c ?? 30}°C</span>
+        </div>
+        <div class="weather-pills-row">
+          <span class="weather-pill">${ico('sun')} Sky: <strong>${simpleWeatherWord(curW.condition)}</strong></span>
+          <span class="weather-pill">${ico('cloud-rain')} Rain today: <strong>${(curW.rainfall_24h_mm || 0) > 0 ? curW.rainfall_24h_mm + ' mm' : 'No rain'}</strong></span>
+          <span class="weather-pill">${ico('wind')} Wind: <strong>${(curW.wind_speed_kmh || 12) > 20 ? 'Breezy' : 'Gentle'}</strong></span>
+        </div>
       </div>
 
-      <div class="farmer-tab-pane ${currentFarmerTab === 'plots' ? 'active' : ''}" id="ftab-plots">
-        ${plotsHtml}
+      <div class="weather-advisory-banner" style="font-size:0.94rem">
+        ${ico('info')}
+        <div><strong>Today's Farming Tip:</strong> ${esc(wf.smart_advisory || 'Good day to check your soil before watering.')}</div>
       </div>
 
-      <div class="farmer-tab-pane ${currentFarmerTab === 'weather' ? 'active' : ''}" id="ftab-weather">
-        ${weatherHtml}
+      <div class="forecast-cards-strip">
+        ${forecastDays.map((day, idx) => `
+          <div class="fc-day-card ${idx === 0 ? 'today' : ''}">
+            <div class="fc-day-name" style="font-size:0.86rem">${esc(day.label || 'Day ' + (idx + 1))}</div>
+            <div class="fc-day-icon">${ico(weatherIconName(day.condition))}</div>
+            <div class="fc-day-condition" style="font-size:0.8rem">${simpleWeatherWord(day.condition)}</div>
+            <div class="fc-day-temps">${day.temp_max}° / ${day.temp_min}°</div>
+            <div class="fc-day-rain">${ico('droplets')} ${day.rain_chance_pct || 0}% rain</div>
+          </div>`).join('')}
       </div>
+    </div>`;
 
-      <div class="farmer-tab-pane ${currentFarmerTab === 'history' ? 'active' : ''}" id="ftab-history">
-        ${requestsTabHtml}
-      </div>`;
-  } catch (err) {
-    container.innerHTML = `<div class="card empty-state" style="padding:40px"><strong>Portal error</strong><span>${esc(err.message)}</span></div>`;
-  }
+  // Simple mobile-friendly Water History card list (no wide data tables!)
+  const reqCards = (f.my_requests && f.my_requests.length)
+    ? f.my_requests.map(r => {
+      const badgeCls = r.status === 'fulfilled' ? 'badge-sky' : (r.status === 'approved' ? 'badge-green' : (r.status === 'declined' ? 'badge-red' : 'badge-amber'));
+      return `
+        <div class="fh-item">
+          <div class="fh-main">
+            <div class="fh-ico">${ico('droplets')}</div>
+            <div>
+              <div class="fh-title">${Number(r.requested_litres || 0).toLocaleString()} Litres &middot; ${simpleUrgencyLabel(r.urgency)}</div>
+              <div class="fh-sub">Asked on ${new Date(r.created_at).toLocaleDateString()}${r.admin_feedback ? ' &middot; ' + esc(r.admin_feedback) : ''}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge ${badgeCls}" style="font-size:0.78rem;padding:4px 10px">${simpleStatusLabel(r.status)}</span>
+            <button class="btn btn-secondary btn-sm" style="min-height:38px" onclick="showIrrigationSlip('${esc(r.id)}', ${Number(r.requested_litres) || 0})">${ico('file-text')} Slip</button>
+          </div>
+        </div>`;
+    }).join('')
+    : `<div class="empty-state"><strong>No water requests yet</strong><span>Press "Ask for Water" whenever your crop needs watering.</span></div>`;
+
+  const histCards = (f.irrigation_history && f.irrigation_history.length)
+    ? f.irrigation_history.map(h => `
+        <div class="fh-item">
+          <div class="fh-main">
+            <div class="fh-ico" style="background:var(--success-soft);color:var(--success)">${ico('check-circle')}</div>
+            <div>
+              <div class="fh-title">${Math.round(Number(h.delivered || 0)).toLocaleString()} Litres received</div>
+              <div class="fh-sub">${new Date(h.date).toLocaleDateString()} at ${new Date(h.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="min-height:38px" onclick="showPastSlip('${esc(new Date(h.date).toLocaleDateString())}', ${Number(h.allocated) || 0}, ${Number(h.delivered) || 0})">${ico('file-text')} Receipt</button>
+        </div>`).join('')
+    : `<div class="empty-state"><strong>No past waterings yet</strong><span>Your completed water deliveries will show up here.</span></div>`;
+
+  const historyTabHtml = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="font-size:1.12rem">${ico('inbox')} Your Water Requests</div>
+          <div class="card-subtitle">Total water received so far: <strong>${totalReceived.toLocaleString()} Litres</strong></div>
+        </div>
+        <button class="btn btn-primary btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>
+      </div>
+      <div class="farmer-history-list">${reqCards}</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" style="font-size:1.12rem">${ico('clock')} Past Water Deliveries</div>
+      </div>
+      <div class="farmer-history-list">${histCards}</div>
+    </div>`;
+
+  container.innerHTML = `
+    ${previewBar}
+    <div class="farmer-status-hero ${heroTone}">
+      <div class="fsh-left">
+        <div class="fsh-ico">${ico(heroIcon)}</div>
+        <div>
+          <div class="fsh-title">${esc(heroTitle)}</div>
+          <div class="fsh-desc">${esc(heroDesc)}</div>
+        </div>
+      </div>
+      ${heroCta}
+    </div>
+
+    <nav class="farmer-subnav" aria-label="Farmer Menu">
+      <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'overview' ? 'active' : ''}" data-tab="overview" onclick="setFarmerTab('overview')">${ico('layout-dashboard')} <span>Home</span></button>
+      <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'plots' ? 'active' : ''}" data-tab="plots" onclick="setFarmerTab('plots')">${ico('layers')} <span>My Fields</span></button>
+      <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'weather' ? 'active' : ''}" data-tab="weather" onclick="setFarmerTab('weather')">${ico('cloud-sun')} <span>Weather</span></button>
+      <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'history' ? 'active' : ''}" data-tab="history" onclick="setFarmerTab('history')">${ico('clock')} <span>Water List</span></button>
+    </nav>
+
+    <div class="farmer-tab-pane ${currentFarmerTab === 'overview' ? 'active' : ''}" id="ftab-overview">
+      ${quickActions}
+      ${visualSnapshot}
+      ${weatherChips}
+      ${pipeCard}
+      ${cropGrowthCard}
+    </div>
+
+    <div class="farmer-tab-pane ${currentFarmerTab === 'plots' ? 'active' : ''}" id="ftab-plots">
+      ${plotsHtml}
+    </div>
+
+    <div class="farmer-tab-pane ${currentFarmerTab === 'weather' ? 'active' : ''}" id="ftab-weather">
+      ${weatherTabHtml}
+    </div>
+
+    <div class="farmer-tab-pane ${currentFarmerTab === 'history' ? 'active' : ''}" id="ftab-history">
+      ${historyTabHtml}
+    </div>`;
 }
 
 // ==================== WATER REQUEST MODAL ====================
@@ -2232,7 +2460,9 @@ function openWaterRequestModal(isEmergency = false) {
   if (!currentFarmerProfile) return;
   const f = currentFarmerProfile;
   document.getElementById('req-litres-input').value = Math.max(10, Math.round(f.daily_water_estimate || 500));
-  document.getElementById('req-rec-hint').textContent = `Recommended based on ${f.crop} daily demand (${Number(f.daily_water_estimate || 0).toLocaleString()} L/day)`;
+  document.getElementById('req-rec-hint').textContent = interfaceMode === 'coordinator'
+    ? `FAO-56 ETc estimate for ${f.crop}: ${Number(f.daily_water_estimate || 0).toLocaleString()} L/day`
+    : `Suggested amount for your ${f.crop} today: ${Math.round(f.daily_water_estimate || 0).toLocaleString()} Litres`;
   document.getElementById('req-urgency-select').value = isEmergency ? 'emergency' : (f.moisture_status === 'critical_deficit' ? 'high' : 'normal');
   document.getElementById('req-notes-input').value = isEmergency ? 'Leaves wilting, urgent irrigation requested' : '';
   document.getElementById('water-request-modal').classList.remove('hidden');
@@ -2262,7 +2492,7 @@ async function submitWaterRequest() {
 }
 
 // ==================== BRANDED PRINTABLE RECEIPT / PASS ====================
-function buildSlipHTML({ heading, refLabel, refValue, fields }) {
+function buildSlipHTML({ heading, refLabel, refValue, fields, footerNote }) {
   const rows = fields.map(([k, v]) => `
     <div>
       <div class="slip-kv-label">${esc(k)}</div>
@@ -2273,7 +2503,7 @@ function buildSlipHTML({ heading, refLabel, refValue, fields }) {
     <div class="slip-document">
       <div class="slip-doc-head">
         <div>
-          <div style="font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;font-weight:700">FarmFlow Microgrid</div>
+          <div style="font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;font-weight:700">FarmFlow</div>
           <div style="font-size:1.1rem;font-weight:800;margin-top:2px">${esc(heading)}</div>
         </div>
         <div style="text-align:right">
@@ -2285,44 +2515,48 @@ function buildSlipHTML({ heading, refLabel, refValue, fields }) {
         <div class="slip-kv-grid">${rows}</div>
       </div>
       <div class="slip-doc-foot">
-        <span>Need-Weighted Nash Bargaining &middot; 4 kW Solar PV</span>
-        <span class="badge badge-green">Verified</span>
+        <span>${esc(footerNote)}</span>
+        <span class="badge badge-green">${interfaceMode === 'coordinator' ? 'Verified' : 'Confirmed'}</span>
       </div>
     </div>`;
 }
 
 function showIrrigationSlip(reqId, litres) {
   const f = currentFarmerProfile || {};
+  const isTech = interfaceMode === 'coordinator';
   document.getElementById('slip-content').innerHTML = buildSlipHTML({
-    heading: 'Irrigation Allocation Pass',
-    refLabel: 'REQUEST REF',
+    heading: isTech ? 'Irrigation Allocation Pass' : 'Your Water Request Slip',
+    refLabel: isTech ? 'REQUEST REF' : 'SLIP NUMBER',
     refValue: reqId,
     fields: [
-      ['Farmer', `${f.name || ''} (${f.id || ''})`],
-      ['Assigned Valve', `Valve-${f.id || ''}`],
-      ['Crop & Area', `${f.crop || ''} (${f.area_acres || 0} ac)`],
-      ['Requested Volume', `${Number(litres || 0).toLocaleString()} L`],
-      ['Date Issued', new Date().toLocaleDateString()],
-      ['Power Source', '4 kW Solar / 48V LiFePO4']
-    ]
+      [isTech ? 'Farmer' : 'Name', `${f.name || ''} (${f.id || ''})`],
+      [isTech ? 'Assigned Valve' : 'Your Pipe Tap', `Valve-${f.id || ''}`],
+      [isTech ? 'Crop & Area' : 'Crop & Field Size', `${f.crop || ''} (${f.area_acres || 0} acres)`],
+      [isTech ? 'Requested Volume' : 'Water Asked', `${Number(litres || 0).toLocaleString()} Litres`],
+      ['Date', new Date().toLocaleDateString()],
+      [isTech ? 'Power Source' : 'Powered By', isTech ? '4 kW Solar PV / 48V LiFePO4' : 'Free Solar Power']
+    ],
+    footerNote: isTech ? 'Need-Weighted Nash Bargaining • 4 kW Solar PV' : 'Fair Water Sharing • Solar Powered'
   });
   document.getElementById('slip-modal').classList.remove('hidden');
 }
 
 function showPastSlip(dateStr, allocated, delivered) {
   const f = currentFarmerProfile || {};
+  const isTech = interfaceMode === 'coordinator';
   document.getElementById('slip-content').innerHTML = buildSlipHTML({
-    heading: 'Irrigation Delivery Receipt',
-    refLabel: 'CYCLE DATE',
+    heading: isTech ? 'Irrigation Delivery Receipt' : 'Water Delivery Receipt',
+    refLabel: isTech ? 'CYCLE DATE' : 'DATE',
     refValue: dateStr,
     fields: [
-      ['Farmer', `${f.name || ''} (${f.id || ''})`],
-      ['Assigned Valve', `Valve-${f.id || ''}`],
-      ['Crop & Area', `${f.crop || ''} (${f.area_acres || 0} ac)`],
-      ['Allocated Volume', `${Number(allocated || 0).toLocaleString()} L`],
-      ['Delivered Volume', `${Number(delivered || 0).toLocaleString()} L`],
-      ['Program', 'PM-KUSUM Solar Smart Grid']
-    ]
+      [isTech ? 'Farmer' : 'Name', `${f.name || ''} (${f.id || ''})`],
+      [isTech ? 'Assigned Valve' : 'Your Pipe Tap', `Valve-${f.id || ''}`],
+      [isTech ? 'Crop & Area' : 'Crop & Field Size', `${f.crop || ''} (${f.area_acres || 0} acres)`],
+      [isTech ? 'Allocated Volume' : 'Water Planned', `${Number(allocated || 0).toLocaleString()} Litres`],
+      [isTech ? 'Delivered Volume' : 'Water Received', `${Number(delivered || 0).toLocaleString()} Litres`],
+      [isTech ? 'Program' : 'Power', isTech ? 'PM-KUSUM Solar Smart Grid' : 'Solar Water Pump']
+    ],
+    footerNote: isTech ? 'Need-Weighted Nash Bargaining • 4 kW Solar PV' : 'Fair Water Sharing • Solar Powered'
   });
   document.getElementById('slip-modal').classList.remove('hidden');
 }
@@ -2381,7 +2615,9 @@ function updatePlotDateAgeCalc() {
   const daysLeft = Math.max(0, dur - ageDays);
   const pct = ageDays / dur;
 
-  const stage = pct >= 1 ? 'Harvest Ready' : (pct > 0.8 ? 'Late / Ripening' : (pct > 0.2 ? 'Vegetative / Mid-Season' : 'Initial Stage'));
+  const stage = interfaceMode === 'coordinator'
+    ? (pct >= 1 ? 'Harvest Ready' : (pct > 0.8 ? 'Late / Ripening' : (pct > 0.2 ? 'Vegetative / Mid-Season' : 'Initial Stage')))
+    : (pct >= 1 ? 'Ready to Harvest' : (pct > 0.8 ? 'Almost Ready' : (pct > 0.2 ? 'Growing Strong' : 'Just Planted')));
   const kc = pct <= 0.2 ? 0.4 : (pct <= 0.8 ? 1.15 : 0.7);
   const dailyLitres = Math.round((kc * 5.0 * (areaVal * 4046.856)) / 0.85);
   const totalLitres = Math.round(dailyLitres * Math.max(1, daysLeft));
@@ -2389,7 +2625,9 @@ function updatePlotDateAgeCalc() {
   document.getElementById('plot-prev-age-badge').textContent = `${ageDays} Days Old`;
   document.getElementById('plot-prev-stage').textContent = stage;
   document.getElementById('plot-prev-harvest').textContent = `~${daysLeft}d (${dur}d cycle)`;
-  document.getElementById('plot-prev-water').textContent = `~${dailyLitres.toLocaleString()} L/d (Kc ${kc})`;
+  document.getElementById('plot-prev-water').textContent = interfaceMode === 'coordinator'
+    ? `~${dailyLitres.toLocaleString()} L/d (Kc ${kc})`
+    : `~${dailyLitres.toLocaleString()} Litres/day`;
   document.getElementById('plot-prev-total-water').textContent = `~${totalLitres.toLocaleString()} L`;
 }
 
@@ -2516,7 +2754,8 @@ function speakFieldAdvisory() {
   const f = currentFarmerProfile;
   if (!f) return;
   const moisture = Math.round(f.last_soil_moisture || 72);
-  const text = `Hello ${f.name}. Your ${f.crop} field is at day ${f.crop_age_days}. Root zone soil moisture is ${moisture} percent. Best free solar pumping window is between 10 AM and 3:30 PM.`;
+  const soilMsg = moisture >= 55 ? 'Your soil has enough water.' : 'Your soil is getting dry, so please ask for water soon.';
+  const text = `Hello ${f.name}. Your ${f.crop} has been growing for ${f.crop_age_days} days. ${soilMsg} The best time to water with free sunlight is between 10 in the morning and 3:30 in the afternoon.`;
   const utter = new SpeechSynthesisUtterance(text);
   utter.rate = 0.96;
   utter.onstart = () => { isSpeaking = true; updateVoiceButton(true); };
@@ -2530,8 +2769,8 @@ function updateVoiceButton(active) {
   if (!btn) return;
   btn.classList.toggle('speaking', active);
   btn.innerHTML = active
-    ? `<span class="sound-wave"><span class="sound-bar"></span><span class="sound-bar"></span><span class="sound-bar"></span><span class="sound-bar"></span></span><span>Stop Audio</span>`
-    : `${ico('volume-2')} <span>Audio Briefing</span>`;
+    ? `<div class="fqa-ico sky"><span class="sound-wave"><span class="sound-bar"></span><span class="sound-bar"></span><span class="sound-bar"></span><span class="sound-bar"></span></span></div><div><div class="fqa-title">Stop Listening</div><div class="fqa-sub">Playing today's update…</div></div>`
+    : `<div class="fqa-ico sky">${ico('volume-2')}</div><div><div class="fqa-title">Listen to Update</div><div class="fqa-sub">Hear today's farm report</div></div>`;
 }
 
 function testFarmerValvePulse(btn) {
@@ -2541,11 +2780,11 @@ function testFarmerValvePulse(btn) {
   if (pipe) { pipe.classList.remove('idle'); pipe.classList.add('fast'); }
   if (valve) valve.classList.add('pulse');
   playNotificationChime();
-  toast('Valve test pulse sent — solenoid responded and is ready.', 'info');
+  toast(interfaceMode === 'coordinator' ? 'Valve test pulse sent — solenoid responded.' : 'Your water tap is working and ready!', 'info');
   setTimeout(() => {
     if (pipe) pipe.classList.remove('fast');
     if (valve) valve.classList.remove('pulse');
-    if (btn) { btn.disabled = false; btn.innerHTML = `${ico('play')} Test My Valve`; }
+    if (btn) { btn.disabled = false; btn.innerHTML = `${ico('play')} Test My Tap`; }
   }, 3600);
 }
 
@@ -2610,15 +2849,22 @@ document.addEventListener('keydown', e => {
 async function init() {
   hydrateIcons();
   initTheme();
+  initLandingReveals();
   loadLoginTelemetryPreview();
 
   const res = await api('/api/auth/status');
   if (res.adminSetupRequired) {
+    adminSetupRequired = true;
     switchRole('admin');
     document.getElementById('admin-setup-note').style.display = 'block';
     document.getElementById('admin-confirm-group').style.display = 'block';
     document.getElementById('admin-pass-hint').style.display = 'inline';
     document.getElementById('admin-login-btn').textContent = 'Create Admin Account';
+  } else {
+    adminSetupRequired = false;
+    document.getElementById('admin-setup-note').style.display = 'none';
+    document.getElementById('admin-confirm-group').style.display = 'none';
+    document.getElementById('admin-pass-hint').style.display = 'none';
   }
 
   const cropsData = await api('/api/crops');

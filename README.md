@@ -85,12 +85,12 @@ FarmFlow bridges the gap between field-level agricultural physics, solar energy 
 
 ## 🔐 Default Access & Credentials
 
-* **Edge Coordinator (Admin)**:
-  * Username: `jaivin`
-  * Default Password: `password`
-* **Farmer Self-Service**:
+* **Edge Coordinator (Technical Mode / Admin)**:
+  * Username: `jaivin` (or `admin`)
+  * Demo Password: `jaivin`
+* **Farmer Self-Service (Farmer Mode)**:
   * Farmer ID: `JAI101`
-  * Default Password: `password` (or password configured in Admin panel)
+  * Demo Password: `jaivin` (or password configured in Admin panel)
 
 ---
 

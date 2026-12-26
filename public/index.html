@@ -15,7 +15,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/styles.css"/>
+  <link rel="stylesheet" href="/styles.css?v=6"/>
 
   <!-- Local Chart.js with CDN fallback -->
   <script src="/chart.umd.min.js"></script>
@@ -32,162 +32,423 @@
   <!-- Toast Notification Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- ==================== LOGIN PAGE (SPLIT SCREEN) ==================== -->
+  <!-- ==================== PREMIUM LANDING PAGE & SIGN-IN ==================== -->
   <div class="page active" id="login-page">
-    <div class="login-shell">
-      <!-- Left Editorial / Telemetry Showcase -->
-      <section class="login-hero" aria-label="Platform Overview">
-        <div class="login-hero-top">
-          <div class="brand-lockup">
-            <div class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-              </svg>
-            </div>
-            <div>
-              <div class="brand-name">FarmFlow</div>
-              <div class="brand-sub">Solar Microgrid Irrigation</div>
-            </div>
+    <!-- Top Floating Glass Navigation -->
+    <header class="landing-nav">
+      <div class="landing-nav-inner">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">FarmFlow</div>
+            <div class="brand-sub" style="color:var(--text-muted)">Solar Microgrid Irrigation</div>
           </div>
         </div>
 
-        <div class="login-hero-body">
-          <div class="hero-eyebrow">
-            <span class="live-dot"></span>
-            Need-Weighted Nash Bargaining
-          </div>
-          <h1>Precision water sharing, powered by <span class="accent">clean sunlight</span>.</h1>
-          <p class="login-hero-desc">
-            A cooperative smart-irrigation control platform unifying solar PV telemetry, FAO-56 crop evapotranspiration modeling, and fair multi-farmer canal scheduling.
-          </p>
+        <nav class="landing-nav-links" aria-label="Landing Navigation">
+          <a href="#why-farmflow">Why FarmFlow</a>
+          <a href="#fairness-proof">Fairness</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#two-portals">Two Portals</a>
+        </nav>
 
-          <!-- Live Microgrid Telemetry Preview (fetched from /api/solar-battery) -->
-          <div class="login-telemetry-card" id="login-telemetry-preview">
-            <div class="ltc-header">
-              <span>Live Microgrid Telemetry</span>
-              <span style="display:inline-flex;align-items:center;gap:6px"><span class="live-dot"></span> <span id="ltc-weather">Connecting…</span></span>
-            </div>
-            <div class="ltc-grid">
-              <div class="ltc-metric">
-                <div class="ltc-val" id="ltc-soc">--%</div>
-                <div class="ltc-label">Battery SoC (48V)</div>
-              </div>
-              <div class="ltc-metric">
-                <div class="ltc-val" id="ltc-gen">-- W</div>
-                <div class="ltc-label">Solar PV Output</div>
-              </div>
-              <div class="ltc-metric">
-                <div class="ltc-val" id="ltc-status">Ready</div>
-                <div class="ltc-label">Pump Interlock</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="login-hero-footer">
-          <div class="login-hero-features">
-            <span>
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Battery Interlock Guard
-            </span>
-            <span>
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              FAO-56 ETc Demand Engine
-            </span>
-            <span>
-              <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Multi-Plot Farmer Portal
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Auth Form Panel -->
-      <section class="login-panel">
-        <div class="login-panel-topbar">
-          <button class="icon-btn" onclick="toggleTheme()" id="theme-toggle-login" title="Toggle theme" aria-label="Toggle color theme">
+        <div class="landing-nav-actions">
+          <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-login" title="Toggle theme" aria-label="Toggle color theme">
             <span class="theme-icon"></span>
             <span class="theme-label">Dark</span>
           </button>
+          <a href="#auth-card" class="btn btn-primary btn-sm" onclick="focusLoginCard(event)">Sign In</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Asymmetric Hero + Elevated Sign-In Card Above the Fold -->
+    <section class="landing-hero">
+      <div class="landing-hero-inner">
+        <div>
+          <div class="landing-eyebrow">
+            <span class="live-dot"></span>
+            Live Solar-Powered Canal Irrigation Network
+          </div>
+          <h1 class="landing-headline">
+            Zero wasted water. Zero diesel bills. <span class="accent-text">Every farm served fairly.</span>
+          </h1>
+          <p class="landing-lead">
+            FarmFlow turns shared village canals into a smart, solar-powered microgrid. Game-theoretic Nash Bargaining protects thirsty crops during drought — with an effortless screen for farmers and a precision command hub for edge coordinators.
+          </p>
+          <div class="landing-cta-row">
+            <button type="button" class="btn btn-primary landing-cta-primary" onclick="focusLoginCard(null, 'farmer')">
+              <span class="mode-ico-farmer"></span>
+              Open Farmer Mode
+            </button>
+            <button type="button" class="btn btn-secondary landing-cta-primary" onclick="focusLoginCard(null, 'admin')">
+              <span class="mode-ico-tech"></span>
+              Edge Coordinator Login
+            </button>
+          </div>
+          <div class="landing-proof-strip">
+            <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> 48V LiFePO4 Interlock</span>
+            <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> FAO-56 Penman-Monteith</span>
+            <span><svg class="ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18"/></svg> Need-Weighted Nash Bargaining</span>
+          </div>
         </div>
 
-        <div class="login-card">
-          <div class="login-card-mobile-brand">
-            <div class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>
-              </svg>
+        <!-- Sign-In Card -->
+        <div class="landing-auth-wrap" id="auth-card">
+          <div class="landing-auth-card">
+            <div class="landing-auth-head">
+              <h2>Sign in to FarmFlow</h2>
+              <p>Select your role to continue to your workspace.</p>
             </div>
-            <div>
-              <div class="brand-name">FarmFlow</div>
-              <div class="brand-sub" style="color:var(--text-muted)">Solar Microgrid Irrigation</div>
-            </div>
-          </div>
 
-          <h2>Welcome back</h2>
-          <p class="login-card-sub">Choose your portal to monitor irrigation, solar power, and water schedules.</p>
+            <div class="role-tabs" role="tablist" aria-label="Account Role">
+              <button type="button" class="role-tab active" role="tab" aria-selected="true" id="tab-farmer" onclick="switchRole('farmer')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                Farmer Mode
+              </button>
+              <button type="button" class="role-tab" role="tab" aria-selected="false" id="tab-admin" onclick="switchRole('admin')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                Edge Coordinator
+              </button>
+            </div>
 
-          <div class="role-tabs" role="tablist" aria-label="Portal Role">
-            <button type="button" class="role-tab active" role="tab" aria-selected="true" id="tab-farmer" onclick="switchRole('farmer')">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-              Farmer Portal
-            </button>
-            <button type="button" class="role-tab" role="tab" aria-selected="false" id="tab-admin" onclick="switchRole('admin')">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-              Coordinator
-            </button>
-          </div>
+            <!-- Farmer Login Form -->
+            <div id="farmer-login-form">
+              <div class="info-callout" style="margin-bottom:14px;background:var(--success-soft);border-color:var(--success-border)">
+                <strong style="color:var(--success)">Simple view for farmers.</strong> Check soil water, weather, and ask for water easily.
+              </div>
+              <div class="quick-fill-bar">
+                <span>Demo: <code>JAI101</code> / <code>jaivin</code></span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="quickFillFarmer()">Auto-Fill</button>
+              </div>
+              <div class="login-error" id="farmer-error" role="alert"></div>
+              <div class="form-group">
+                <label for="farmer-id-input">Your Farmer ID or Name</label>
+                <input class="form-control" id="farmer-id-input" placeholder="e.g. JAI101" autocomplete="username"/>
+              </div>
+              <div class="form-group pw-group">
+                <label for="farmer-pass-input">Your Password</label>
+                <input class="form-control" id="farmer-pass-input" type="password" placeholder="Enter your password" autocomplete="current-password"/>
+                <button type="button" class="pw-toggle" onclick="togglePw('farmer-pass-input', this)" aria-label="Show password"></button>
+              </div>
+              <button type="button" class="login-btn" id="farmer-login-btn" onclick="farmerLogin()">Open Farmer Mode</button>
+              <p class="login-footnote">Forgot your password? Ask your edge coordinator for help.</p>
+            </div>
 
-          <!-- Farmer Login Form -->
-          <div id="farmer-login-form">
-            <div class="quick-fill-bar">
-              <span>Demo: <code>JAI101</code> / <code>jaivin</code></span>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="quickFillFarmer()">Auto-Fill</button>
+            <!-- Edge Coordinator Login Form -->
+            <div id="admin-login-form" style="display:none">
+              <div class="info-callout" style="margin-bottom:14px;background:var(--sky-soft);border-color:var(--sky-border)">
+                <strong style="color:var(--sky)">Coordinator Hub.</strong> Full telemetry, hydraulic digital twin, allocation engine, and farmer preview.
+              </div>
+              <div class="quick-fill-bar">
+                <span>Demo: <code>jaivin</code> / <code>jaivin</code></span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="quickFillAdmin()">Auto-Fill</button>
+              </div>
+              <div id="admin-setup-note" class="login-setup-note" style="display:none">
+                <strong>First-Time Setup:</strong> Create the edge coordinator account credentials below.
+              </div>
+              <div class="login-error" id="admin-error" role="alert"></div>
+              <div class="form-group">
+                <label for="admin-user-input">Coordinator Username</label>
+                <input class="form-control" id="admin-user-input" placeholder="e.g. jaivin" autocomplete="username"/>
+              </div>
+              <div class="form-group pw-group">
+                <label for="admin-pass-input">Password <span id="admin-pass-hint" style="display:none;color:var(--text-muted);font-weight:400">(min 10 characters)</span></label>
+                <input class="form-control" id="admin-pass-input" type="password" placeholder="Enter coordinator password" autocomplete="current-password"/>
+                <button type="button" class="pw-toggle" onclick="togglePw('admin-pass-input', this)" aria-label="Show password"></button>
+              </div>
+              <div class="form-group pw-group" id="admin-confirm-group" style="display:none">
+                <label for="admin-confirm-input">Confirm Password</label>
+                <input class="form-control" id="admin-confirm-input" type="password" placeholder="Re-enter password"/>
+              </div>
+              <button type="button" class="login-btn" id="admin-login-btn" onclick="adminLogin()">Open Edge Coordinator</button>
             </div>
-            <div class="login-error" id="farmer-error" role="alert"></div>
-            <div class="form-group">
-              <label for="farmer-id-input">Farmer ID or Name</label>
-              <input class="form-control" id="farmer-id-input" placeholder="e.g. JAI101" autocomplete="username"/>
-            </div>
-            <div class="form-group pw-group">
-              <label for="farmer-pass-input">Password</label>
-              <input class="form-control" id="farmer-pass-input" type="password" placeholder="Enter your password" autocomplete="current-password"/>
-              <button type="button" class="pw-toggle" onclick="togglePw('farmer-pass-input', this)" aria-label="Show password"></button>
-            </div>
-            <button type="button" class="login-btn" id="farmer-login-btn" onclick="farmerLogin()">Sign in to Field Portal</button>
-            <p class="login-footnote">Need access or a password reset? Contact your edge irrigation coordinator.</p>
-          </div>
 
-          <!-- Admin / Coordinator Login Form -->
-          <div id="admin-login-form" style="display:none">
-            <div class="quick-fill-bar">
-              <span>Demo: <code>jaivin</code> / <code>jaivin</code></span>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="quickFillAdmin()">Auto-Fill</button>
+            <div class="landing-auth-meta">
+              <span>Role-separated portals</span>
+              <span>&middot;</span>
+              <span>Live telemetry</span>
+              <span>&middot;</span>
+              <span>Instant demo</span>
             </div>
-            <div id="admin-setup-note" class="login-setup-note">
-              <strong>First-Time Setup:</strong> Create the edge coordinator account credentials below.
-            </div>
-            <div class="login-error" id="admin-error" role="alert"></div>
-            <div class="form-group">
-              <label for="admin-user-input">Coordinator Username</label>
-              <input class="form-control" id="admin-user-input" placeholder="e.g. jaivin" autocomplete="username"/>
-            </div>
-            <div class="form-group pw-group">
-              <label for="admin-pass-input">Password <span id="admin-pass-hint" style="display:none;color:var(--text-muted);font-weight:400">(min 10 characters)</span></label>
-              <input class="form-control" id="admin-pass-input" type="password" placeholder="Enter coordinator password" autocomplete="current-password"/>
-              <button type="button" class="pw-toggle" onclick="togglePw('admin-pass-input', this)" aria-label="Show password"></button>
-            </div>
-            <div class="form-group pw-group" id="admin-confirm-group" style="display:none">
-              <label for="admin-confirm-input">Confirm Password</label>
-              <input class="form-control" id="admin-confirm-input" type="password" placeholder="Re-enter password"/>
-            </div>
-            <button type="button" class="login-btn" id="admin-login-btn" onclick="adminLogin()">Sign in as Coordinator</button>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- Live Microgrid Telemetry Ribbon -->
+    <section class="landing-ribbon-section" id="live-microgrid">
+      <div class="landing-telemetry-ribbon reveal">
+        <div class="ltr-brand">
+          <div class="ltr-kicker"><span class="live-dot"></span> Live Telemetry</div>
+          <div class="ltr-title">Solar Canal Microgrid</div>
+        </div>
+        <div>
+          <div class="ltr-stat-val" id="ltc-soc">--%</div>
+          <div class="ltr-stat-lbl">Battery SoC (48V)</div>
+        </div>
+        <div>
+          <div class="ltr-stat-val" id="ltc-volt">-- V</div>
+          <div class="ltr-stat-lbl">LiFePO4 Voltage</div>
+        </div>
+        <div>
+          <div class="ltr-stat-val" id="ltc-gen">-- W</div>
+          <div class="ltr-stat-lbl">Solar PV Output</div>
+        </div>
+        <div>
+          <div class="ltr-stat-val" id="ltc-weather">—</div>
+          <div class="ltr-stat-lbl">Sky Condition</div>
+        </div>
+        <div>
+          <div class="ltr-stat-val" id="ltc-status">Ready</div>
+          <div class="ltr-stat-lbl">Pump Interlock</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Villages Switch to FarmFlow (Impact Metrics) -->
+    <section class="landing-section" id="why-farmflow">
+      <div class="landing-sec-head reveal">
+        <div class="landing-sec-kicker">Why FarmFlow</div>
+        <h2>Engineered for real canal networks, not lab demos</h2>
+        <p>Traditional first-come pumping drains water early, leaves tail-end plots dry, and burns expensive diesel. FarmFlow fixes all three from day one.</p>
+      </div>
+      <div class="landing-impact-grid">
+        <div class="impact-card reveal">
+          <div class="impact-val">100%</div>
+          <div class="impact-title">Solar-Powered Pumping</div>
+          <div class="impact-note">Runs on a 4 kW PV array with 48V LiFePO4 battery reserve guarding against deep discharge.</div>
+        </div>
+        <div class="impact-card sky reveal">
+          <div class="impact-val">ET₀ × K<sub>c</sub></div>
+          <div class="impact-title">Crop-Accurate Demand</div>
+          <div class="impact-note">FAO-56 Penman-Monteith modeling computes real water thirst per crop, stage, and acreage.</div>
+        </div>
+        <div class="impact-card amber reveal">
+          <div class="impact-val">Fair</div>
+          <div class="impact-title">Scarcity-Ready Sharing</div>
+          <div class="impact-note">Need-Weighted Nash Bargaining maximizes collective equity when canal supply runs tight.</div>
+        </div>
+        <div class="impact-card reveal">
+          <div class="impact-val">2-in-1</div>
+          <div class="impact-title">Dual-Audience Design</div>
+          <div class="impact-note">Zero-jargon mobile experience for farmers; deep hydraulic &amp; simulation suite for coordinators.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nash Bargaining Fairness Showcase -->
+    <section class="landing-section" id="fairness-proof">
+      <div class="fairness-showcase reveal">
+        <div>
+          <div class="landing-sec-kicker" style="text-align:left">Mathematical Fairness</div>
+          <h2 style="font-size:clamp(1.65rem,2.7vw,2.2rem);font-weight:800;letter-spacing:-0.03em;color:var(--text);line-height:1.15;margin-bottom:14px">
+            Stop tail-end farms from running dry during drought
+          </h2>
+          <p style="font-size:0.94rem;color:var(--text-secondary);line-height:1.65;margin-bottom:20px">
+            When water drops below total demand, <strong>First-Come First-Served</strong> gives everything to early plots and leaves late farmers at zero. FarmFlow evaluates every crop's urgency and acreage together using <strong>Need-Weighted Nash Bargaining</strong>, measurable via Jain's Fairness Index.
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'admin')">Try Strategy Comparison</button>
+            <a href="#how-it-works" class="btn btn-secondary">See How It Works</a>
+          </div>
+        </div>
+
+        <div class="fairness-bars" aria-label="Illustrative fairness comparison during water scarcity">
+          <div>
+            <div class="fb-row-head">
+              <strong>First-Come First-Served (FCFS)</strong>
+              <span class="mono" style="color:var(--text-muted)">Tail-end plots starved</span>
+            </div>
+            <div class="fb-track"><div class="fb-fill muted" style="width:46%"></div></div>
+          </div>
+          <div>
+            <div class="fb-row-head">
+              <strong>Equal Split</strong>
+              <span class="mono" style="color:var(--text-muted)">Ignores crop thirst &amp; size</span>
+            </div>
+            <div class="fb-track"><div class="fb-fill sky" style="width:68%"></div></div>
+          </div>
+          <div>
+            <div class="fb-row-head">
+              <strong>Need-Proportional</strong>
+              <span class="mono" style="color:var(--text-muted)">Balanced by demand</span>
+            </div>
+            <div class="fb-track"><div class="fb-fill amber" style="width:82%"></div></div>
+          </div>
+          <div>
+            <div class="fb-row-head">
+              <strong style="color:var(--primary)">FarmFlow — Need-Weighted Nash</strong>
+              <span class="badge badge-green">Optimal Equity</span>
+            </div>
+            <div class="fb-track"><div class="fb-fill emerald" style="width:96%"></div></div>
+          </div>
+          <div style="font-size:0.74rem;color:var(--text-muted)">
+            Illustrative scarcity-regime equity comparison. Sign in as Edge Coordinator to run live benchmarks against your active farmers.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How FarmFlow Works -->
+    <section class="landing-section" id="how-it-works">
+      <div class="landing-sec-head reveal">
+        <div class="landing-sec-kicker">How It Works</div>
+        <h2>From sunlight to fair field irrigation in three steps</h2>
+        <p>Every irrigation cycle balances real crop thirst, live weather, and available solar battery energy — automatically and transparently.</p>
+      </div>
+      <div class="landing-steps-grid">
+        <article class="landing-step-card reveal">
+          <div class="lsc-num">
+            <span>STEP 01</span>
+            <span class="lsc-ico" data-ico-only="sprout"></span>
+          </div>
+          <h3>Sense Soil &amp; Weather</h3>
+          <p>Tracks each plot's crop age, soil type, root-zone moisture reading, reference evapotranspiration (ET₀), and live rainfall forecast.</p>
+        </article>
+        <article class="landing-step-card reveal">
+          <div class="lsc-num">
+            <span>STEP 02</span>
+            <span class="lsc-ico gold" data-ico-only="scale"></span>
+          </div>
+          <h3>Balance Demand Fairly</h3>
+          <p>Need-Weighted Nash Bargaining solves scarcity fairly — prioritizing thirsty crops without starving any farmer in the canal rotation.</p>
+        </article>
+        <article class="landing-step-card reveal">
+          <div class="lsc-num">
+            <span>STEP 03</span>
+            <span class="lsc-ico sky" data-ico-only="zap"></span>
+          </div>
+          <h3>Dispatch Solar Pumping</h3>
+          <p>Schedules field solenoid valves strictly inside the peak solar window while guarding the 48V LiFePO4 battery from deep discharge.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Two Distinct Portals Showcase -->
+    <section class="landing-section" id="two-portals">
+      <div class="landing-sec-head reveal">
+        <div class="landing-sec-kicker">Built for Two Audiences</div>
+        <h2>One shared platform. Two tailored experiences.</h2>
+        <p>Farmers get clarity without technical clutter. Edge coordinators get deep telemetry, analytical control, and read-only preview of any farmer's screen.</p>
+      </div>
+      <div class="landing-portals-grid">
+        <div class="portal-showcase-card farmer-card reveal">
+          <div class="psc-head">
+            <span class="badge badge-green">Farmer Mode</span>
+            <span class="lsc-ico" data-ico-only="sprout"></span>
+          </div>
+          <div class="psc-title" style="color:var(--text)">Simple &amp; accessible for every farmer</div>
+          <p class="psc-desc" style="color:var(--text-secondary)">Designed for first-time smartphone users with everyday language, clear status colors, large tap buttons, and zero technical jargon.</p>
+          <ul class="psc-list" style="color:var(--text-secondary)">
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Instant traffic-light check of water in your soil</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> One-tap water requests &amp; spoken audio updates</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Easy crop &amp; field management with 5-day weather</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Private view — focused strictly on your own farm</li>
+          </ul>
+          <div style="margin-top:auto;padding-top:8px">
+            <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'farmer')">Sign in as Farmer</button>
+          </div>
+        </div>
+
+        <div class="portal-showcase-card coord-card reveal">
+          <div class="psc-head">
+            <span class="badge badge-sky">Edge Coordinator</span>
+            <span class="lsc-ico sky" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.35);color:#7dd3fc" data-ico-only="sliders"></span>
+          </div>
+          <div class="psc-title" style="color:#ffffff">Full operational &amp; analytical command</div>
+          <p class="psc-desc" style="color:rgba(220,242,230,0.82)">Engineered for village irrigation coordinators, researchers, and administrators managing shared solar canal networks.</p>
+          <ul class="psc-list" style="color:rgba(226,245,233,0.88)">
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Live canal &amp; solenoid valve hydraulic digital twin</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Nash Bargaining vs FCFS, Equal &amp; Proportional benchmarks</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Multi-epoch drought simulation, audit log &amp; CSV export</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Built-in switcher to preview any farmer's live screen</li>
+          </ul>
+          <div style="margin-top:auto;padding-top:8px">
+            <button type="button" class="btn btn-glass" onclick="focusLoginCard(null, 'admin')">Sign in as Edge Coordinator</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-Tile Capabilities Marketing Grid -->
+    <section class="landing-section" id="capabilities">
+      <div class="landing-sec-head reveal">
+        <div class="landing-sec-kicker">Platform Capabilities</div>
+        <h2>Everything a solar-irrigated village needs in one place</h2>
+        <p>Built end-to-end from satellite weather ingestion to printable farmer delivery receipts.</p>
+      </div>
+      <div class="landing-features-grid">
+        <div class="feat-tile reveal">
+          <span class="lsc-ico" data-ico-only="layers"></span>
+          <h4>Multi-Plot Crop Tracking</h4>
+          <p>Farmers can manage multiple parcels with distinct crops, soil classes, sowing dates, and live harvest countdowns.</p>
+        </div>
+        <div class="feat-tile reveal">
+          <span class="lsc-ico sky" data-ico-only="cloud-sun"></span>
+          <h4>Live GPS &amp; Satellite Weather</h4>
+          <p>One-tap location detection pulls real-time Open-Meteo rainfall, temperature, wind, and evapotranspiration forecasts.</p>
+        </div>
+        <div class="feat-tile reveal">
+          <span class="lsc-ico gold" data-ico-only="shield"></span>
+          <h4>48V Battery Interlock Guard</h4>
+          <p>Protects solar battery reserves automatically by pausing high-load pumping when charge drops below 20%.</p>
+        </div>
+        <div class="feat-tile reveal">
+          <span class="lsc-ico sky" data-ico-only="volume-2"></span>
+          <h4>Spoken Audio Field Updates</h4>
+          <p>Built-in voice narration reads daily soil health, crop age, and best solar watering hours in plain everyday speech.</p>
+        </div>
+        <div class="feat-tile reveal">
+          <span class="lsc-ico" data-ico-only="printer"></span>
+          <h4>Printable Delivery Receipts</h4>
+          <p>Clean, verifiable water passes and historical delivery slips formatted for print and record-keeping.</p>
+        </div>
+        <div class="feat-tile reveal">
+          <span class="lsc-ico gold" data-ico-only="file-text"></span>
+          <h4>Full Coordinator Audit Trail</h4>
+          <p>Every weather change, allocation run, credential update, and water dispatch is logged with timestamps.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Conversion Banner -->
+    <section class="landing-section">
+      <div class="landing-cta-banner reveal">
+        <h2>Ready to bring fair, solar-smart irrigation to every field?</h2>
+        <p>Explore the live FarmFlow demo instantly with built-in sample farms — switch between Farmer Mode and Edge Coordinator in seconds.</p>
+        <div class="cta-btns">
+          <button type="button" class="btn btn-gold landing-cta-primary" onclick="focusLoginCard(null, 'farmer')">Launch Farmer Mode</button>
+          <button type="button" class="btn btn-glass landing-cta-primary" onclick="focusLoginCard(null, 'admin')">Open Edge Coordinator</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <div class="brand-lockup">
+          <div class="brand-mark" style="width:30px;height:30px;border-radius:8px" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>
+            </svg>
+          </div>
+          <strong style="color:var(--text)">FarmFlow</strong>
+          <span>&middot; Solar-Powered Adaptive Irrigation</span>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+          <a href="#why-farmflow" style="color:var(--text-muted);text-decoration:none;font-weight:600">Why FarmFlow</a>
+          <a href="#fairness-proof" style="color:var(--text-muted);text-decoration:none;font-weight:600">Fairness</a>
+          <a href="#two-portals" style="color:var(--text-muted);text-decoration:none;font-weight:600">Two Portals</a>
+          <a href="#auth-card" onclick="focusLoginCard(event)" style="color:var(--primary);text-decoration:none;font-weight:700">Sign In</a>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- ==================== ADMIN / COORDINATOR PORTAL ==================== -->
@@ -205,12 +466,22 @@
             </svg>
           </div>
           <span>FarmFlow</span>
-          <span class="role-pill">Coordinator Hub</span>
+          <span class="role-pill mode-badge-tech">Edge Coordinator</span>
         </div>
       </div>
 
       <div class="navbar-right">
-        <button class="icon-btn" onclick="toggleTheme()" id="theme-toggle-admin" title="Toggle theme" aria-label="Toggle color theme">
+        <div class="mode-switch" role="group" aria-label="Interface Mode">
+          <button type="button" class="mode-switch-btn" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Preview Farmer Mode">
+            <span class="mode-ico-farmer"></span>
+            <span>Farmer<span class="mode-txt-full"> Mode</span></span>
+          </button>
+          <button type="button" class="mode-switch-btn active" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Edge Coordinator active">
+            <span class="mode-ico-tech"></span>
+            <span>Edge Coordinator</span>
+          </button>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-admin" title="Toggle theme" aria-label="Toggle color theme">
           <span class="theme-icon"></span>
           <span class="theme-label">Dark</span>
         </button>
@@ -779,12 +1050,23 @@
             </svg>
           </div>
           <span>FarmFlow</span>
-          <span class="role-pill">Farmer Portal</span>
+          <span class="role-pill mode-badge-farmer">Farmer Mode</span>
         </div>
       </div>
 
       <div class="navbar-right">
-        <button class="icon-btn" onclick="toggleTheme()" id="theme-toggle-farmer" title="Toggle theme" aria-label="Toggle color theme">
+        <!-- Visible ONLY to logged-in Edge Coordinators previewing Farmer Mode -->
+        <div class="mode-switch" id="farmer-coord-switch" role="group" aria-label="Interface Mode" style="display:none">
+          <button type="button" class="mode-switch-btn active" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Farmer Mode active">
+            <span class="mode-ico-farmer"></span>
+            <span>Farmer<span class="mode-txt-full"> Mode</span></span>
+          </button>
+          <button type="button" class="mode-switch-btn" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Return to Edge Coordinator">
+            <span class="mode-ico-tech"></span>
+            <span>Edge Coordinator</span>
+          </button>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-farmer" title="Toggle theme" aria-label="Toggle color theme">
           <span class="theme-icon"></span>
           <span class="theme-label">Dark</span>
         </button>
@@ -803,7 +1085,7 @@
       </div>
     </header>
 
-    <main class="farmer-main">
+    <main class="farmer-main" id="farmer-simple-view">
       <div id="farmer-data-container">
         <div class="card"><div class="skeleton" style="height:120px"></div></div>
         <div class="card"><div class="skeleton" style="height:180px"></div></div>
@@ -868,46 +1150,46 @@
     </div>
   </div>
 
-  <!-- 3. Farmer Water Request Modal -->
+  <!-- 3. Farmer Water Request Modal (Simple, Everyday Language) -->
   <div class="modal-overlay hidden" id="water-request-modal" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:490px">
       <div class="modal-header">
-        <div class="modal-title" data-ico="droplets">Request Water Delivery</div>
+        <div class="modal-title" data-ico="droplets">Ask for Water for Your Farm</div>
         <button type="button" class="modal-close" onclick="closeModal('water-request-modal')" aria-label="Close"></button>
       </div>
-      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:16px">
-        Your coordinator will receive an instant alert and schedule your allocation via Nash Bargaining.
+      <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:16px">
+        Tell us how much water you need. Your water coordinator will see your message right away and turn on your pipe when it is your turn.
       </p>
       <div class="form-group">
-        <label for="req-litres-input">Requested Water Volume (Litres) *</label>
-        <input class="form-control mono" id="req-litres-input" type="number" min="1" step="10"/>
-        <div class="form-hint" id="req-rec-hint">Recommended based on daily crop ETc</div>
+        <label for="req-litres-input">How much water do you need? (Litres) *</label>
+        <input class="form-control mono" style="font-size:1.05rem;min-height:48px" id="req-litres-input" type="number" min="1" step="10"/>
+        <div class="form-hint" id="req-rec-hint">We filled in today's suggested amount for your crop.</div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="req-urgency-select">Urgency Level *</label>
-          <select class="form-control" id="req-urgency-select">
-            <option value="normal">Normal (Routine)</option>
-            <option value="high">High (Dry Soil)</option>
-            <option value="emergency">Emergency (Critical)</option>
+          <label for="req-urgency-select">How soon do you need it? *</label>
+          <select class="form-control" style="min-height:46px" id="req-urgency-select">
+            <option value="normal">Normal (Regular turn)</option>
+            <option value="high">Soon (Soil is getting dry)</option>
+            <option value="emergency">Very Urgent (Plants are drooping)</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="req-time-select">Preferred Window</label>
-          <select class="form-control" id="req-time-select">
-            <option value="asap">ASAP (Next Window)</option>
-            <option value="morning">Morning (10:00–12:00)</option>
-            <option value="afternoon">Afternoon (13:00–15:30)</option>
+          <label for="req-time-select">Best time for you</label>
+          <select class="form-control" style="min-height:46px" id="req-time-select">
+            <option value="asap">Anytime (As soon as ready)</option>
+            <option value="morning">Morning (10 AM – 12 PM)</option>
+            <option value="afternoon">Afternoon (1 PM – 3:30 PM)</option>
           </select>
         </div>
       </div>
       <div class="form-group">
-        <label for="req-notes-input">Field Observation Notes</label>
-        <textarea class="form-control" id="req-notes-input" rows="2" placeholder="e.g. Soil drying quickly near east corner; leaves starting to curl"></textarea>
+        <label for="req-notes-input">Short message (optional)</label>
+        <textarea class="form-control" id="req-notes-input" rows="2" placeholder="e.g. East corner of the field looks dry"></textarea>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('water-request-modal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitWaterRequest()" data-ico-btn="send">Submit Request</button>
+        <button type="button" class="btn btn-secondary btn-farmer-lg" onclick="closeModal('water-request-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary btn-farmer-lg" onclick="submitWaterRequest()" data-ico-btn="send">Send Water Request</button>
       </div>
     </div>
   </div>
@@ -985,44 +1267,44 @@
     </div>
   </div>
 
-  <!-- 6. Farmer Plot Registration / Edit Modal -->
+  <!-- 6. Farmer Add / Edit Field Modal (Simple, Everyday Language) -->
   <div class="modal-overlay hidden" id="plot-modal" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:540px">
       <div class="modal-header">
-        <div class="modal-title" id="plot-modal-title">Register Cultivated Plot</div>
+        <div class="modal-title" id="plot-modal-title">Add a New Field</div>
         <button type="button" class="modal-close" onclick="closeModal('plot-modal')" aria-label="Close"></button>
       </div>
       <div class="login-error" id="plot-modal-error" role="alert"></div>
       <input type="hidden" id="plot-modal-id"/>
 
       <div class="form-group">
-        <label for="plot-form-name">Plot / Parcel Name *</label>
-        <input class="form-control" id="plot-form-name" placeholder="e.g. North Ridge Paddy, Canal Border Maize"/>
+        <label for="plot-form-name">Field Name *</label>
+        <input class="form-control" style="min-height:46px" id="plot-form-name" placeholder="e.g. North Field, Field Near Well"/>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label for="plot-form-crop">Cultivated Crop *</label>
-          <select class="form-control" id="plot-form-crop" onchange="updatePlotDateAgeCalc()"></select>
+          <label for="plot-form-crop">What crop are you growing? *</label>
+          <select class="form-control" style="min-height:46px" id="plot-form-crop" onchange="updatePlotDateAgeCalc()"></select>
         </div>
         <div class="form-group">
-          <label for="plot-form-area">Land Area (Acres) *</label>
-          <input class="form-control mono" id="plot-form-area" type="number" min="0.001" step="0.01" placeholder="e.g. 0.50" oninput="updatePlotDateAgeCalc()"/>
+          <label for="plot-form-area">Field Size (Acres) *</label>
+          <input class="form-control mono" style="min-height:46px" id="plot-form-area" type="number" min="0.001" step="0.01" placeholder="e.g. 0.50" oninput="updatePlotDateAgeCalc()"/>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label for="plot-form-date">Sowing / Planting Date *</label>
-          <input class="form-control" id="plot-form-date" type="date" onchange="updatePlotDateAgeCalc()" oninput="updatePlotDateAgeCalc()"/>
+          <label for="plot-form-date">When did you plant? *</label>
+          <input class="form-control" style="min-height:46px" id="plot-form-date" type="date" onchange="updatePlotDateAgeCalc()" oninput="updatePlotDateAgeCalc()"/>
         </div>
         <div class="form-group">
-          <label for="plot-form-soil">Soil Type</label>
-          <select class="form-control" id="plot-form-soil">
-            <option value="Clay Loam">Clay Loam (High Retention)</option>
-            <option value="Sandy Loam">Sandy Loam (Quick Drainage)</option>
-            <option value="Alluvial Soil">Alluvial Soil (River Basin)</option>
-            <option value="Black Soil">Black Soil (Regur)</option>
+          <label for="plot-form-soil">Type of Soil</label>
+          <select class="form-control" style="min-height:46px" id="plot-form-soil">
+            <option value="Clay Loam">Clay Loam (Holds water well)</option>
+            <option value="Sandy Loam">Sandy Loam (Drains quickly)</option>
+            <option value="Alluvial Soil">Alluvial Soil (River soil)</option>
+            <option value="Black Soil">Black Soil (Rich dark soil)</option>
             <option value="Red Soil">Red Soil</option>
           </select>
         </div>
@@ -1030,25 +1312,25 @@
 
       <div class="forecast-preview-box">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <strong style="color:var(--primary)">Live Crop Age &amp; Growth Forecast</strong>
+          <strong style="color:var(--primary)">Crop Growth Preview</strong>
           <span class="badge badge-gold mono" id="plot-prev-age-badge">0 Days Old</span>
         </div>
         <div class="forecast-preview-grid">
-          <div><span style="color:var(--text-muted)">Growth Stage:</span> <strong id="plot-prev-stage">Initial Stage</strong></div>
-          <div><span style="color:var(--text-muted)">To Harvest:</span> <strong id="plot-prev-harvest">~120 Days</strong></div>
-          <div><span style="color:var(--text-muted)">Daily Water (ET<sub>c</sub>):</span> <strong id="plot-prev-water" style="color:var(--sky)">~0 L/day</strong></div>
-          <div><span style="color:var(--text-muted)">Till Harvest:</span> <strong id="plot-prev-total-water">~0 L</strong></div>
+          <div><span style="color:var(--text-muted)">Stage:</span> <strong id="plot-prev-stage">Just Planted</strong></div>
+          <div><span style="color:var(--text-muted)">Ready in:</span> <strong id="plot-prev-harvest">~120 Days</strong></div>
+          <div><span style="color:var(--text-muted)">Water needed daily:</span> <strong id="plot-prev-water" style="color:var(--sky)">~0 L/day</strong></div>
+          <div><span style="color:var(--text-muted)">Water till harvest:</span> <strong id="plot-prev-total-water">~0 L</strong></div>
         </div>
       </div>
 
       <div class="form-group">
-        <label for="plot-form-notes">Plot Notes <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
-        <input class="form-control" id="plot-form-notes" placeholder="e.g. Drip line connected, organic mulching applied"/>
+        <label for="plot-form-notes">Short Note <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+        <input class="form-control" id="plot-form-notes" placeholder="e.g. Drip pipe connected, mulch added"/>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('plot-modal')">Cancel</button>
-        <button type="button" class="btn btn-gold" id="plot-modal-btn" onclick="submitPlotForm()">Save Plot</button>
+        <button type="button" class="btn btn-secondary btn-farmer-lg" onclick="closeModal('plot-modal')">Cancel</button>
+        <button type="button" class="btn btn-gold btn-farmer-lg" id="plot-modal-btn" onclick="submitPlotForm()">Save Field</button>
       </div>
     </div>
   </div>
@@ -1068,6 +1350,6 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>
