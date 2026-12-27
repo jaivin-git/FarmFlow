@@ -3515,7 +3515,7 @@ html.theme-fade .ff-arch-diagram-card,
 html.theme-fade .ff-marquee,
 html.theme-fade .ff-footer,
 html.theme-fade .landing-auth-card {
-  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease !important;
+  transition: background-color 900ms cubic-bezier(0.25, 0.1, 0.25, 1), border-color 900ms cubic-bezier(0.25, 0.1, 0.25, 1), color 900ms cubic-bezier(0.25, 0.1, 0.25, 1) !important;
 }
 
 .theme-icon {

@@ -237,7 +237,7 @@ function toggleTheme(event) {
     if (!reducedMotion) {
       root.classList.add('theme-fade');
       applyTheme(next, true, false);
-      setTimeout(() => root.classList.remove('theme-fade'), 360);
+      setTimeout(() => root.classList.remove('theme-fade'), 1000);
     } else {
       applyTheme(next, true, true);
       requestAnimationFrame(() => root.classList.remove('theme-switching'));
@@ -267,7 +267,7 @@ function toggleTheme(event) {
   );
 
   themeTransitionBusy = true;
-  themeSafetyTimer = setTimeout(releaseThemeLock, 950);
+  themeSafetyTimer = setTimeout(releaseThemeLock, 1650);
 
   let transition;
   try {
@@ -290,8 +290,8 @@ function toggleTheme(event) {
         ]
       },
       {
-        duration: 580,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        duration: 1150,
+        easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
         pseudoElement: '::view-transition-new(root)'
       }
     );
