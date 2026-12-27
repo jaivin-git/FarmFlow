@@ -9,7 +9,7 @@
   "pump_power_draw_watts": 0,
   "battery_health_pct": 98,
   "pump_interlock_safe": true,
-  "last_updated": "2026-12-26T20:30:29.598Z",
+  "last_updated": "2026-12-27T15:17:23.665Z",
   "net_battery_flow_watts": 400,
   "runtime_hours": 5.4
 }

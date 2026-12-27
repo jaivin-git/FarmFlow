@@ -1,9 +1,9 @@
-#### # ================================================================
+# ================================================================
 # SOLAR-POWERED ADAPTIVE IRRIGATION SIMULATOR
 # Kaggle-ready | Python standard library only
 #
 # ACTIVE METHOD: Need-Weighted Nash Bargaining (No Fairness Credits)
-# BENCHMARKS:2
+# BENCHMARKS:
 # 1. FCFS
 # 2. Equal Allocation
 # 3. Need-Proportional Allocation
@@ -66,8 +66,6 @@ CROP_DATA = {
 CROPS = tuple(crop for crop in CROP_DATA if crop != "Wheat")
 LEGACY_CROP_MAP = {"Rice": "Rice (Paddy)"}
 
-
-
 # ======================== FILE HANDLING ==========================
 
 def load_json(path, default):
@@ -80,13 +78,11 @@ def load_json(path, default):
         print("Warning: Could not read", path.name)
         return default
 
-
 def save_json(path, data):
     temporary = path.with_suffix(path.suffix + ".tmp")
     with open(temporary, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     os.replace(temporary, path)
-
 
 def audit(actor, message):
     with open(AUDIT_FILE, "a", encoding="utf-8") as f:
@@ -94,7 +90,6 @@ def audit(actor, message):
             f"[{datetime.now().isoformat(timespec='seconds')}] "
             f"{actor}: {message}\n"
         )
-
 
 CONFIG = DEFAULT_CONFIG.copy()
 saved_config = load_json(CONFIG_FILE, {})
@@ -110,10 +105,8 @@ for _farmer in FARMERS:
         _farmer.pop("fairness_credit", None)
         _farmer["crop"] = LEGACY_CROP_MAP.get(_farmer.get("crop"), _farmer.get("crop"))
 
-
 def save_farmers():
     save_json(FARMERS_FILE, FARMERS)
-
 
 # ======================== INPUT HELPERS ==========================
 
@@ -139,7 +132,6 @@ def ask_number(prompt, minimum=0, maximum=None, integer=False):
         except ValueError:
             print("Invalid value. Try again or enter B to go back.")
 
-
 def ask_date(prompt):
     while True:
         raw = input(prompt).strip()
@@ -151,7 +143,6 @@ def ask_date(prompt):
             return datetime.strptime(raw, "%d-%m-%Y").date()
         except ValueError:
             print("Use DD-MM-YYYY, or enter 0 to cancel.")
-
 
 def print_table(rows):
     if not rows:
@@ -178,7 +169,6 @@ def print_table(rows):
             )
         )
 
-
 # ======================== ADMIN LOGIN =============================
 
 def create_password_record(password):
@@ -198,7 +188,6 @@ def create_password_record(password):
         "hash": digest.hex()
     }
 
-
 def check_password(password, record):
     try:
         salt = bytes.fromhex(record["salt"])
@@ -217,8 +206,6 @@ def check_password(password, record):
 
     except (KeyError, ValueError, TypeError):
         return False
-
-
 
 def change_admin_credentials(current_username):
     """Change admin username and/or password after verifying current password."""
@@ -270,8 +257,6 @@ def change_admin_credentials(current_username):
     audit(new_username, "Changed administrator credentials")
     print("Admin credentials updated successfully. Use the new username next time you log in.")
     return new_username
-
-
 
 def admin_login():
     if not ADMIN_FILE.exists():
@@ -328,7 +313,6 @@ def admin_login():
 
     print("Login attempt limit reached for this session.")
     return None
-
 
 # ======================== FARMER REGISTRATION ====================
 
@@ -419,7 +403,6 @@ def choose_crop_age():
         else:
             print("Choose 1, 2 or 0.")
 
-
 def crop_coefficient(crop, age):
     """Interpolate FAO-56 Kc reference values across approximate crop stages."""
     data = CROP_DATA[crop]
@@ -437,11 +420,9 @@ def crop_coefficient(crop, age):
     fraction = (age - mid_end) / max(1.0, duration - mid_end)
     return kc_mid + fraction * (kc_end - kc_mid)
 
-
 def crop_calendar_status(crop, month=None):
     month = month or date.today().month
     return month in CROP_DATA[crop]["planting_months"]
-
 
 def estimated_daily_crop_water_litres(farmer, moisture=None):
     """Estimate gross daily irrigation requirement using the FAO-56 ETc method.
@@ -466,7 +447,6 @@ def estimated_daily_crop_water_litres(farmer, moisture=None):
     net_irrigation_mm_day = max(0.0, crop_et_mm_day - rainfall)
     return (net_irrigation_mm_day * area_m2) / efficiency
 
-
 def estimated_water_until_harvest_litres(farmer):
     """Estimate irrigation water from current crop age through expected harvest.
 
@@ -484,7 +464,6 @@ def estimated_water_until_harvest_litres(farmer):
         forecast_farmer["crop_age_days"] = age
         total += estimated_daily_crop_water_litres(forecast_farmer)
     return total
-
 
 def register_farmer():
     print("\n--- FARMER REGISTRATION ---")
@@ -569,7 +548,6 @@ def register_farmer():
     print("Reference crop season:", CROP_DATA[crop]["season"])
     if not crop_calendar_status(crop):
         print("Calendar note: this month is outside the simplified TNAU-based planting window; check the local district calendar. Existing crops can still be registered.")
-
 
 def edit_farmer(actor):
     """Edit an existing farmer's registration details and refresh estimates."""
@@ -678,7 +656,6 @@ def edit_farmer(actor):
     print("Daily water estimate (L/day):", round(farmer["estimated_daily_water_litres"], 2))
     print("Expected water till harvest (L):", round(farmer["estimated_water_until_harvest_litres"], 2))
 
-
 def view_farmers():
     rows = []
 
@@ -694,8 +671,6 @@ def view_farmers():
         })
 
     print_table(rows)
-
-
 
 def deactivate_farmer(actor):
     """Deactivate a farmer while retaining the saved record and its history."""
@@ -729,7 +704,6 @@ def deactivate_farmer(actor):
     audit(actor, f"Deactivated farmer ID {farmer['id']} ({farmer['name']}); record retained")
     print("Farmer deactivated; saved record retained.")
 
-
 def reactivate_farmer(actor):
     inactive = [f for f in FARMERS if f.get("status") == "inactive"]
     if not inactive:
@@ -756,8 +730,6 @@ def reactivate_farmer(actor):
     save_farmers()
     audit(actor, f"Reactivated farmer ID {farmer['id']} ({farmer['name']})")
     print("Farmer reactivated.")
-
-
 
 def delete_farmer():
     """Delete one farmer after explicit confirmation; persist and audit the change."""
@@ -794,7 +766,6 @@ def delete_farmer():
     audit("farmer-mode", f"Deleted farmer ID {farmer['id']} ({farmer['name']})")
     print(f"Farmer {farmer['name']} (ID: {farmer['id']}) deleted successfully.")
 
-
 # ======================== DEMAND MODEL ===========================
 
 def simulated_soil_moisture(farmer, rng):
@@ -803,18 +774,15 @@ def simulated_soil_moisture(farmer, rng):
     value += rng.gauss(0, float(CONFIG["soil_sensor_noise"]))
     return max(0.0, min(100.0, value))
 
-
 def estimate_demand(farmer, moisture):
     # ETc-based daily gross irrigation estimate. Soil moisture is displayed as
     # a sensor reading but is not converted to litres without soil calibration.
     return estimated_daily_crop_water_litres(farmer, moisture)
 
-
 def update_planning_budget(farmer, forecast_litres=None):
     """Refresh informational estimates; these do not affect allocation."""
     farmer["estimated_daily_water_litres"] = estimated_daily_crop_water_litres(farmer)
     farmer["estimated_water_until_harvest_litres"] = estimated_water_until_harvest_litres(farmer)
-
 
 def jain_index(values):
     values = [max(0.0, float(v)) for v in values]
@@ -825,7 +793,6 @@ def jain_index(values):
     return sum(values) ** 2 / (
         len(values) * sum(v * v for v in values)
     )
-
 
 # ======================== ALLOCATION METHODS =====================
 
@@ -840,7 +807,6 @@ def allocate_fcfs(demands, water):
         remaining -= amount
 
     return allocations
-
 
 def capped_weighted_allocation(demands, priorities, water):
     """
@@ -907,7 +873,6 @@ def capped_weighted_allocation(demands, priorities, water):
 
     return allocations
 
-
 def allocate_equal(demands, water):
     """Equal amounts, with each allocation capped at demand."""
     return capped_weighted_allocation(
@@ -916,7 +881,6 @@ def allocate_equal(demands, water):
         water
     )
 
-
 def allocate_need_proportional(demands, water):
     """Allocation proportional to estimated water demand."""
     return capped_weighted_allocation(
@@ -924,7 +888,6 @@ def allocate_need_proportional(demands, water):
         demands,
         water
     )
-
 
 def allocate_weighted_nash(demands, water):
     """Need-weighted Nash bargaining using demand as bargaining weight.
@@ -936,14 +899,12 @@ def allocate_weighted_nash(demands, water):
     """
     return capped_weighted_allocation(demands, demands, water)
 
-
 STRATEGIES = [
     "FCFS",
     "Equal Allocation",
     "Need-Proportional",
     "Need-Weighted Nash Bargaining"
 ]
-
 
 def run_strategy(strategy, demands, water):
     if strategy == "FCFS":
@@ -955,7 +916,6 @@ def run_strategy(strategy, demands, water):
     if strategy == "Need-Weighted Nash Bargaining":
         return allocate_weighted_nash(demands, water)
     raise ValueError("Unknown strategy: " + strategy)
-
 
 # ======================== METRICS ================================
 
@@ -981,7 +941,6 @@ def get_metrics(demands, allocations):
         "average_satisfaction": average_satisfaction,
         "satisfaction": satisfaction
     }
-
 
 # ======================== STRATEGY COMPARISON ====================
 
@@ -1011,7 +970,6 @@ def compare_strategies():
         estimate_demand(farmer, m)
         for farmer, m in zip(active_farmers, moisture)
     ]
-
 
     results = {}
 
@@ -1100,7 +1058,6 @@ def compare_strategies():
     print("- The fairest result is not automatically the most need-responsive.")
     print("- Compare all metrics rather than declaring a winner from one metric.")
 
-
 # ======================== NORMAL IRRIGATION =======================
 
 def run_irrigation():
@@ -1128,7 +1085,6 @@ def run_irrigation():
         estimate_demand(farmer, m)
         for farmer, m in zip(active_farmers, moisture)
     ]
-
 
     allocations = run_strategy(
         ACTIVE_STRATEGY, demands, water
@@ -1202,7 +1158,6 @@ def run_irrigation():
         "PASS" if sum(allocations) <= water + 1e-6 else "FAIL"
     )
 
-
 # ======================== HYDRAULIC SCHEDULER ====================
 
 def create_schedule(allocations):
@@ -1237,7 +1192,6 @@ def create_schedule(allocations):
         elapsed += duration
 
     return rows, elapsed, elapsed <= window
-
 
 # ======================== MULTI-EPOCH TEST =======================
 
@@ -1378,7 +1332,6 @@ def multi_epoch_simulation():
           "strategy. This simulation does not independently measure physical "
           "valve delivery.")
 
-
 # ======================== CONFIGURATION ==========================
 
 def valid_config(config):
@@ -1415,7 +1368,6 @@ def valid_config(config):
         return False, "Flow sensor noise must be between 0 and 0.5."
 
     return True, ""
-
 
 def edit_config(username):
     global CONFIG
@@ -1483,7 +1435,6 @@ def edit_config(username):
         except ValueError:
             print("Enter a valid number.")
 
-
 # ======================== MENUS ==================================
 
 def farmer_menu():
@@ -1500,8 +1451,6 @@ def farmer_menu():
             return
         else:
             print("Invalid choice.")
-
-
 
 def admin_menu():
     username = admin_login()
@@ -1553,7 +1502,6 @@ def admin_menu():
         else:
             print("Invalid choice.")
 
-
 # ======================== MAIN PROGRAM ===========================
 
 def main():
@@ -1584,7 +1532,6 @@ def main():
             break
         else:
             print("Invalid choice.")
-
 
 try:
     main()

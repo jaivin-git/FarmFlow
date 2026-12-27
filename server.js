@@ -1,8 +1,6 @@
-// ================================================================
 // FARMFLOW - Solar-Powered Adaptive Irrigation Simulator
 // Express.js Backend v3 - Solar Battery Telemetry, Water Requests,
 // Edge Coordinator Notifications & Smart Advisory
-// ================================================================
 
 const express = require('express');
 const session = require('express-session');
@@ -143,116 +141,86 @@ const DEFAULT_SOLAR = {
 
 let SOLAR = { ...DEFAULT_SOLAR, ...loadJson(SOLAR_FILE, {}) };
 
-function getSolarTelemetry(isPumpRunning = false) {
-  // Factors based on weather
-  const weatherFactors = {
-    'Sunny':         { factor: 0.90, wm2: 900, et0: 6.0, rain: 0.0 },
-    'Partly Cloudy': { factor: 0.60, wm2: 560, et0: 4.5, rain: 0.0 },
-    'Overcast':      { factor: 0.25, wm2: 230, et0: 2.8, rain: 0.0 },
-    'Rainy':         { factor: 0.10, wm2: 95,  et0: 1.5, rain: 15.0 }
-  };
-  const wf = weatherFactors[SOLAR.weather] || weatherFactors['Sunny'];
+const WEATHER_FACTORS = {
+  'Sunny':         { factor: 0.90, wm2: 900, et0: 6.0, rain: 0.0,  hum: 48, wind: 11 },
+  'Partly Cloudy': { factor: 0.60, wm2: 560, et0: 4.5, rain: 0.0,  hum: 64, wind: 11 },
+  'Overcast':      { factor: 0.25, wm2: 230, et0: 2.8, rain: 0.0,  hum: 78, wind: 16 },
+  'Rainy':         { factor: 0.10, wm2: 95,  et0: 1.5, rain: 15.0, hum: 92, wind: 24 }
+};
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FORECAST_CYCLES = {
+  'Sunny': [
+    { dayOffset: 0, condition: 'Sunny', icon: '☀️', temp_max: 34, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 6.2, sunshine_hours: 9.5, solar_score: 'Full Sun (100%)', advice: 'Bright sunshine today! Ample free solar power is available. Best time for watering is 10:00 AM to 3:30 PM.' },
+    { dayOffset: 1, condition: 'Sunny', icon: '☀️', temp_max: 35, temp_min: 23, rain_chance_pct: 10, rain_mm: 0, et0: 6.4, sunshine_hours: 9.2, solar_score: 'Full Sun (95%)', advice: 'Hot and clear sunny skies tomorrow. Solar batteries will charge quickly to full capacity.' },
+    { dayOffset: 2, condition: 'Partly Cloudy', icon: '⛅', temp_max: 32, temp_min: 21, rain_chance_pct: 25, rain_mm: 0.5, et0: 4.8, sunshine_hours: 6.5, solar_score: 'Good Sun (70%)', advice: 'Mild sunshine with gentle passing clouds. Great weather for steady crop growth.' },
+    { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 30, temp_min: 20, rain_chance_pct: 35, rain_mm: 2.0, et0: 4.2, sunshine_hours: 5.5, solar_score: 'Fair Sun (60%)', advice: 'Passing clouds keep soil cooler. Water only if your soil reading shows dryness.' },
+    { dayOffset: 4, condition: 'Rainy', icon: '🌧️', temp_max: 27, temp_min: 19, rain_chance_pct: 75, rain_mm: 18.5, et0: 2.1, sunshine_hours: 2.0, solar_score: 'Rain Ahead', advice: 'Rain showers predicted later this week. Hold off on heavy watering to let rain water your fields for free.' }
+  ],
+  'Partly Cloudy': [
+    { dayOffset: 0, condition: 'Partly Cloudy', icon: '⛅', temp_max: 31, temp_min: 22, rain_chance_pct: 20, rain_mm: 0, et0: 4.8, sunshine_hours: 7.0, solar_score: 'Good Sun (70%)', advice: 'Mild sun and gentle breeze today. Solar panels are producing steady power for irrigation.' },
+    { dayOffset: 1, condition: 'Rainy', icon: '🌧️', temp_max: 28, temp_min: 20, rain_chance_pct: 80, rain_mm: 22.0, et0: 1.8, sunshine_hours: 1.5, solar_score: 'Rain Coming', advice: 'Showers approaching tomorrow. Nature will provide free water for your crop, so save your water quota today.' },
+    { dayOffset: 2, condition: 'Overcast', icon: '☁️', temp_max: 26, temp_min: 19, rain_chance_pct: 45, rain_mm: 4.0, et0: 2.5, sunshine_hours: 2.5, solar_score: 'Cool & Moist', advice: 'Cool and moist air after rainfall. Soil will stay damp, so no watering is needed.' },
+    { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 29, temp_min: 20, rain_chance_pct: 20, rain_mm: 0, et0: 4.0, sunshine_hours: 6.0, solar_score: 'Moderate Sun (65%)', advice: 'Pleasant sunshine returning. Check your soil wetness meter if you need a light watering cycle.' },
+    { dayOffset: 4, condition: 'Sunny', icon: '☀️', temp_max: 33, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 5.8, sunshine_hours: 9.0, solar_score: 'Full Sun (95%)', advice: 'Clear sunny skies returning. Solar canal pumps will be ready at maximum power.' }
+  ],
+  'Rainy': [
+    { dayOffset: 0, condition: 'Rainy', icon: '🌧️', temp_max: 26, temp_min: 19, rain_chance_pct: 90, rain_mm: 28.0, et0: 1.5, sunshine_hours: 1.0, solar_score: 'Rain Day (Free Water)', advice: 'Rain is falling today! Natural rainwater is watering your field for free, so the solar pump is safely paused to prevent waterlogging.' },
+    { dayOffset: 1, condition: 'Overcast', icon: '☁️', temp_max: 27, temp_min: 20, rain_chance_pct: 55, rain_mm: 6.0, et0: 2.4, sunshine_hours: 3.0, solar_score: 'Light Drizzle', advice: 'Cloudy with light drizzle. Your soil has plenty of moisture; please check that field drainage outlets are open.' },
+    { dayOffset: 2, condition: 'Partly Cloudy', icon: '⛅', temp_max: 29, temp_min: 21, rain_chance_pct: 25, rain_mm: 0, et0: 3.9, sunshine_hours: 6.5, solar_score: 'Sun Breaking (65%)', advice: 'Sun is breaking through the clouds. The solar battery will recharge steadily today.' },
+    { dayOffset: 3, condition: 'Sunny', icon: '☀️', temp_max: 32, temp_min: 22, rain_chance_pct: 10, rain_mm: 0, et0: 5.5, sunshine_hours: 8.5, solar_score: 'Warm Sunshine (90%)', advice: 'Warm sunshine will dry the surface soil. Check your root moisture reading before requesting new water.' },
+    { dayOffset: 4, condition: 'Sunny', icon: '☀️', temp_max: 34, temp_min: 23, rain_chance_pct: 5, rain_mm: 0, et0: 6.1, sunshine_hours: 9.2, solar_score: 'Full Sun (95%)', advice: 'Clear sunny day ahead. Normal solar watering rotation will run smoothly.' }
+  ],
+  'Overcast': [
+    { dayOffset: 0, condition: 'Overcast', icon: '☁️', temp_max: 28, temp_min: 20, rain_chance_pct: 40, rain_mm: 2.0, et0: 2.8, sunshine_hours: 3.0, solar_score: 'Gentle Sun (35%)', advice: 'Cool and overcast today. Water evaporates very slowly in this weather, keeping your crop roots comfortably moist.' },
+    { dayOffset: 1, condition: 'Sunny', icon: '☀️', temp_max: 32, temp_min: 21, rain_chance_pct: 10, rain_mm: 0, et0: 5.2, sunshine_hours: 8.5, solar_score: 'Sunny Tomorrow (90%)', advice: 'Clear sunny skies forecast tomorrow. Excellent time to schedule a good watering session.' },
+    { dayOffset: 2, condition: 'Sunny', icon: '☀️', temp_max: 33, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 5.9, sunshine_hours: 9.0, solar_score: 'Full Sun (95%)', advice: 'Bright sunlight all day. Solar panels and pumps will run at top efficiency.' },
+    { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 31, temp_min: 21, rain_chance_pct: 20, rain_mm: 0, et0: 4.6, sunshine_hours: 7.0, solar_score: 'Good Sun (70%)', advice: 'Normal pleasant farming weather across the village canal network.' },
+    { dayOffset: 4, condition: 'Partly Cloudy', icon: '⛅', temp_max: 30, temp_min: 20, rain_chance_pct: 30, rain_mm: 1.5, et0: 4.1, sunshine_hours: 6.0, solar_score: 'Comfortable', advice: 'Mild temperatures and healthy crop conditions.' }
+  ]
+};
 
-  // Current Solar PV output
+function getSolarTelemetry(isPumpRunning = false, persist = false) {
+  const wf = WEATHER_FACTORS[SOLAR.weather] || WEATHER_FACTORS['Sunny'];
   const genWatts = Math.round(SOLAR.panel_capacity_watts * wf.factor);
-  SOLAR.solar_irradiance_wm2 = wf.wm2;
-  SOLAR.solar_generation_watts = genWatts;
-
-  // Pump power draw based on hydraulic capacity
-  const pumpActivePower = CONFIG.pipe_capacity_lpm > 100 ? 2800 : 350; // Watts
-  SOLAR.pump_power_draw_watts = isPumpRunning ? pumpActivePower : 0;
-
-  // Net flow into/out of battery: Positive = Charging, Negative = Discharging
-  const netFlowWatts = SOLAR.solar_generation_watts - SOLAR.pump_power_draw_watts;
-
-  // Battery voltage curve for 48V LiFePO4: 44.0V (0%) to 53.6V (100%)
-  SOLAR.battery_voltage = +(44.0 + (SOLAR.battery_soc_pct / 100.0) * 9.6).toFixed(1);
-
-  // Safety interlock: Pump cannot operate if battery < 20% and solar generation is insufficient
-  SOLAR.pump_interlock_safe = SOLAR.battery_soc_pct >= 20.0 || (genWatts >= pumpActivePower);
-
-  // Estimated hours until full (if charging) or empty (if discharging)
+  const pumpActivePower = CONFIG.pipe_capacity_lpm > 100 ? 2800 : 350;
+  const drawWatts = isPumpRunning ? pumpActivePower : 0;
+  const netFlowWatts = genWatts - drawWatts;
+  const soc = SOLAR.battery_soc_pct;
   let runtimeHours = null;
-  if (netFlowWatts > 50 && SOLAR.battery_soc_pct < 99.5) {
-    const kwhNeeded = (SOLAR.battery_capacity_kwh * (100 - SOLAR.battery_soc_pct)) / 100.0;
-    runtimeHours = +(kwhNeeded / (netFlowWatts / 1000.0)).toFixed(1);
-  } else if (netFlowWatts < -50 && SOLAR.battery_soc_pct > 5.0) {
-    const kwhAvail = (SOLAR.battery_capacity_kwh * (SOLAR.battery_soc_pct - 15.0)) / 100.0;
-    runtimeHours = +(kwhAvail / (Math.abs(netFlowWatts) / 1000.0)).toFixed(1);
-  }
-
-  SOLAR.net_battery_flow_watts = netFlowWatts;
-  SOLAR.runtime_hours = runtimeHours;
-  SOLAR.last_updated = new Date().toISOString();
-  saveJson(SOLAR_FILE, SOLAR);
-
-  return {
-    ...SOLAR,
-    charging_state: netFlowWatts > 50 ? 'Charging' : (netFlowWatts < -50 ? 'Discharging' : 'Idle'),
-    weather_info: wf
-  };
+  if (netFlowWatts > 50 && soc < 99.5) runtimeHours = +(((SOLAR.battery_capacity_kwh * (100 - soc)) / 100) / (netFlowWatts / 1000)).toFixed(1);
+  else if (netFlowWatts < -50 && soc > 5) runtimeHours = +(((SOLAR.battery_capacity_kwh * (soc - 15)) / 100) / (Math.abs(netFlowWatts) / 1000)).toFixed(1);
+  Object.assign(SOLAR, {
+    solar_irradiance_wm2: wf.wm2,
+    solar_generation_watts: genWatts,
+    pump_power_draw_watts: drawWatts,
+    battery_voltage: +(44 + (soc / 100) * 9.6).toFixed(1),
+    pump_interlock_safe: soc >= 20 || genWatts >= pumpActivePower,
+    net_battery_flow_watts: netFlowWatts,
+    runtime_hours: runtimeHours,
+    last_updated: new Date().toISOString()
+  });
+  if (persist) saveJson(SOLAR_FILE, SOLAR);
+  return { ...SOLAR, charging_state: netFlowWatts > 50 ? 'Charging' : (netFlowWatts < -50 ? 'Discharging' : 'Idle'), weather_info: wf };
 }
 
-// ======================== WEATHER FORECAST ====================
 function getWeatherForecast() {
-  const currentCondition = SOLAR.weather || 'Sunny';
-  const now = new Date();
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  const forecastCycles = {
-    'Sunny': [
-      { dayOffset: 0, condition: 'Sunny', icon: '☀️', temp_max: 34, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 6.2, sunshine_hours: 9.5, solar_score: 'Full Sun (100%)', advice: 'Bright sunshine today! Ample free solar power is available. Best time for watering is 10:00 AM to 3:30 PM.' },
-      { dayOffset: 1, condition: 'Sunny', icon: '☀️', temp_max: 35, temp_min: 23, rain_chance_pct: 10, rain_mm: 0, et0: 6.4, sunshine_hours: 9.2, solar_score: 'Full Sun (95%)', advice: 'Hot and clear sunny skies tomorrow. Solar batteries will charge quickly to full capacity.' },
-      { dayOffset: 2, condition: 'Partly Cloudy', icon: '⛅', temp_max: 32, temp_min: 21, rain_chance_pct: 25, rain_mm: 0.5, et0: 4.8, sunshine_hours: 6.5, solar_score: 'Good Sun (70%)', advice: 'Mild sunshine with gentle passing clouds. Great weather for steady crop growth.' },
-      { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 30, temp_min: 20, rain_chance_pct: 35, rain_mm: 2.0, et0: 4.2, sunshine_hours: 5.5, solar_score: 'Fair Sun (60%)', advice: 'Passing clouds keep soil cooler. Water only if your soil reading shows dryness.' },
-      { dayOffset: 4, condition: 'Rainy', icon: '🌧️', temp_max: 27, temp_min: 19, rain_chance_pct: 75, rain_mm: 18.5, et0: 2.1, sunshine_hours: 2.0, solar_score: 'Rain Ahead', advice: 'Rain showers predicted later this week. Hold off on heavy watering to let rain water your fields for free.' }
-    ],
-    'Partly Cloudy': [
-      { dayOffset: 0, condition: 'Partly Cloudy', icon: '⛅', temp_max: 31, temp_min: 22, rain_chance_pct: 20, rain_mm: 0, et0: 4.8, sunshine_hours: 7.0, solar_score: 'Good Sun (70%)', advice: 'Mild sun and gentle breeze today. Solar panels are producing steady power for irrigation.' },
-      { dayOffset: 1, condition: 'Rainy', icon: '🌧️', temp_max: 28, temp_min: 20, rain_chance_pct: 80, rain_mm: 22.0, et0: 1.8, sunshine_hours: 1.5, solar_score: 'Rain Coming', advice: 'Showers approaching tomorrow. Nature will provide free water for your crop, so save your water quota today.' },
-      { dayOffset: 2, condition: 'Overcast', icon: '☁️', temp_max: 26, temp_min: 19, rain_chance_pct: 45, rain_mm: 4.0, et0: 2.5, sunshine_hours: 2.5, solar_score: 'Cool & Moist', advice: 'Cool and moist air after rainfall. Soil will stay damp, so no watering is needed.' },
-      { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 29, temp_min: 20, rain_chance_pct: 20, rain_mm: 0, et0: 4.0, sunshine_hours: 6.0, solar_score: 'Moderate Sun (65%)', advice: 'Pleasant sunshine returning. Check your soil wetness meter if you need a light watering cycle.' },
-      { dayOffset: 4, condition: 'Sunny', icon: '☀️', temp_max: 33, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 5.8, sunshine_hours: 9.0, solar_score: 'Full Sun (95%)', advice: 'Clear sunny skies returning. Solar canal pumps will be ready at maximum power.' }
-    ],
-    'Rainy': [
-      { dayOffset: 0, condition: 'Rainy', icon: '🌧️', temp_max: 26, temp_min: 19, rain_chance_pct: 90, rain_mm: 28.0, et0: 1.5, sunshine_hours: 1.0, solar_score: 'Rain Day (Free Water)', advice: 'Rain is falling today! Natural rainwater is watering your field for free, so the solar pump is safely paused to prevent waterlogging.' },
-      { dayOffset: 1, condition: 'Overcast', icon: '☁️', temp_max: 27, temp_min: 20, rain_chance_pct: 55, rain_mm: 6.0, et0: 2.4, sunshine_hours: 3.0, solar_score: 'Light Drizzle', advice: 'Cloudy with light drizzle. Your soil has plenty of moisture; please check that field drainage outlets are open.' },
-      { dayOffset: 2, condition: 'Partly Cloudy', icon: '⛅', temp_max: 29, temp_min: 21, rain_chance_pct: 25, rain_mm: 0, et0: 3.9, sunshine_hours: 6.5, solar_score: 'Sun Breaking (65%)', advice: 'Sun is breaking through the clouds. The solar battery will recharge steadily today.' },
-      { dayOffset: 3, condition: 'Sunny', icon: '☀️', temp_max: 32, temp_min: 22, rain_chance_pct: 10, rain_mm: 0, et0: 5.5, sunshine_hours: 8.5, solar_score: 'Warm Sunshine (90%)', advice: 'Warm sunshine will dry the surface soil. Check your root moisture reading before requesting new water.' },
-      { dayOffset: 4, condition: 'Sunny', icon: '☀️', temp_max: 34, temp_min: 23, rain_chance_pct: 5, rain_mm: 0, et0: 6.1, sunshine_hours: 9.2, solar_score: 'Full Sun (95%)', advice: 'Clear sunny day ahead. Normal solar watering rotation will run smoothly.' }
-    ],
-    'Overcast': [
-      { dayOffset: 0, condition: 'Overcast', icon: '☁️', temp_max: 28, temp_min: 20, rain_chance_pct: 40, rain_mm: 2.0, et0: 2.8, sunshine_hours: 3.0, solar_score: 'Gentle Sun (35%)', advice: 'Cool and overcast today. Water evaporates very slowly in this weather, keeping your crop roots comfortably moist.' },
-      { dayOffset: 1, condition: 'Sunny', icon: '☀️', temp_max: 32, temp_min: 21, rain_chance_pct: 10, rain_mm: 0, et0: 5.2, sunshine_hours: 8.5, solar_score: 'Sunny Tomorrow (90%)', advice: 'Clear sunny skies forecast tomorrow. Excellent time to schedule a good watering session.' },
-      { dayOffset: 2, condition: 'Sunny', icon: '☀️', temp_max: 33, temp_min: 22, rain_chance_pct: 5, rain_mm: 0, et0: 5.9, sunshine_hours: 9.0, solar_score: 'Full Sun (95%)', advice: 'Bright sunlight all day. Solar panels and pumps will run at top efficiency.' },
-      { dayOffset: 3, condition: 'Partly Cloudy', icon: '⛅', temp_max: 31, temp_min: 21, rain_chance_pct: 20, rain_mm: 0, et0: 4.6, sunshine_hours: 7.0, solar_score: 'Good Sun (70%)', advice: 'Normal pleasant farming weather across the village canal network.' },
-      { dayOffset: 4, condition: 'Partly Cloudy', icon: '⛅', temp_max: 30, temp_min: 20, rain_chance_pct: 30, rain_mm: 1.5, et0: 4.1, sunshine_hours: 6.0, solar_score: 'Comfortable', advice: 'Mild temperatures and healthy crop conditions.' }
-    ]
-  };
-
-  const rawList = forecastCycles[currentCondition] || forecastCycles['Sunny'];
-  const forecast = rawList.map(item => {
-    const d = new Date(now.getTime() + item.dayOffset * 86400000);
-    const dayLabel = item.dayOffset === 0 ? 'Today' : (item.dayOffset === 1 ? 'Tomorrow' : `${dayNames[d.getDay()]}, ${d.getDate()} ${d.toLocaleString('default', { month: 'short' })}`);
-    return {
-      ...item,
-      label: dayLabel,
-      date_str: d.toISOString().split('T')[0]
-    };
+  const cond = SOLAR.weather || 'Sunny';
+  const now = Date.now();
+  const wf = WEATHER_FACTORS[cond] || WEATHER_FACTORS['Sunny'];
+  const forecast = (FORECAST_CYCLES[cond] || FORECAST_CYCLES['Sunny']).map(item => {
+    const d = new Date(now + item.dayOffset * 86400000);
+    const label = item.dayOffset === 0 ? 'Today' : (item.dayOffset === 1 ? 'Tomorrow' : `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${d.toLocaleString('default', { month: 'short' })}`);
+    return { ...item, label, date_str: d.toISOString().split('T')[0] };
   });
-
   const cur = forecast[0];
-  const hum = currentCondition === 'Rainy' ? 92 : (currentCondition === 'Overcast' ? 78 : (currentCondition === 'Partly Cloudy' ? 64 : 48));
-  const wind = currentCondition === 'Rainy' ? 24 : (currentCondition === 'Overcast' ? 16 : 11);
-
   return {
     current: {
-      condition: currentCondition,
+      condition: cond,
       temperature_c: cur.temp_max - 2,
       temp_max: cur.temp_max,
       temp_min: cur.temp_min,
-      humidity_pct: hum,
-      wind_speed_kmh: wind,
+      humidity_pct: wf.hum,
+      wind_speed_kmh: wf.wind,
       solar_irradiance_wm2: SOLAR.solar_irradiance_wm2,
       et0_mm_day: cur.et0,
       rainfall_24h_mm: cur.rain_mm,
@@ -330,62 +298,39 @@ function ensureFarmerPlots(f) {
   }
 }
 
-function estimatedDailyPlotWaterLitres(plot) {
-  const area_m2 = parseFloat(plot.area_acres) * 4046.8564224;
+function dailyWaterAtAge(crop, acres, age) {
+  const area_m2 = parseFloat(acres) * 4046.8564224;
   const et0 = Math.max(0, parseFloat(CONFIG.reference_et0_mm_day));
   const rainfall = Math.max(0, parseFloat(CONFIG.effective_rainfall_mm_day || 0));
-  const age = getPlotAgeDays(plot);
-  const kc = cropCoefficient(plot.crop, age);
   const efficiency = Math.max(0.01, Math.min(1.0, parseFloat(CONFIG.irrigation_efficiency)));
-  const crop_et = kc * et0;
-  const net = Math.max(0, crop_et - rainfall);
+  const net = Math.max(0, cropCoefficient(crop, age) * et0 - rainfall);
   return (net * area_m2) / efficiency;
 }
 
-function estimatedPlotWaterUntilHarvestLitres(plot) {
-  const duration = parseInt(CROP_DATA[plot.crop]?.duration_days || 120);
-  const currentAge = getPlotAgeDays(plot);
-  if (currentAge >= duration) return 0;
+function waterUntilHarvestAtAge(crop, acres, currentAge) {
+  const duration = parseInt(CROP_DATA[crop]?.duration_days || 120);
+  const start = Math.max(0, currentAge);
   let total = 0;
-  for (let age = currentAge; age < duration; age++) {
-    const area_m2 = parseFloat(plot.area_acres) * 4046.8564224;
-    const et0 = Math.max(0, parseFloat(CONFIG.reference_et0_mm_day));
-    const rainfall = Math.max(0, parseFloat(CONFIG.effective_rainfall_mm_day || 0));
-    const kc = cropCoefficient(plot.crop, age);
-    const efficiency = Math.max(0.01, Math.min(1.0, parseFloat(CONFIG.irrigation_efficiency)));
-    const crop_et = kc * et0;
-    const net = Math.max(0, crop_et - rainfall);
-    total += (net * area_m2) / efficiency;
-  }
+  for (let age = start; age < duration; age++) total += dailyWaterAtAge(crop, acres, age);
   return total;
+}
+
+function estimatedDailyPlotWaterLitres(plot) {
+  return dailyWaterAtAge(plot.crop, plot.area_acres, getPlotAgeDays(plot));
 }
 
 function estimatedDailyCropWaterLitres(farmer) {
-  if (farmer.plots && Array.isArray(farmer.plots) && farmer.plots.length > 0) {
+  if (Array.isArray(farmer.plots) && farmer.plots.length) {
     return farmer.plots.reduce((sum, p) => sum + estimatedDailyPlotWaterLitres(p), 0);
   }
-  const area_m2 = parseFloat(farmer.area_acres) * 4046.8564224;
-  const et0 = Math.max(0, parseFloat(CONFIG.reference_et0_mm_day));
-  const rainfall = Math.max(0, parseFloat(CONFIG.effective_rainfall_mm_day || 0));
-  const kc = cropCoefficient(farmer.crop, farmer.crop_age_days);
-  const efficiency = Math.max(0.01, Math.min(1.0, parseFloat(CONFIG.irrigation_efficiency)));
-  const crop_et = kc * et0;
-  const net = Math.max(0, crop_et - rainfall);
-  return (net * area_m2) / efficiency;
+  return dailyWaterAtAge(farmer.crop, farmer.area_acres, farmer.crop_age_days);
 }
 
 function estimatedWaterUntilHarvestLitres(farmer) {
-  if (farmer.plots && Array.isArray(farmer.plots) && farmer.plots.length > 0) {
-    return farmer.plots.reduce((sum, p) => sum + estimatedPlotWaterUntilHarvestLitres(p), 0);
+  if (Array.isArray(farmer.plots) && farmer.plots.length) {
+    return farmer.plots.reduce((sum, p) => sum + waterUntilHarvestAtAge(p.crop, p.area_acres, getPlotAgeDays(p)), 0);
   }
-  const duration = parseInt(CROP_DATA[farmer.crop]?.duration_days || 120);
-  const currentAge = Math.max(0, parseInt(farmer.crop_age_days));
-  if (currentAge >= duration) return 0;
-  let total = 0;
-  for (let age = currentAge; age < duration; age++) {
-    total += estimatedDailyCropWaterLitres({ ...farmer, crop_age_days: age });
-  }
-  return total;
+  return waterUntilHarvestAtAge(farmer.crop, farmer.area_acres, parseInt(farmer.crop_age_days) || 0);
 }
 
 // Strip sensitive fields before sending farmer to frontend
@@ -873,7 +818,7 @@ app.post('/api/solar-battery/weather', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Invalid weather condition' });
   }
   SOLAR.weather = weather;
-  const telemetry = getSolarTelemetry();
+  const telemetry = getSolarTelemetry(false, true);
 
   // Also dynamically adjust config ET0 and rainfall based on real weather
   CONFIG.reference_et0_mm_day = telemetry.weather_info.et0;
@@ -889,7 +834,7 @@ app.post('/api/solar-battery/charge', requireAdmin, (req, res) => {
   const soc = parseFloat(soc_pct);
   if (isNaN(soc) || soc < 0 || soc > 100) return res.status(400).json({ error: 'SoC must be 0 - 100%' });
   SOLAR.battery_soc_pct = +soc.toFixed(1);
-  const telemetry = getSolarTelemetry();
+  const telemetry = getSolarTelemetry(false, true);
   audit(req.session.username, `Manually adjusted battery SoC to ${SOLAR.battery_soc_pct}%`);
 
   if (soc < 20) {
@@ -1471,7 +1416,6 @@ app.post('/api/irrigation/run', requireAdmin, (req, res) => {
 
   // Deduct a small battery power amount for this run
   SOLAR.battery_soc_pct = Math.max(10, +(SOLAR.battery_soc_pct - 2.5).toFixed(1));
-  saveJson(SOLAR_FILE, SOLAR);
 
   res.json({
     strategy: ACTIVE_STRATEGY,
@@ -1487,7 +1431,7 @@ app.post('/api/irrigation/run', requireAdmin, (req, res) => {
     },
     rows: farmer_rows,
     schedule,
-    solar_telemetry: getSolarTelemetry(false)
+    solar_telemetry: getSolarTelemetry(false, true)
   });
 });
 

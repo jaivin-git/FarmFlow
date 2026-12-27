@@ -3105,12 +3105,6 @@ async function fetchLiveWeather() {
   }
 }
 
-async function refreshFarmerTelemetry(btn) {
-  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin">${ico('refresh')}</span>`; }
-  await loadFarmerPortal();
-  toast('Field telemetry refreshed.', 'info');
-}
-
 // ==================== VOICE ASSISTANT & VALVE PULSE ====================
 function speakFieldAdvisory() {
   if (!('speechSynthesis' in window)) {
