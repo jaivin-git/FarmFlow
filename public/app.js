@@ -169,7 +169,7 @@ function applyTheme(theme, reRender = true, snap = false) {
     const labelEl = btn.querySelector('.theme-label');
     if (iconEl) {
       iconEl.innerHTML = ico(dark ? 'sun' : 'moon');
-      if (reRender) {
+      if (reRender && !snap) {
         iconEl.classList.remove('pop');
         void iconEl.offsetWidth;
         iconEl.classList.add('pop');
@@ -177,6 +177,7 @@ function applyTheme(theme, reRender = true, snap = false) {
     }
     if (labelEl) labelEl.textContent = dark ? 'Light' : 'Dark';
     btn.title = dark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    btn.setAttribute('aria-pressed', String(dark));
   });
 
   if (reRender) {
@@ -201,35 +202,106 @@ function applyTheme(theme, reRender = true, snap = false) {
       chartThemeInstant = false;
     }
   }
-
-  if (snap) {
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
-  }
 }
 
-let themeFadeTimer = null;
+let themeTransitionBusy = false;
+let themeSafetyTimer = null;
 
-function toggleTheme() {
+function releaseThemeLock() {
+  themeTransitionBusy = false;
+  if (themeSafetyTimer) {
+    clearTimeout(themeSafetyTimer);
+    themeSafetyTimer = null;
+  }
+  document.documentElement.classList.remove('theme-switching');
+}
+
+function popThemeIcons() {
+  ['theme-toggle-admin', 'theme-toggle-farmer', 'theme-toggle-login'].forEach(id => {
+    const iconEl = document.getElementById(id)?.querySelector('.theme-icon');
+    if (!iconEl) return;
+    iconEl.classList.remove('pop');
+    requestAnimationFrame(() => iconEl.classList.add('pop'));
+  });
+}
+
+function toggleTheme(event) {
+  if (themeTransitionBusy) return;
   const root = document.documentElement;
   const next = isDarkMode() ? 'light' : 'dark';
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (themeFadeTimer) {
-    clearTimeout(themeFadeTimer);
-    themeFadeTimer = null;
-  }
+  root.classList.remove('theme-fade');
 
-  if (reducedMotion) {
-    applyTheme(next, true, true);
+  if (!document.startViewTransition || reducedMotion) {
+    if (!reducedMotion) {
+      root.classList.add('theme-fade');
+      applyTheme(next, true, false);
+      setTimeout(() => root.classList.remove('theme-fade'), 360);
+    } else {
+      applyTheme(next, true, true);
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    }
     return;
   }
 
-  root.classList.add('theme-fade');
-  applyTheme(next, true, false);
-  themeFadeTimer = setTimeout(() => {
-    root.classList.remove('theme-fade');
-    themeFadeTimer = null;
-  }, 240);
+  let x = window.innerWidth - 90;
+  let y = 32;
+  const btn = event?.currentTarget
+    || ['theme-toggle-admin', 'theme-toggle-farmer', 'theme-toggle-login']
+      .map(id => document.getElementById(id))
+      .find(el => el && el.offsetParent !== null);
+
+  if (btn) {
+    const rect = btn.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  } else if (event && typeof event.clientX === 'number') {
+    x = event.clientX;
+    y = event.clientY;
+  }
+
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  themeTransitionBusy = true;
+  themeSafetyTimer = setTimeout(releaseThemeLock, 950);
+
+  let transition;
+  try {
+    transition = document.startViewTransition(() => {
+      applyTheme(next, true, true);
+    });
+  } catch {
+    applyTheme(next, true, true);
+    releaseThemeLock();
+    popThemeIcons();
+    return;
+  }
+
+  transition.ready.then(() => {
+    const anim = document.documentElement.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${maxRadius}px at ${x}px ${y}px)`
+        ]
+      },
+      {
+        duration: 580,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        pseudoElement: '::view-transition-new(root)'
+      }
+    );
+    anim.finished.catch(() => {});
+  }).catch(() => {});
+
+  transition.finished.finally(() => {
+    releaseThemeLock();
+    popThemeIcons();
+  });
 }
 
 // ==================== TOAST & CONFIRM MODAL ====================
@@ -476,24 +548,28 @@ function initLandingMenuBar() {
     sectionMap.forEach((_, sec) => spy.observe(sec));
   }
 
-  // Scroll progress bar, sticky nav border, back-to-top & subtle parallax
+  // Scroll progress bar (GPU scaleX), sticky nav border, back-to-top & silky parallax
   let ticking = false;
+  let lastScrolled = null;
+  let lastBackVis = null;
   const updateOnScroll = () => {
     ticking = false;
     const y = window.scrollY || 0;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    if (nav) nav.classList.toggle('scrolled', y > 16);
-    if (progFill) progFill.style.width = `${Math.min(100, Math.max(0, (y / maxScroll) * 100)).toFixed(2)}%`;
-    if (backTop) backTop.classList.toggle('visible', y > 540);
+    const isScrolled = y > 16;
+    if (nav && isScrolled !== lastScrolled) { lastScrolled = isScrolled; nav.classList.toggle('scrolled', isScrolled); }
+    if (progFill) progFill.style.transform = `scaleX(${Math.min(1, Math.max(0, y / maxScroll)).toFixed(4)})`;
+    const showBack = y > 540;
+    if (backTop && showBack !== lastBackVis) { lastBackVis = showBack; backTop.classList.toggle('visible', showBack); }
     if (!reducedMotion && document.getElementById('login-page')?.classList.contains('active')) {
       if (heroImg && y < 900) {
-        heroImg.style.transform = `scale(1.05) translate3d(0, ${(y * 0.04).toFixed(1)}px, 0)`;
+        heroImg.style.transform = `scale(1.04) translate3d(0, ${(y * 0.038).toFixed(1)}px, 0)`;
       }
       if (storyImg) {
         const rect = storyImg.getBoundingClientRect();
         if (rect.top < window.innerHeight && rect.bottom > 0) {
-          const shift = (((rect.top / window.innerHeight) - 0.5) * -28).toFixed(1);
-          storyImg.style.transform = `scale(1.05) translate3d(0, ${shift}px, 0)`;
+          const shift = (((rect.top / window.innerHeight) - 0.5) * -22).toFixed(1);
+          storyImg.style.transform = `scale(1.04) translate3d(0, ${shift}px, 0)`;
         }
       }
     }
@@ -744,25 +820,48 @@ function initManifestoScroll() {
   const lines = Array.from(document.querySelectorAll('.ff-manifesto-line'));
   const bgWord = sec ? sec.querySelector('.ff-manifesto-bgword') : null;
   if (!sec || !lines.length) return;
+  const prevLit = lines.map(() => false);
+  let mfTick = false;
   const update = () => {
+    mfTick = false;
     const r = sec.getBoundingClientRect();
     const vh = window.innerHeight;
+    if (r.bottom < -120 || r.top > vh + 120) return;
     const prog = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.72 + r.height * 0.3)));
-    lines.forEach((el, i) => el.classList.toggle('lit', prog >= (i + 0.25) / lines.length * 0.82));
+    lines.forEach((el, i) => {
+      const lit = prog >= (i + 0.25) / lines.length * 0.82;
+      if (lit !== prevLit[i]) {
+        prevLit[i] = lit;
+        el.classList.toggle('lit', lit);
+      }
+    });
     if (bgWord) bgWord.style.transform = `translate3d(${(-prog * 140).toFixed(1)}px, -50%, 0)`;
   };
-  window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!mfTick) { mfTick = true; requestAnimationFrame(update); }
+  }, { passive: true });
   update();
 }
 
 function initCardSpotlight() {
   if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+  let pending = null;
+  let spTick = false;
   document.addEventListener('pointermove', e => {
-    const card = e.target.closest('.ff-spotlight, .card, .stat-card');
+    const card = e.target.closest('.ff-spotlight');
     if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
-    card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+    pending = { card, x: e.clientX, y: e.clientY };
+    if (!spTick) {
+      spTick = true;
+      requestAnimationFrame(() => {
+        spTick = false;
+        if (!pending) return;
+        const r = pending.card.getBoundingClientRect();
+        pending.card.style.setProperty('--mx', `${(pending.x - r.left).toFixed(0)}px`);
+        pending.card.style.setProperty('--my', `${(pending.y - r.top).toFixed(0)}px`);
+        pending = null;
+      });
+    }
   }, { passive: true });
 }
 
@@ -2015,8 +2114,8 @@ function renderFarmersTable(list) {
           <button class="btn btn-warning btn-sm" onclick="openPasswordModal('${fid}','${fname}')" title="Set password">${ico('key')} Password</button>
           <button class="btn btn-secondary btn-sm btn-icon" onclick="openEditFarmer('${fid}')" title="Edit farmer">${ico('edit')}</button>
           ${f.status === 'active'
-            ? `<button class="btn btn-secondary btn-sm btn-icon" onclick="toggleActive('${fid}','deactivate')" title="Deactivate">${ico('ban')}</button>`
-            : `<button class="btn btn-sky btn-sm btn-icon" onclick="toggleActive('${fid}','reactivate')" title="Reactivate">${ico('check')}</button>`}
+        ? `<button class="btn btn-secondary btn-sm btn-icon" onclick="toggleActive('${fid}','deactivate')" title="Deactivate">${ico('ban')}</button>`
+        : `<button class="btn btn-sky btn-sm btn-icon" onclick="toggleActive('${fid}','reactivate')" title="Reactivate">${ico('check')}</button>`}
           <button class="btn btn-ghost-danger btn-sm btn-icon" onclick="confirmDeleteFarmer('${fid}','${fname}')" title="Delete farmer">${ico('trash')}</button>
         </div>
       </td>
@@ -2971,15 +3070,15 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       </div>
       <div class="farmer-parcel-strip">
         ${farmerPlots.map((p, i) => {
-          const pPct = Math.min(100, Math.round(((p.crop_age_days || 0) / (p.duration_days || 120)) * 100));
-          const col = stageColors[i % stageColors.length];
-          return `
+    const pPct = Math.min(100, Math.round(((p.crop_age_days || 0) / (p.duration_days || 120)) * 100));
+    const col = stageColors[i % stageColors.length];
+    return `
             <button type="button" class="fp-parcel" style="flex:${Math.max(0.7, Number(p.area_acres) || 1)};background:${col}" onclick="setFarmerTab('plots')">
               <strong>${esc(p.name || p.crop)}</strong>
               <span>${esc(p.crop)} &middot; ${Number(p.area_acres).toFixed(2)} ac</span>
               <small>${pPct}% grown</small>
             </button>`;
-        }).join('')}
+  }).join('')}
       </div>
     </div>`;
 
@@ -3074,12 +3173,12 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       </div>
       <div class="plots-grid">
         ${farmerPlots.map(p => {
-          const pAge = p.crop_age_days || 0;
-          const pDur = p.duration_days || 120;
-          const pPct = Math.min(100, Math.max(4, Math.round((pAge / pDur) * 100)));
-          const pDaysLeft = Math.max(0, pDur - pAge);
-          const pWater = Math.round(p.daily_water_litres || ((p.area_acres * 4046.85 * 5.0) / 0.85));
-          return `
+    const pAge = p.crop_age_days || 0;
+    const pDur = p.duration_days || 120;
+    const pPct = Math.min(100, Math.max(4, Math.round((pAge / pDur) * 100)));
+    const pDaysLeft = Math.max(0, pDur - pAge);
+    const pWater = Math.round(p.daily_water_litres || ((p.area_acres * 4046.85 * 5.0) / 0.85));
+    return `
             <div class="plot-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
                 <div>
@@ -3106,7 +3205,7 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
                 ${farmerPlots.length > 1 ? `<button class="btn btn-ghost-danger btn-sm" style="min-height:40px" onclick="deletePlot('${esc(p.id)}')">${ico('trash')} Remove</button>` : ''}
               </div>
             </div>`;
-        }).join('')}
+  }).join('')}
       </div>
     </div>`;
 
@@ -3153,31 +3252,31 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       </div>
 
       ${forecastDays.length >= 2 ? (() => {
-        const highs = forecastDays.map(d => Number(d.temp_max ?? 32));
-        const maxT = Math.max(...highs, 36);
-        const minT = Math.min(...forecastDays.map(d => Number(d.temp_min ?? 20)), 16);
-        const rng = Math.max(4, maxT - minT);
-        const n = forecastDays.length;
-        const ptsHi = forecastDays.map((d, i) => `${(40 + (i / (n - 1)) * 520).toFixed(1)},${(16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52).toFixed(1)}`).join(' ');
-        const rainBars = forecastDays.map((d, i) => {
-          const x = 40 + (i / (n - 1)) * 520;
-          const pctR = Math.min(100, Math.max(0, Number(d.rain_chance_pct || 0)));
-          const h = (pctR / 100) * 32;
-          return `<rect x="${(x - 14).toFixed(1)}" y="${(96 - h).toFixed(1)}" width="28" height="${h.toFixed(1)}" rx="3" fill="var(--sky)" opacity="0.28"/><text x="${x.toFixed(1)}" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="10">${esc((d.label || '').slice(0, 6))}</text>`;
-        }).join('');
-        return `<div class="wf-curve-card">
+      const highs = forecastDays.map(d => Number(d.temp_max ?? 32));
+      const maxT = Math.max(...highs, 36);
+      const minT = Math.min(...forecastDays.map(d => Number(d.temp_min ?? 20)), 16);
+      const rng = Math.max(4, maxT - minT);
+      const n = forecastDays.length;
+      const ptsHi = forecastDays.map((d, i) => `${(40 + (i / (n - 1)) * 520).toFixed(1)},${(16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52).toFixed(1)}`).join(' ');
+      const rainBars = forecastDays.map((d, i) => {
+        const x = 40 + (i / (n - 1)) * 520;
+        const pctR = Math.min(100, Math.max(0, Number(d.rain_chance_pct || 0)));
+        const h = (pctR / 100) * 32;
+        return `<rect x="${(x - 14).toFixed(1)}" y="${(96 - h).toFixed(1)}" width="28" height="${h.toFixed(1)}" rx="3" fill="var(--sky)" opacity="0.28"/><text x="${x.toFixed(1)}" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="10">${esc((d.label || '').slice(0, 6))}</text>`;
+      }).join('');
+      return `<div class="wf-curve-card">
           <div class="wf-curve-head"><span>5-Day Daytime High &amp; Rain Chance</span><span class="mono">${minT}°–${maxT}°C</span></div>
           <svg viewBox="0 0 600 118" class="wf-curve-svg" role="img" aria-label="5-day temperature and rain probability trend">
             ${rainBars}
             <polyline points="${ptsHi}" fill="none" stroke="var(--gold-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             ${forecastDays.map((d, i) => {
-              const x = 40 + (i / (n - 1)) * 520;
-              const y = 16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52;
-              return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--gold-bright)"/><text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${d.temp_max}°</text>`;
-            }).join('')}
+        const x = 40 + (i / (n - 1)) * 520;
+        const y = 16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--gold-bright)"/><text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${d.temp_max}°</text>`;
+      }).join('')}
           </svg>
         </div>`;
-      })() : ''}
+    })() : ''}
 
       <div class="forecast-cards-strip">
         ${forecastDays.map((day, idx) => `
@@ -3200,10 +3299,10 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
         ? `<div class="req-flow-declined">Declined by coordinator — ask again anytime if conditions change.</div>`
         : `<div class="req-flow-track" aria-label="Request progress">
             ${['Sent', 'Approved', 'Fair turn', 'Delivered'].map((lbl, i) => {
-              const step = i + 1;
-              const cls = step < stageIdx ? 'done' : (step === stageIdx ? 'active' : '');
-              return `<span class="rf-step ${cls}"><i></i>${lbl}</span>`;
-            }).join('')}
+          const step = i + 1;
+          const cls = step < stageIdx ? 'done' : (step === stageIdx ? 'active' : '');
+          return `<span class="rf-step ${cls}"><i></i>${lbl}</span>`;
+        }).join('')}
           </div>`;
       return `
         <div class="fh-item fh-item-stack">
@@ -4007,7 +4106,7 @@ async function init() {
 
   setInterval(() => {
     if (document.getElementById('admin-page').classList.contains('active') ||
-        document.getElementById('farmer-page').classList.contains('active')) {
+      document.getElementById('farmer-page').classList.contains('active')) {
       loadNotifications();
     }
   }, 15000);
