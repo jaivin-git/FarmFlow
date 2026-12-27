@@ -182,6 +182,8 @@ function applyTheme(theme, reRender = true, snap = false) {
   if (reRender) {
     chartThemeInstant = true;
     try {
+      const growthSlider = document.getElementById('ff-growth-slider');
+      if (growthSlider) updateCropScienceStage(growthSlider.value);
       if (lastDashboardData) {
         renderCropChart(lastDashboardData.crop_distribution || {});
         renderSatisfactionChart(lastDashboardData.recent_history || []);
@@ -201,77 +203,33 @@ function applyTheme(theme, reRender = true, snap = false) {
   }
 
   if (snap) {
-    // Allow snapshot to commit cleanly before removing guard
-    requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   }
 }
 
-let themeTransitionBusy = false;
+let themeFadeTimer = null;
 
-function toggleTheme(event) {
-  if (themeTransitionBusy) return;
+function toggleTheme() {
+  const root = document.documentElement;
   const next = isDarkMode() ? 'light' : 'dark';
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Fallback for browsers without View Transitions API or reduced motion preference
-  if (!document.startViewTransition || reducedMotion) {
-    const root = document.documentElement;
-    if (!reducedMotion) {
-      root.classList.add('theme-fade');
-      applyTheme(next, true, false);
-      setTimeout(() => root.classList.remove('theme-fade'), 620);
-    } else {
-      applyTheme(next, true, true);
-    }
+  if (themeFadeTimer) {
+    clearTimeout(themeFadeTimer);
+    themeFadeTimer = null;
+  }
+
+  if (reducedMotion) {
+    applyTheme(next, true, true);
     return;
   }
 
-  // Locate exact radial ripple origin from click or visible toggle button
-  let x = window.innerWidth - 90;
-  let y = 32;
-  const btn = event?.currentTarget
-    || ['theme-toggle-admin', 'theme-toggle-farmer', 'theme-toggle-login']
-      .map(id => document.getElementById(id))
-      .find(el => el && el.offsetParent !== null);
-
-  if (btn) {
-    const rect = btn.getBoundingClientRect();
-    x = rect.left + rect.width / 2;
-    y = rect.top + rect.height / 2;
-  } else if (event && typeof event.clientX === 'number') {
-    x = event.clientX;
-    y = event.clientY;
-  }
-
-  const maxRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
-
-  themeTransitionBusy = true;
-  const transition = document.startViewTransition(() => {
-    applyTheme(next, true, true);
-  });
-
-  transition.ready.then(() => {
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${maxRadius}px at ${x}px ${y}px)`
-        ]
-      },
-      {
-        duration: 900,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        pseudoElement: '::view-transition-new(root)'
-      }
-    );
-  }).catch(() => {});
-
-  transition.finished.finally(() => {
-    themeTransitionBusy = false;
-  });
+  root.classList.add('theme-fade');
+  applyTheme(next, true, false);
+  themeFadeTimer = setTimeout(() => {
+    root.classList.remove('theme-fade');
+    themeFadeTimer = null;
+  }, 240);
 }
 
 // ==================== TOAST & CONFIRM MODAL ====================
@@ -436,26 +394,8 @@ function selectDemoRole(role) {
 
 function smoothScrollTop(event) {
   if (event) event.preventDefault();
-  closeNavMenus();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function toggleNavDropdown(event) {
-  if (event) event.stopPropagation();
-  const btn = document.getElementById('ff-explore-btn');
-  const menu = document.getElementById('ff-explore-menu');
-  if (!btn || !menu) return;
-  const open = !menu.classList.contains('open');
-  menu.classList.toggle('open', open);
-  btn.setAttribute('aria-expanded', String(open));
-}
-
-function closeNavMenus() {
-  const btn = document.getElementById('ff-explore-btn');
-  const menu = document.getElementById('ff-explore-menu');
-  if (menu) menu.classList.remove('open');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
   toggleMobileLandingMenu(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleMobileLandingMenu(forceState) {
@@ -482,7 +422,7 @@ function moveNavPillTo(targetEl) {
   const cRect = container.getBoundingClientRect();
   const tRect = targetEl.getBoundingClientRect();
   pill.style.width = `${tRect.width}px`;
-  pill.style.transform = `translateX(${tRect.left - cRect.left - container.clientLeft - 4}px)`;
+  pill.style.transform = `translateX(${tRect.left - cRect.left}px)`;
   pill.style.opacity = '1';
 }
 
@@ -490,6 +430,9 @@ function initLandingMenuBar() {
   const nav = document.getElementById('ff-top-nav');
   const progFill = document.getElementById('ff-scroll-progress-fill');
   const backTop = document.getElementById('ff-back-top');
+  const heroImg = document.getElementById('ff-hero-parallax-img');
+  const storyImg = document.getElementById('ff-story-parallax-img');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const navContainer = document.getElementById('ff-nav-links');
   const navItems = Array.from(document.querySelectorAll('.ff-nav-links .ff-nav-item[data-nav-section]'));
   const allHoverItems = Array.from(document.querySelectorAll('.ff-nav-links .ff-nav-item'));
@@ -511,16 +454,7 @@ function initLandingMenuBar() {
     });
   }
 
-  // Close Explore dropdown on outside click
-  document.addEventListener('click', e => {
-    const wrap = document.getElementById('ff-explore-wrap');
-    if (wrap && !wrap.contains(e.target)) {
-      document.getElementById('ff-explore-menu')?.classList.remove('open');
-      document.getElementById('ff-explore-btn')?.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  // Scroll-spy for active menu pill
+  // Scroll-spy for active menu underline
   if ('IntersectionObserver' in window && navItems.length) {
     const sectionMap = new Map();
     navItems.forEach(el => {
@@ -542,30 +476,24 @@ function initLandingMenuBar() {
     sectionMap.forEach((_, sec) => spy.observe(sec));
   }
 
-  // Scroll progress bar, sticky nav elevation, back-to-top button, and gentle photo parallax
-  const heroImg = document.getElementById('ff-hero-parallax-img');
-  const storyImg = document.getElementById('ff-story-parallax-img');
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Scroll progress bar, sticky nav border, back-to-top & subtle parallax
   let ticking = false;
-
   const updateOnScroll = () => {
     ticking = false;
     const y = window.scrollY || 0;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    if (nav) nav.classList.toggle('scrolled', y > 20);
+    if (nav) nav.classList.toggle('scrolled', y > 16);
     if (progFill) progFill.style.width = `${Math.min(100, Math.max(0, (y / maxScroll) * 100)).toFixed(2)}%`;
     if (backTop) backTop.classList.toggle('visible', y > 540);
-
     if (!reducedMotion && document.getElementById('login-page')?.classList.contains('active')) {
       if (heroImg && y < 900) {
-        const shift = (y * 0.045).toFixed(1);
-        heroImg.style.transform = `scale(1.06) translateY(${shift}px)`;
+        heroImg.style.transform = `scale(1.05) translate3d(0, ${(y * 0.04).toFixed(1)}px, 0)`;
       }
       if (storyImg) {
         const rect = storyImg.getBoundingClientRect();
         if (rect.top < window.innerHeight && rect.bottom > 0) {
-          const prog = (rect.top / window.innerHeight) - 0.5;
-          storyImg.style.transform = `scale(1.06) translateY(${(prog * -18).toFixed(1)}px)`;
+          const shift = (((rect.top / window.innerHeight) - 0.5) * -28).toFixed(1);
+          storyImg.style.transform = `scale(1.05) translate3d(0, ${shift}px, 0)`;
         }
       }
     }
@@ -586,27 +514,25 @@ function initLandingMenuBar() {
 function initLandingCounters() {
   const els = document.querySelectorAll('#login-page [data-count-to]');
   if (!els.length) return;
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const runCount = el => {
     const target = parseInt(el.dataset.countTo, 10) || 0;
     const suffix = el.dataset.countSuffix || '';
-    if (reducedMotion || target === 0) {
+    if (reduced || target === 0) {
       el.textContent = `${target}${suffix}`;
       return;
     }
-    const duration = 900;
     const start = performance.now();
-    const step = now => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
+    const dur = 680;
+    const tick = now => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = `${Math.round(target * eased)}${suffix}`;
-      if (t < 1) requestAnimationFrame(step);
+      if (p < 1) requestAnimationFrame(tick);
       else el.textContent = `${target}${suffix}`;
     };
-    requestAnimationFrame(step);
+    requestAnimationFrame(tick);
   };
-
   if (!('IntersectionObserver' in window)) {
     els.forEach(runCount);
     return;
@@ -614,8 +540,8 @@ function initLandingCounters() {
   const io = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        runCount(entry.target);
         io.unobserve(entry.target);
+        runCount(entry.target);
       }
     });
   }, { threshold: 0.4 });
@@ -623,8 +549,287 @@ function initLandingCounters() {
 }
 
 function initLandingNavScroll() {
+  initPreloader();
   initLandingMenuBar();
+  initManifestoScroll();
+  initCardSpotlight();
+  initMagneticButtons();
+  updateCropScienceStage(65);
   initLandingCounters();
+}
+
+// ==================== INTERACTIVE CROP SCIENCE SVG & MAGNETIC CTAS ====================
+const SCIENCE_CROPS = {
+  Rice: { label: 'Rice (Paddy)', duration: 120, kcInit: 1.05, kcMid: 1.20, kcLate: 0.90, maxRoot: 52 },
+  Tomato: { label: 'Tomato', duration: 120, kcInit: 0.60, kcMid: 1.15, kcLate: 0.80, maxRoot: 60 },
+  Maize: { label: 'Maize', duration: 110, kcInit: 0.45, kcMid: 1.20, kcLate: 0.60, maxRoot: 68 },
+  Groundnut: { label: 'Groundnut', duration: 110, kcInit: 0.40, kcMid: 1.15, kcLate: 0.60, maxRoot: 58 }
+};
+let activeScienceCrop = 'Rice';
+
+function selectScienceCrop(cropName) {
+  if (!SCIENCE_CROPS[cropName]) return;
+  activeScienceCrop = cropName;
+  playSoftTap(560);
+  document.querySelectorAll('[data-sccrop]').forEach(b => b.classList.toggle('active', b.dataset.sccrop === cropName));
+  const slider = document.getElementById('ff-growth-slider');
+  const maxD = SCIENCE_CROPS[cropName].duration - 5;
+  if (slider) {
+    slider.max = String(maxD);
+    if (Number(slider.value) > maxD) slider.value = String(maxD);
+    updateCropScienceStage(slider.value);
+  }
+}
+
+function setCropScienceDay(day) {
+  const slider = document.getElementById('ff-growth-slider');
+  if (!slider) return;
+  playSoftTap(480 + day * 1.4);
+  slider.value = String(Math.min(Number(slider.max), Math.max(5, day)));
+  updateCropScienceStage(slider.value);
+}
+
+function updateCropScienceStage(rawDay) {
+  const svg = document.getElementById('ff-plant-svg');
+  if (!svg) return;
+  const spec = SCIENCE_CROPS[activeScienceCrop] || SCIENCE_CROPS.Rice;
+  const day = Math.max(5, Math.min(spec.duration - 5, parseInt(rawDay, 10) || 65));
+  const frac = day / spec.duration;
+
+  let phase = 'Initial (Seedling)';
+  let kc = spec.kcInit;
+  let badgeCls = 'badge-sky';
+  let note = 'Young roots sit shallow near the surface. Short, gentle watering prevents evaporation loss without waterlogging.';
+  if (frac >= 0.22 && frac < 0.45) {
+    phase = 'Vegetative Growth';
+    kc = spec.kcInit + ((spec.kcMid - spec.kcInit) * (frac - 0.22)) / 0.23;
+    badgeCls = 'badge-green';
+    note = 'Stems and leaves expand rapidly. Irrigation demand ramps smoothly upward each week as active roots reach deeper soil.';
+  } else if (frac >= 0.45 && frac < 0.78) {
+    phase = 'Mid-Season Peak';
+    kc = spec.kcMid;
+    badgeCls = 'badge-green';
+    note = 'During peak flowering, canopy transpiration peaks — FarmFlow weights allocation priority upward so blossoms never stress under dry winds.';
+  } else if (frac >= 0.78) {
+    phase = 'Late Ripening';
+    kc = spec.kcMid - ((spec.kcMid - spec.kcLate) * (frac - 0.78)) / 0.22;
+    badgeCls = 'badge-amber';
+    note = 'As grain or fruit matures, water demand tapers back. FarmFlow reallocates saved litres toward younger, thirstier plots.';
+  }
+
+  const rootCm = Math.round(12 + (spec.maxRoot - 12) * Math.min(1, frac * 1.25));
+  const multPct = Math.round(kc * 100);
+  const stemH = Math.round(28 + Math.min(1, frac * 1.1) * 96);
+  const leafSpan = Math.round(16 + Math.sin(Math.min(1, frac * 1.15) * (Math.PI / 2)) * 52);
+  const rootDepthPx = Math.round(22 + (rootCm / 70) * 68);
+  const stemTop = 148 - stemH;
+  const leafCol = frac >= 0.8 ? '#c9933a' : (isDarkMode() ? '#4ea885' : '#164e3e');
+  const leafFill = frac >= 0.8 ? 'rgba(201,147,58,0.22)' : (isDarkMode() ? 'rgba(78,168,133,0.20)' : 'rgba(22,78,62,0.16)');
+  const wetAlpha = Math.max(0.14, Math.min(0.45, kc * 0.30)).toFixed(2);
+
+  svg.innerHTML = `
+    <rect x="0" y="148" width="420" height="112" fill="var(--surface-2)"/>
+    <rect x="0" y="148" width="420" height="${Math.min(112, rootDepthPx + 18)}" fill="rgba(26,92,122,${wetAlpha})"/>
+    <line x1="0" y1="148" x2="420" y2="148" stroke="var(--border-strong)" stroke-width="1.5"/>
+    <line x1="0" y1="192" x2="420" y2="192" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+    <line x1="0" y1="234" x2="420" y2="234" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+    <!-- Root system -->
+    <path d="M210 148 Q208 ${148 + rootDepthPx * 0.5} 210 ${148 + rootDepthPx}" stroke="#8c6d46" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M210 ${156} Q${210 - leafSpan * 0.55} ${148 + rootDepthPx * 0.45} ${210 - leafSpan * 0.82} ${148 + rootDepthPx * 0.82}" stroke="#8c6d46" stroke-width="1.5" opacity="0.82"/>
+    <path d="M210 ${156} Q${210 + leafSpan * 0.55} ${148 + rootDepthPx * 0.45} ${210 + leafSpan * 0.82} ${148 + rootDepthPx * 0.82}" stroke="#8c6d46" stroke-width="1.5" opacity="0.82"/>
+    <path d="M210 ${148 + rootDepthPx * 0.35} Q${210 - leafSpan * 0.32} ${148 + rootDepthPx * 0.72} ${210 - leafSpan * 0.42} ${148 + rootDepthPx * 0.96}" stroke="#8c6d46" stroke-width="1.2" opacity="0.65"/>
+    <path d="M210 ${148 + rootDepthPx * 0.35} Q${210 + leafSpan * 0.32} ${148 + rootDepthPx * 0.72} ${210 + leafSpan * 0.42} ${148 + rootDepthPx * 0.96}" stroke="#8c6d46" stroke-width="1.2" opacity="0.65"/>
+    <!-- Stem & Leaves -->
+    <line x1="210" y1="148" x2="210" y2="${stemTop}" stroke="${leafCol}" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M210 ${148 - stemH * 0.35} Q${210 - leafSpan} ${148 - stemH * 0.55} ${210 - leafSpan * 0.88} ${148 - stemH * 0.82} Q${210 - leafSpan * 0.25} ${148 - stemH * 0.7} 210 ${148 - stemH * 0.48}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.6"/>
+    <path d="M210 ${148 - stemH * 0.35} Q${210 + leafSpan} ${148 - stemH * 0.55} ${210 + leafSpan * 0.88} ${148 - stemH * 0.82} Q${210 + leafSpan * 0.25} ${148 - stemH * 0.7} 210 ${148 - stemH * 0.48}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.6"/>
+    ${frac >= 0.35 ? `<path d="M210 ${148 - stemH * 0.65} Q${210 - leafSpan * 0.78} ${stemTop - 8} ${210 - leafSpan * 0.56} ${stemTop - 16} Q${210 - leafSpan * 0.14} ${stemTop + 4} 210 ${148 - stemH * 0.76}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.5"/>
+    <path d="M210 ${148 - stemH * 0.65} Q${210 + leafSpan * 0.78} ${stemTop - 8} ${210 + leafSpan * 0.56} ${stemTop - 16} Q${210 + leafSpan * 0.14} ${stemTop + 4} 210 ${148 - stemH * 0.76}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.5"/>` : ''}
+    ${frac >= 0.52 ? `<circle cx="210" cy="${stemTop - 6}" r="${frac >= 0.78 ? 8 : 6}" fill="${frac >= 0.78 ? '#d49a45' : '#4ea885'}" opacity="0.9"/>` : ''}
+    <!-- Root zone readout line -->
+    <line x1="278" y1="${148 + rootDepthPx}" x2="334" y2="${148 + rootDepthPx}" stroke="var(--sky)" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <text x="338" y="${151 + rootDepthPx}" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${rootCm} cm</text>
+    <text x="14" y="26" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">Kc ${kc.toFixed(2)} · DAY ${day}</text>`;
+
+  const meta = document.getElementById('ff-sc-crop-meta');
+  const pBadge = document.getElementById('ff-sc-phase-badge');
+  const dPill = document.getElementById('ff-growth-day-pill');
+  const kcEl = document.getElementById('ff-sc-kc');
+  const rEl = document.getElementById('ff-sc-root');
+  const mEl = document.getElementById('ff-sc-mult');
+  const nEl = document.getElementById('ff-sc-note');
+  if (meta) meta.textContent = `${spec.label.toUpperCase()} · ${spec.duration} DAYS`;
+  if (pBadge) { pBadge.className = `badge ${badgeCls}`; pBadge.textContent = phase; }
+  if (dPill) dPill.textContent = `Day ${day} of ${spec.duration}`;
+  if (kcEl) kcEl.textContent = kc.toFixed(2);
+  if (rEl) rEl.textContent = `${rootCm} cm`;
+  if (mEl) mEl.textContent = `${multPct >= 110 ? 'High' : (multPct >= 80 ? 'Moderate' : 'Light')} (${multPct}%)`;
+  if (nEl) nEl.textContent = note;
+
+  document.querySelectorAll('[data-gday]').forEach(b => {
+    const g = parseInt(b.dataset.gday, 10);
+    const active = (g === 15 && frac < 0.22) || (g === 40 && frac >= 0.22 && frac < 0.45) || (g === 65 && frac >= 0.45 && frac < 0.78) || (g === 105 && frac >= 0.78);
+    b.classList.toggle('active', active);
+  });
+}
+
+function initMagneticButtons() {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  if (reduced || coarse) return;
+  document.querySelectorAll('.ff-magnetic').forEach(btn => {
+    btn.addEventListener('pointermove', e => {
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = '';
+    });
+  });
+}
+
+// ==================== BRAND PRELOADER, SOUND, MANIFESTO & SPOTLIGHT ====================
+let uiSoundEnabled = false;
+
+function initPreloader() {
+  const el = document.getElementById('ff-preloader');
+  if (!el) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || sessionStorage.getItem('ff_intro_done') === '1') {
+    el.remove();
+    return;
+  }
+  sessionStorage.setItem('ff_intro_done', '1');
+  setTimeout(() => {
+    el.classList.add('done');
+    setTimeout(() => el.remove(), 420);
+  }, 560);
+}
+
+function toggleUiSound() {
+  uiSoundEnabled = !uiSoundEnabled;
+  const btn = document.getElementById('ff-sound-toggle');
+  if (btn) {
+    btn.classList.toggle('sound-on', uiSoundEnabled);
+    btn.setAttribute('aria-pressed', String(uiSoundEnabled));
+  }
+  if (uiSoundEnabled) playSoftTap(660);
+  toast(uiSoundEnabled ? 'Soft UI sound turned on.' : 'UI sound muted.', 'info');
+}
+
+function playSoftTap(freq = 540) {
+  if (!uiSoundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.15, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.035, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+  } catch { /* ignore */ }
+}
+
+function initManifestoScroll() {
+  const sec = document.getElementById('ff-manifesto');
+  const lines = Array.from(document.querySelectorAll('.ff-manifesto-line'));
+  const bgWord = sec ? sec.querySelector('.ff-manifesto-bgword') : null;
+  if (!sec || !lines.length) return;
+  const update = () => {
+    const r = sec.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const prog = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.72 + r.height * 0.3)));
+    lines.forEach((el, i) => el.classList.toggle('lit', prog >= (i + 0.25) / lines.length * 0.82));
+    if (bgWord) bgWord.style.transform = `translate3d(${(-prog * 140).toFixed(1)}px, -50%, 0)`;
+  };
+  window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  update();
+}
+
+function initCardSpotlight() {
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest('.ff-spotlight, .card, .stat-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+    card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+  }, { passive: true });
+}
+
+const TIMELINE_STEPS = [
+  { pos: 12, badge: 'Stage 1 of 4 · Morning', title: "Checks soil moisture & today's sky", desc: 'Before the day heats up, FarmFlow reviews root-zone moisture, crop growth stage, and 5-day rainfall probability for every registered plot.', lbl: 'Morning status', metric: 'Auto-checked', note: 'Avoids manual morning pump inspections' },
+  { pos: 37, badge: 'Stage 2 of 4 · Allocation', title: 'Computes need-weighted shares', desc: 'When canal supply is constrained, FarmFlow balances every plot’s crop water requirement and soil deficit so downstream farms are not left dry.', lbl: 'Allocation rule', metric: 'Nash bargaining', note: 'Zero plots starved under scarcity' },
+  { pos: 63, badge: 'Stage 3 of 4 · Peak Solar', title: 'Runs valves on daylight PV power', desc: 'Solenoid valves open inside the 10:00 AM – 3:30 PM solar window while enforcing a 20% minimum LiFePO4 battery reserve interlock.', lbl: 'Power source', metric: 'Solar + 48V backup', note: 'Deep-discharge cutoff enabled' },
+  { pos: 88, badge: 'Stage 4 of 4 · Wrap-Up', title: 'Updates logs & delivery slips', desc: 'Farmers receive a plain-language summary and printable water receipt; coordinators get a timestamped audit trail and cycle metrics.', lbl: 'Record keeping', metric: 'Logged & printable', note: 'Full visibility across the canal' }
+];
+
+function selectTimelineStep(idx) {
+  const s = TIMELINE_STEPS[idx];
+  const panel = document.getElementById('ff-tl-panel');
+  if (!s || !panel) return;
+  playSoftTap(480 + idx * 55);
+  document.querySelectorAll('.ff-tl-step').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+    b.setAttribute('aria-selected', String(i === idx));
+  });
+  const fill = document.getElementById('ff-sun-rail-fill');
+  const orb = document.getElementById('ff-sun-orb');
+  if (fill) fill.style.width = `${s.pos}%`;
+  if (orb) orb.style.left = `${s.pos}%`;
+  panel.classList.add('swap');
+  setTimeout(() => {
+    document.getElementById('ff-tl-badge').textContent = s.badge;
+    document.getElementById('ff-tl-title').textContent = s.title;
+    document.getElementById('ff-tl-desc').textContent = s.desc;
+    document.querySelector('.ff-tl-stat-lbl').textContent = s.lbl;
+    document.getElementById('ff-tl-metric').textContent = s.metric;
+    document.getElementById('ff-tl-note').textContent = s.note;
+    panel.classList.remove('swap');
+  }, 110);
+}
+
+function switchShowcaseTab(tab) {
+  playSoftTap(580);
+  document.querySelectorAll('.ff-spec-tab').forEach(b => {
+    const active = b.dataset.stab === tab;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.ff-stab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === `ff-stab-${tab}`);
+  });
+}
+
+function renderLandingCrops(filter = 'all') {
+  const grid = document.getElementById('ff-landing-crop-grid');
+  if (!grid || !Array.isArray(crops) || !crops.length) return;
+  const list = crops.filter(c => {
+    const d = Number(c.duration_days || 120);
+    if (filter === 'fast') return d <= 90;
+    if (filter === 'mid') return d > 90 && d <= 180;
+    if (filter === 'long') return d > 180;
+    return true;
+  });
+  grid.innerHTML = list.map(c => {
+    const tag = c.duration_days <= 90 ? 'Short cycle' : (c.duration_days > 180 ? 'Perennial' : 'Seasonal');
+    return `<div class="ff-crop-chip"><strong>${esc(c.name)}</strong><span>${c.duration_days} days</span><small>${tag}</small></div>`;
+  }).join('') || '<div class="ff-crop-chip"><strong>No matching crops</strong><span>Try another filter</span></div>';
+}
+
+function filterLandingCrops(filter) {
+  playSoftTap(520);
+  document.querySelectorAll('[data-cf]').forEach(b => b.classList.toggle('active', b.dataset.cf === filter));
+  renderLandingCrops(filter);
 }
 
 // ==================== INTERACTIVE FAIR-SHARE SIMULATOR ====================
@@ -688,6 +893,7 @@ function renderSimBars(containerId, allocations) {
 }
 
 function setFairnessPreset(val) {
+  playSoftTap(440 + parseInt(val, 10) * 2.4);
   const slider = document.getElementById('fairness-slider');
   if (slider) slider.value = String(val);
   updateFairnessDemo(val);
@@ -789,7 +995,7 @@ async function loadLoginTelemetryPreview() {
   if (gEl) gEl.textContent = `${watts.toLocaleString()} W`;
   if (pEl) {
     pEl.textContent = safe ? 'Safe' : 'Resting';
-    pEl.style.color = safe ? '#86efac' : '#fde047';
+    pEl.style.color = safe ? '#7ed0b0' : '#d49a45';
   }
 
   const sHint = document.getElementById('ltc-soc-hint');
@@ -1092,7 +1298,7 @@ function renderSolarTelemetry(tel) {
   const fill = document.getElementById('battery-fill');
   if (fill) {
     fill.style.width = Math.min(100, Math.max(6, soc)) + '%';
-    fill.style.background = soc >= 60 ? '#22c55e' : (soc >= 25 ? '#f59e0b' : '#ef4444');
+    fill.style.background = soc >= 60 ? '#4ea885' : (soc >= 25 ? '#d49a45' : '#df6f6b');
   }
 
   const vEl = document.getElementById('battery-voltage-val');
@@ -1122,11 +1328,11 @@ function renderSolarTelemetry(tel) {
   if (lockEl) {
     if (tel.pump_interlock_safe) {
       lockEl.textContent = 'Power Safe';
-      lockEl.style.color = '#86efac';
+      lockEl.style.color = '#7ed0b0';
       if (runSub) runSub.textContent = 'Ready for 5HP pump cycle';
     } else {
       lockEl.textContent = 'Interlock Active';
-      lockEl.style.color = '#fde047';
+      lockEl.style.color = '#d49a45';
       if (runSub) runSub.textContent = 'Battery below 20% reserve';
     }
   }
@@ -1135,7 +1341,43 @@ function renderSolarTelemetry(tel) {
     btn.classList.toggle('active', btn.dataset.weather === tel.weather);
   });
 
+  renderMicrogridFlow(tel);
   renderIrrSolarBanner();
+}
+
+function renderMicrogridFlow(tel) {
+  const host = document.getElementById('microgrid-flow-svg');
+  if (!host || !tel) return;
+  const watts = Number(tel.solar_generation_watts ?? 0);
+  const soc = Number(tel.battery_soc_pct ?? 85);
+  const flow = Number(tel.net_battery_flow_watts ?? 0);
+  const safe = !!tel.pump_interlock_safe;
+  const pvColor = watts >= 1200 ? '#d49a45' : (watts > 200 ? '#b08b55' : '#6c7570');
+  const batColor = soc >= 50 ? '#4ea885' : (soc >= 25 ? '#d49a45' : '#df6f6b');
+  const pumpColor = safe ? '#69a9c7' : '#df6f6b';
+  const flowLabel = flow > 50 ? `+${(flow / 1000).toFixed(2)} kW charge` : (flow < -50 ? `${(flow / 1000).toFixed(2)} kW draw` : 'float standby');
+  host.innerHTML = `
+    <div class="mg-flow-label mono">48V DC BUS &middot; ${esc(tel.weather || 'Sunny')} &middot; ${esc(flowLabel)}</div>
+    <svg viewBox="0 0 760 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Power flow from solar array through MPPT to battery and pump">
+      <line x1="158" y1="37" x2="218" y2="37" stroke="${pvColor}" stroke-width="2" stroke-dasharray="${watts > 100 ? '5 4' : 'none'}"/>
+      <line x1="364" y1="37" x2="424" y2="37" stroke="${batColor}" stroke-width="2"/>
+      <line x1="572" y1="37" x2="622" y2="37" stroke="${pumpColor}" stroke-width="2" stroke-dasharray="${safe ? 'none' : '4 4'}"/>
+      <polygon points="218,37 211,33 211,41" fill="${pvColor}"/>
+      <polygon points="424,37 417,33 417,41" fill="${batColor}"/>
+      <polygon points="622,37 615,33 615,41" fill="${pumpColor}"/>
+      <rect x="8" y="13" width="150" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${pvColor}" stroke-width="1.2"/>
+      <text x="20" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">PV Array</text>
+      <text x="20" y="49" fill="${pvColor}" font-family="JetBrains Mono, monospace" font-size="10">${watts.toLocaleString()} W</text>
+      <rect x="218" y="13" width="146" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+      <text x="230" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">MPPT Controller</text>
+      <text x="230" y="49" fill="#98a19b" font-family="JetBrains Mono, monospace" font-size="10">${tel.solar_irradiance_wm2 ?? 0} W/m²</text>
+      <rect x="424" y="13" width="148" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${batColor}" stroke-width="1.2"/>
+      <text x="436" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">48V LiFePO4</text>
+      <text x="436" y="49" fill="${batColor}" font-family="JetBrains Mono, monospace" font-size="10">${soc.toFixed(0)}% &middot; ${tel.battery_voltage ?? '--'} V</text>
+      <rect x="622" y="13" width="130" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${pumpColor}" stroke-width="1.2"/>
+      <text x="634" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">5HP Pump</text>
+      <text x="634" y="49" fill="${pumpColor}" font-family="JetBrains Mono, monospace" font-size="10">${safe ? 'INTERLOCK OK' : 'LOCKED <20%'}</text>
+    </svg>`;
 }
 
 function renderIrrSolarBanner() {
@@ -1180,36 +1422,36 @@ async function loadDashboard() {
   renderSolarTelemetry(data.solar_telemetry);
 
   const pending = data.pending_requests_count || 0;
+  const histRuns = (data.recent_history || []).slice(0, 6).reverse();
+  const sparkPts = histRuns.length >= 2
+    ? histRuns.map((r, i) => {
+      const x = (i / (histRuns.length - 1)) * 72;
+      const y = 24 - (Math.min(100, Math.max(0, Number(r.avg_satisfaction ?? 0))) / 100) * 20;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ')
+    : '';
+  const sparkSvg = sparkPts
+    ? `<svg class="kpi-spark" viewBox="0 0 72 26" aria-hidden="true"><polyline points="${sparkPts}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    : '';
+
   document.getElementById('dashboard-stats').innerHTML = `
-    <div class="stat-card">
-      <div class="stat-card-top">
-        <span class="stat-label">Active Farmers</span>
-        <span class="stat-icon">${ico('users')}</span>
-      </div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Active Farmers</span><span class="kpi-tag">Directory</span></div>
       <div class="stat-value">${data.active || 0}</div>
-      <div class="stat-sub">${data.total_farmers || 0} total registered &middot; ${data.total_area_acres || 0} ac</div>
+      <div class="stat-sub">${data.total_farmers || 0} registered &middot; ${data.total_area_acres || 0} ac</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top">
-        <span class="stat-label">Pending Requests</span>
-        <span class="stat-icon ${pending > 0 ? 'gold' : ''}">${ico('inbox')}</span>
-      </div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Pending Requests</span><span class="kpi-tag ${pending > 0 ? 'warn' : 'ok'}">${pending > 0 ? 'Action needed' : 'Clear'}</span></div>
       <div class="stat-value" style="color:${pending > 0 ? 'var(--gold)' : 'var(--text)'}">${pending}</div>
-      <div class="stat-sub">${pending > 0 ? 'Awaiting coordinator action' : 'All requests reviewed'}</div>
+      <div class="stat-sub">${pending > 0 ? 'Awaiting approval &amp; dispatch' : 'Queue up to date'}</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top">
-        <span class="stat-label">Est. Daily Demand</span>
-        <span class="stat-icon sky">${ico('droplets')}</span>
-      </div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Est. Daily Demand</span><span class="kpi-tag sky">ETc</span></div>
       <div class="stat-value">${Number(data.est_daily_need_litres || 0).toLocaleString()}<span class="stat-unit">L/day</span></div>
-      <div class="stat-sub">${(Number(data.est_daily_need_litres || 0) === 0 && data.solar_telemetry?.weather === 'Rainy') ? 'Rainfall covers today\'s ETc' : 'FAO-56 Penman-Monteith ETc'}</div>
+      <div class="stat-sub">${(Number(data.est_daily_need_litres || 0) === 0 && data.solar_telemetry?.weather === 'Rainy') ? 'Rainfall covers today\'s ETc' : 'FAO-56 Penman-Monteith'}</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top">
-        <span class="stat-label">Cycles Recorded</span>
-        <span class="stat-icon">${ico('activity')}</span>
-      </div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Cycles Recorded</span>${sparkSvg}</div>
       <div class="stat-value">${data.irrigation_runs || 0}</div>
       <div class="stat-sub">${Number(data.total_allocated_all_time || 0).toLocaleString()} L total allocated</div>
     </div>`;
@@ -1217,6 +1459,7 @@ async function loadDashboard() {
   renderCropChart(data.crop_distribution || {});
   renderSatisfactionChart(data.recent_history || []);
   renderAdminDigitalTwin(farmersData, data.solar_telemetry);
+  renderCoordWorkflowBar(data);
 
   // Farmer summary table
   const host = document.getElementById('dashboard-farmer-list');
@@ -1230,20 +1473,26 @@ async function loadDashboard() {
     if (f.moisture_status === 'critical_deficit') moistureBadge = '<span class="badge badge-red">Critical Deficit</span>';
     else if (f.moisture_status === 'moderate_deficit') moistureBadge = '<span class="badge badge-amber">Moderate Deficit</span>';
 
+    const moVal = f.last_soil_moisture != null ? Math.min(100, Math.max(0, Number(f.last_soil_moisture))) : null;
+    const moColor = moVal == null ? 'var(--text-muted)' : (moVal < 35 ? 'var(--danger)' : (moVal < 55 ? 'var(--gold)' : 'var(--success)'));
+
     return `<tr>
-      <td><code class="mono">${esc(f.id)}</code></td>
+      <td><button type="button" class="id-copy-btn mono" onclick="copyTextValue('${esc(f.id)}', this)" title="Click to copy ID">${esc(f.id)}</button></td>
       <td><strong>${esc(f.name)}</strong></td>
       <td><span class="badge badge-neutral">${esc(f.crop)}</span></td>
       <td class="mono">${f.area_acres} ac</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="mono" style="font-weight:600">${f.last_soil_moisture != null ? f.last_soil_moisture + '%' : 'N/A'}</span>
-          ${moistureBadge}
+      <td style="min-width:190px">
+        <div class="mo-cell">
+          <div class="mo-cell-top">
+            <span class="mono" style="font-weight:600">${moVal != null ? moVal + '%' : 'N/A'}</span>
+            ${moistureBadge}
+          </div>
+          ${moVal != null ? `<div class="mo-micro-bar"><i style="width:${moVal}%;background:${moColor}"></i></div>` : ''}
         </div>
       </td>
-      <td class="mono"><strong>${Number(f.daily_water_estimate).toLocaleString()} L/d</strong></td>
-      <td class="mono">${f.crop_coefficient}</td>
-      <td class="mono">${f.epochs_served}</td>
+      <td class="mono" style="text-align:right"><strong>${Number(f.daily_water_estimate).toLocaleString()} L/d</strong></td>
+      <td class="mono" style="text-align:right">${f.crop_coefficient}</td>
+      <td class="mono" style="text-align:right">${f.epochs_served}</td>
     </tr>`;
   }).join('');
 
@@ -1270,7 +1519,7 @@ function renderAdminDigitalTwin(farmers, solar) {
   if (pipeAnim) pipeAnim.classList.toggle('idle', !pumpSafe);
   if (pumpStatus) {
     pumpStatus.textContent = pumpSafe ? 'Impeller Ready • Powered' : 'Standby • Low Battery';
-    pumpStatus.style.color = pumpSafe ? '#86efac' : '#fde047';
+    pumpStatus.style.color = pumpSafe ? '#7ed0b0' : '#d49a45';
   }
   if (flowEl && configData.valve_flow_lpm) {
     flowEl.textContent = `${configData.valve_flow_lpm} L/min`;
@@ -1288,14 +1537,91 @@ function renderAdminDigitalTwin(farmers, solar) {
     const badgeClass = critical ? 'badge-red' : (hydrated ? 'badge-sky' : 'badge-neutral');
     const badgeText = critical ? 'Dry • Priority' : (hydrated ? 'Satisfied' : 'Standby');
     return `
-      <div class="dt-valve-chip ${hydrated ? 'active' : ''}" data-valve-id="${esc(f.id)}">
-        <div style="min-width:0">
+      <button type="button" class="dt-valve-chip ${hydrated ? 'active' : ''}" data-valve-id="${esc(f.id)}" onclick="selectCanalValve('${esc(f.id)}')">
+        <div style="min-width:0;text-align:left">
           <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Valve-${esc(f.id)} <span style="font-weight:400;opacity:.72">(${esc(f.name)})</span></div>
-          <div style="font-size:0.71rem;color:rgba(187,230,204,0.78)">${esc(f.crop)} &middot; ${f.area_acres} ac</div>
+          <div style="font-size:0.71rem;color:var(--instrument-muted)">${esc(f.crop)} &middot; ${f.area_acres} ac</div>
         </div>
         <span class="badge ${badgeClass}">${badgeText}</span>
-      </div>`;
+      </button>`;
   }).join('');
+
+  renderCanalTopologySvg(farmers, pumpSafe);
+}
+
+let selectedCanalValveId = null;
+
+function renderCanalTopologySvg(farmers, pumpSafe) {
+  const host = document.getElementById('canal-topo-wrap');
+  const inspector = document.getElementById('dt-inspector');
+  if (!host) return;
+  if (!farmers || !farmers.length) {
+    host.innerHTML = '';
+    if (inspector) inspector.innerHTML = '';
+    return;
+  }
+  if (!selectedCanalValveId || !farmers.some(f => f.id === selectedCanalValveId)) {
+    selectedCanalValveId = farmers[0].id;
+  }
+  const n = Math.min(farmers.length, 8);
+  const viewW = Math.max(680, n * 130 + 160);
+  const startX = 120;
+  const endX = viewW - 44;
+  const span = Math.max(120, endX - startX - 60);
+
+  const nodesSvg = farmers.slice(0, 8).map((f, i) => {
+    const x = n === 1 ? startX + span / 2 : startX + 36 + (i / (n - 1)) * (span - 36);
+    const north = i % 2 === 0;
+    const nodeY = north ? 28 : 132;
+    const stemEnd = north ? 72 : 132;
+    const mo = f.last_soil_moisture != null ? Number(f.last_soil_moisture) : null;
+    const col = mo == null ? '#98a19b' : (mo < 35 ? '#df6f6b' : (mo < 55 ? '#d49a45' : '#4ea885'));
+    const isSel = f.id === selectedCanalValveId;
+    return `
+      <g class="topo-node${isSel ? ' sel' : ''}" onclick="selectCanalValve('${esc(f.id)}')" style="cursor:pointer">
+        <line x1="${x}" y1="100" x2="${x}" y2="${stemEnd}" stroke="${col}" stroke-width="${isSel ? 2.5 : 1.5}" opacity="0.85"/>
+        <circle cx="${x}" cy="100" r="${isSel ? 6 : 4.5}" fill="${col}"/>
+        <rect x="${x - 54}" y="${nodeY}" width="108" height="44" rx="6" fill="${isSel ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)'}" stroke="${isSel ? col : 'rgba(255,255,255,0.15)'}" stroke-width="${isSel ? 1.8 : 1}"/>
+        <text x="${x}" y="${nodeY + 18}" text-anchor="middle" fill="#eef0ec" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${esc(f.id)}</text>
+        <text x="${x}" y="${nodeY + 34}" text-anchor="middle" fill="${col}" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">${mo != null ? mo + '% · ' : ''}${esc((f.crop || '').slice(0, 10))}</text>
+      </g>`;
+  }).join('');
+
+  host.innerHTML = `
+    <svg class="dt-topo-svg" viewBox="0 0 ${viewW} 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive lateral canal valve map">
+      <line x1="88" y1="100" x2="${endX}" y2="100" stroke="#69a9c7" stroke-width="8" opacity="0.18" stroke-linecap="round"/>
+      <line x1="88" y1="100" x2="${endX}" y2="100" stroke="${pumpSafe ? '#69a9c7' : '#98a19b'}" stroke-width="2" stroke-dasharray="8 5"/>
+      <rect x="16" y="76" width="76" height="48" rx="7" fill="rgba(105,169,199,0.12)" stroke="#69a9c7" stroke-width="1.4"/>
+      <text x="54" y="97" text-anchor="middle" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700">PUMP</text>
+      <text x="54" y="112" text-anchor="middle" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="9">5HP DC</text>
+      ${nodesSvg}
+    </svg>`;
+
+  updateCanalInspector(farmers.find(f => f.id === selectedCanalValveId) || farmers[0]);
+}
+
+function selectCanalValve(id) {
+  selectedCanalValveId = id;
+  const pumpSafe = lastSolarTelemetry ? !!lastSolarTelemetry.pump_interlock_safe : true;
+  renderCanalTopologySvg(farmersData, pumpSafe);
+}
+
+function updateCanalInspector(f) {
+  const inspector = document.getElementById('dt-inspector');
+  if (!inspector || !f) return;
+  const mo = f.last_soil_moisture != null ? f.last_soil_moisture + '%' : 'N/A';
+  inspector.innerHTML = `
+    <div class="dti-main">
+      <span class="badge badge-neutral mono">Valve-${esc(f.id)}</span>
+      <strong>${esc(f.name)}</strong>
+      <span class="dti-muted">${esc(f.crop)} &middot; ${f.area_acres} ac</span>
+    </div>
+    <div class="dti-stats mono">
+      <span>Moisture <b>${mo}</b></span>
+      <span>Demand <b>${Number(f.daily_water_estimate || 0).toLocaleString()} L/d</b></span>
+      <span>Kc <b>${f.crop_coefficient ?? '—'}</b></span>
+      <button type="button" class="btn btn-instrument btn-sm" onclick="copyTextValue('${esc(f.id)}', this)">Copy ID</button>
+    </div>`;
 }
 
 function pulseCanalFlow() {
@@ -1332,8 +1658,8 @@ function renderCropChart(dist) {
   const values = Object.values(dist || {});
   const total = values.reduce((a, b) => a + b, 0);
   const colors = isDarkMode()
-    ? ['#38c698', '#4db8ee', '#f5b942', '#b39ddb', '#4fd1c5', '#f57a73', '#a7d158']
-    : ['#0f5243', '#0b6291', '#c06a07', '#6c4d9e', '#0f766e', '#c42b2b', '#5d7c1e'];
+    ? ['#4ea885', '#69a9c7', '#d49a45', '#9e8ec4', '#5cb592', '#df6f6b', '#98b454']
+    : ['#164e3e', '#1a5c7a', '#8c5308', '#68508e', '#1b7260', '#a62d2d', '#5d7c1e'];
 
   const badge = document.getElementById('crop-total-badge');
   if (badge) badge.textContent = `${total} Plot${total === 1 ? '' : 's'}`;
@@ -1354,29 +1680,30 @@ function renderCropChart(dist) {
       destroyChartSafe('cropChart', 'crop');
       const p = chartPalette();
       chartInstances.crop = new Chart(canvas, {
-        type: 'doughnut',
+        type: 'bar',
         data: {
           labels,
           datasets: [{
+            label: 'Active plots',
             data: values,
             backgroundColor: colors.slice(0, labels.length),
-            borderWidth: 2,
-            borderColor: p.surface,
-            hoverOffset: 6
+            borderRadius: 4,
+            barThickness: 18
           }]
         },
         options: {
+          indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
           animation: chartAnimOption(),
-          cutout: '66%',
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0, color: p.muted }, grid: { color: p.grid }, border: { display: false } },
+            y: { ticks: { color: p.text, font: { family: 'Plus Jakarta Sans, sans-serif', size: 11, weight: 600 } }, grid: { display: false }, border: { display: false } }
+          },
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: p.text, boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 14, font: { family: 'Plus Jakarta Sans, sans-serif', size: 11, weight: 600 } }
-            },
+            legend: { display: false },
             tooltip: {
-              callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} plot(s) (${Math.round((ctx.raw / total) * 100)}%)` }
+              callbacks: { label: ctx => ` ${ctx.raw} plot(s) · ${Math.round((ctx.raw / total) * 100)}% of total` }
             }
           }
         }
@@ -1386,7 +1713,11 @@ function renderCropChart(dist) {
   }
 
   if (!rendered) {
-    renderSvgDonut(container, labels, values, colors, total);
+    container.innerHTML = `<div class="hbar-fallback">${labels.map((l, i) => `
+      <div class="hbar-row">
+        <div class="hbar-top"><strong>${esc(l)}</strong><span class="mono">${values[i]} (${Math.round((values[i] / total) * 100)}%)</span></div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${Math.round((values[i] / total) * 100)}%;background:${colors[i % colors.length]}"></div></div>
+      </div>`).join('')}</div>`;
   }
 }
 
@@ -1446,18 +1777,40 @@ function renderSatisfactionChart(history) {
       }
       destroyChartSafe('satisfactionChart', 'satisfaction');
       const p = chartPalette();
+      const areaBg = isDarkMode() ? 'rgba(78, 168, 133, 0.16)' : 'rgba(22, 78, 62, 0.12)';
       chartInstances.satisfaction = new Chart(canvas, {
-        type: 'bar',
+        type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'Avg Satisfaction (%)', data: satisfaction, backgroundColor: p.greenBright, borderRadius: 6, maxBarThickness: 32 },
-            { label: 'Fairness Index (%)', data: fairness, backgroundColor: p.sky, borderRadius: 6, maxBarThickness: 32 }
+            {
+              label: 'Avg Satisfaction (%)',
+              data: satisfaction,
+              borderColor: isDarkMode() ? '#4ea885' : '#164e3e',
+              backgroundColor: areaBg,
+              fill: true,
+              tension: 0.34,
+              borderWidth: 2.2,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            },
+            {
+              label: 'Jain Fairness (%)',
+              data: fairness,
+              borderColor: isDarkMode() ? '#69a9c7' : '#1a5c7a',
+              backgroundColor: 'transparent',
+              borderDash: [5, 4],
+              tension: 0.34,
+              borderWidth: 2,
+              pointRadius: 3.5,
+              pointHoverRadius: 5
+            }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           animation: chartAnimOption(),
           scales: {
             y: { min: 0, max: 100, ticks: { color: p.muted, callback: v => v + '%' }, grid: { color: p.grid }, border: { display: false } },
@@ -1466,7 +1819,7 @@ function renderSatisfactionChart(history) {
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { color: p.text, boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 14, font: { size: 11, weight: 600 } }
+              labels: { color: p.text, boxWidth: 12, boxHeight: 12, usePointStyle: true, padding: 14, font: { family: 'Plus Jakarta Sans, sans-serif', size: 11, weight: 600 } }
             }
           }
         }
@@ -1837,6 +2190,8 @@ async function confirmDeleteFarmer(id, name) {
 // ==================== RUN IRRIGATION ====================
 function setIrrWater(val) {
   document.getElementById('irr-water').value = val;
+  setIrrFlowStep(2);
+  playSoftTap(520);
 }
 
 async function runIrrigation() {
@@ -1847,6 +2202,7 @@ async function runIrrigation() {
   }
 
   const btn = document.getElementById('btn-run-irr');
+  setIrrFlowStep(3);
   btn.disabled = true;
   btn.innerHTML = `<span class="spin">${ico('refresh')}</span> Calculating…`;
   let res = await api('/api/irrigation/run', 'POST', { water });
@@ -1879,28 +2235,29 @@ async function runIrrigation() {
 
 function renderIrrigationResults(res) {
   lastIrrResult = res;
+  setIrrFlowStep(4);
   document.getElementById('irrigation-results').style.display = 'block';
 
   document.getElementById('irr-stats').innerHTML = `
-    <div class="stat-card">
-      <div class="stat-card-top"><span class="stat-label">Available Supply</span><span class="stat-icon sky">${ico('droplets')}</span></div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Available Supply</span><span class="kpi-tag sky">Input</span></div>
       <div class="stat-value">${Number(res.water_available).toLocaleString()}<span class="stat-unit">L</span></div>
       <div class="stat-sub">${res.water_available >= res.total_demand ? 'Full demand covered' : 'Scarcity mode active'}</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top"><span class="stat-label">Total Allocated</span><span class="stat-icon">${ico('check-circle')}</span></div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Total Allocated</span><span class="kpi-tag ok">Nash</span></div>
       <div class="stat-value">${Number(res.total_allocated).toLocaleString()}<span class="stat-unit">L</span></div>
       <div class="stat-sub">of ${Number(res.total_demand).toLocaleString()} L demand</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top"><span class="stat-label">Avg Satisfaction</span><span class="stat-icon">${ico('scale')}</span></div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Avg Satisfaction</span><span class="kpi-tag">Fairness ${res.metrics.allocation_fairness}</span></div>
       <div class="stat-value">${res.metrics.average_satisfaction}%</div>
-      <div class="stat-sub">Jain Fairness: ${res.metrics.allocation_fairness}</div>
+      <div class="stat-sub">Jain fairness index</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-card-top"><span class="stat-label">Unmet Demand</span><span class="stat-icon ${res.metrics.unmet > 0 ? 'gold' : ''}">${ico('alert-triangle')}</span></div>
+    <div class="kpi-cell">
+      <div class="kpi-top"><span class="stat-label">Unmet Demand</span><span class="kpi-tag ${res.metrics.unmet > 0 ? 'warn' : 'ok'}">${res.metrics.unmet > 0 ? 'Deficit' : 'None'}</span></div>
       <div class="stat-value">${Number(res.metrics.unmet).toLocaleString()}<span class="stat-unit">L</span></div>
-      <div class="stat-sub">${((res.metrics.unmet / Math.max(1, res.total_demand)) * 100).toFixed(1)}% deficit</div>
+      <div class="stat-sub">${((res.metrics.unmet / Math.max(1, res.total_demand)) * 100).toFixed(1)}% shortfall</div>
     </div>`;
 
   renderIrrResultChart(res.rows);
@@ -1997,6 +2354,14 @@ function renderIrrResultChart(rows) {
 }
 
 // ==================== COMPARE STRATEGIES ====================
+function setFlowStep(stepperId, step) {
+  document.querySelectorAll(`#${stepperId} .ux-fs-step`).forEach(el => {
+    const n = parseInt(el.dataset.step, 10);
+    el.classList.toggle('done', n < step);
+    el.classList.toggle('active', n === step);
+  });
+}
+
 async function compareStrategies() {
   const water = parseFloat(document.getElementById('cmp-water').value);
   if (isNaN(water) || water < 0) {
@@ -2004,12 +2369,14 @@ async function compareStrategies() {
     return;
   }
   const btn = document.getElementById('btn-cmp-run');
+  setFlowStep('cmp-flow-stepper', 2);
   btn.disabled = true;
   const res = await api('/api/irrigation/compare', 'POST', { water });
   btn.disabled = false;
-  if (res.error) { toast(res.error, 'error'); return; }
+  if (res.error) { setFlowStep('cmp-flow-stepper', 1); toast(res.error, 'error'); return; }
 
   lastCompareResult = res;
+  setFlowStep('cmp-flow-stepper', 3);
   document.getElementById('compare-results').style.display = 'block';
   renderCompareChart(res.performance);
 
@@ -2088,12 +2455,14 @@ async function runSimulation() {
     scarcity_start: document.getElementById('sim-start').value
   };
   const btn = document.getElementById('btn-sim-run');
+  setFlowStep('sim-flow-stepper', 2);
   btn.disabled = true;
   const res = await api('/api/irrigation/simulation', 'POST', body);
   btn.disabled = false;
-  if (res.error) { toast(res.error, 'error'); return; }
+  if (res.error) { setFlowStep('sim-flow-stepper', 1); toast(res.error, 'error'); return; }
 
   lastSimResult = res;
+  setFlowStep('sim-flow-stepper', 3);
   document.getElementById('sim-results').style.display = 'block';
   renderSimTrendChart(res.epochs);
 
@@ -2468,33 +2837,35 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       <button type="button" class="btn btn-secondary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Edge Coordinator</button>
     </div>` : '';
 
-  // Big traffic-light status hero
+  // Time-of-day friendly greeting + editorial morning banner
+  const hr = new Date().getHours();
+  const greetWord = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
   let heroTone = 'good';
-  let heroIcon = 'check-circle';
-  let heroTitle = `Hello ${f.name}, your farm looks good today!`;
-  let heroDesc = `Your soil has enough water (${moisture}%). The solar water pump is ${isPumpReady ? 'ready whenever you need it' : 'charging in the sun'}.`;
+  let heroPill = 'Looking good';
+  let heroTitle = `${greetWord}, ${f.name} — your crops are healthy.`;
+  let heroDesc = `Soil has ${moisture}% water. The solar pump is ${isPumpReady ? 'ready whenever you need it' : 'charging in the sun'}.`;
   let heroCta = `<button class="btn btn-primary btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
 
   if (moisture < 35) {
     heroTone = 'urgent';
-    heroIcon = 'alert-triangle';
-    heroTitle = `Your soil is very dry (${moisture}%)`;
-    heroDesc = 'Your plants need water right away. Press the button to ask for water now.';
+    heroPill = 'Needs water now';
+    heroTitle = `${greetWord}, ${f.name} — your soil is very dry (${moisture}%).`;
+    heroDesc = 'Your plants need water right away. Tap the button to ask for a turn now.';
     heroCta = `<button class="btn btn-danger btn-farmer-lg" onclick="openWaterRequestModal(true)">${ico('zap')} Ask for Water Now</button>`;
   } else if (hasPendingReq) {
     heroTone = 'info';
-    heroIcon = 'clock';
-    heroTitle = 'Your water request is waiting';
-    heroDesc = 'We received your request. Water will come to your field during the next turn.';
-    heroCta = `<button class="btn btn-secondary btn-farmer-lg" onclick="setFarmerTab('history')">${ico('clock')} Check My Request</button>`;
+    heroPill = 'Request waiting';
+    heroTitle = `${greetWord}, ${f.name} — your water turn is queued.`;
+    heroDesc = 'We received your request. Water will reach your field during the next fair turn.';
+    heroCta = `<button class="btn btn-instrument btn-farmer-lg" onclick="setFarmerTab('history')">${ico('clock')} Check My Request</button>`;
   } else if (moisture < 55) {
     heroTone = 'warn';
-    heroIcon = 'droplets';
-    heroTitle = `Your soil is getting dry (${moisture}%)`;
+    heroPill = 'Getting dry';
+    heroTitle = `${greetWord}, ${f.name} — soil is getting dry (${moisture}%).`;
     heroDesc = 'It is a good time to plan a watering for your crop today.';
     heroCta = `<button class="btn btn-gold btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
   } else if (recentFulfilled && moisture >= 55) {
-    heroDesc = `Your latest water request is done. Soil water is healthy at ${moisture}%.`;
+    heroDesc = `Your latest watering is complete. Soil moisture is healthy at ${moisture}%.`;
   }
 
   // Big touch-friendly quick action buttons
@@ -2523,44 +2894,92 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       </button>
     </div>`;
 
-  // Simple 3-card visual snapshot (no jargon!)
+  // Visual 3-card snapshot: SVG soil moisture gauge, segmented solar battery, water drop ring
   const soilWord = moisture >= 55 && moisture <= 80 ? 'Just Right' : (moisture > 80 ? 'Very Wet' : (moisture >= 30 ? 'Getting Dry' : 'Too Dry'));
   const soilColor = moisture >= 55 && moisture <= 80 ? 'var(--success)' : (moisture > 80 ? 'var(--sky)' : (moisture >= 30 ? 'var(--warning)' : 'var(--danger)'));
   const soilBadgeCls = moisture >= 55 && moisture <= 80 ? 'badge-green' : (moisture > 80 ? 'badge-sky' : (moisture >= 30 ? 'badge-amber' : 'badge-red'));
+  const needleDeg = -90 + (Math.min(100, Math.max(0, moisture)) / 100) * 180;
+  const segCount = Math.round(Math.min(10, Math.max(1, batteryPct / 10)));
+  const batSegColor = batteryPct >= 50 ? 'var(--primary)' : (batteryPct >= 25 ? 'var(--gold)' : 'var(--danger)');
 
   const visualSnapshot = `
     <div class="farmer-visual-grid">
-      <div class="fv-card">
+      <div class="fv-card ff-spotlight">
         <div class="fv-top">
-          <span class="fv-label">Check Water in Your Soil</span>
+          <span class="fv-label">Soil Water Level</span>
           <span class="badge ${soilBadgeCls}">${soilWord}</span>
         </div>
-        <div class="fv-big" style="color:${soilColor}">${moisture}%</div>
-        <div class="progress-wrap" style="height:12px">
-          <div class="progress-fill" style="width:${Math.min(100, moisture)}%;background:${soilColor}"></div>
+        <div class="soil-gauge-wrap">
+          <svg viewBox="0 0 180 100" class="soil-gauge-svg" role="img" aria-label="Soil moisture gauge at ${moisture} percent">
+            <path d="M18 86 A72 72 0 0 1 62 20" stroke="#df6f6b" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
+            <path d="M68 18 A72 72 0 0 1 112 18" stroke="#d49a45" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
+            <path d="M118 20 A72 72 0 0 1 162 86" stroke="#4ea885" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.92"/>
+            <g transform="rotate(${needleDeg.toFixed(1)} 90 86)">
+              <line x1="90" y1="86" x2="90" y2="28" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="90" cy="86" r="6" fill="var(--text)"/>
+            </g>
+          </svg>
+          <div class="fv-big" style="color:${soilColor};text-align:center">${moisture}%</div>
         </div>
         <div class="fv-hint">${moisture >= 55 ? 'Your plants have plenty of water.' : 'Water your field soon so plants stay fresh.'}</div>
       </div>
 
-      <div class="fv-card">
+      <div class="fv-card ff-spotlight">
         <div class="fv-top">
-          <span class="fv-label">Solar Water Pump</span>
+          <span class="fv-label">Solar Pump Battery</span>
           <span class="badge ${isPumpReady ? 'badge-green' : 'badge-amber'}">${isPumpReady ? 'Ready' : 'Charging'}</span>
         </div>
-        <div class="fv-big">${batteryPct}%</div>
-        <div class="progress-wrap" style="height:12px">
-          <div class="progress-fill" style="width:${Math.min(100, batteryPct)}%;background:${batteryPct >= 50 ? '#22c55e' : '#f59e0b'}"></div>
+        <div class="bat-meter-visual">
+          <div class="fv-big">${batteryPct}%</div>
+          <div class="bat-segs" aria-hidden="true">
+            ${Array.from({ length: 10 }, (_, i) => `<i style="${i < segCount ? `background:${batSegColor};border-color:${batSegColor}` : ''}"></i>`).join('')}
+          </div>
+          <div class="bat-window mono">Best sun: 10:00 AM – 3:30 PM</div>
         </div>
-        <div class="fv-hint">${isPumpReady ? 'Free sun power is ready. Best time: 10 AM – 3:30 PM.' : 'Waiting for sunlight to charge the pump battery.'}</div>
+        <div class="fv-hint">${isPumpReady ? 'Sunlight power is ready for watering.' : 'Waiting for sunlight to recharge battery.'}</div>
       </div>
 
-      <div class="fv-card">
+      <div class="fv-card ff-spotlight">
         <div class="fv-top">
           <span class="fv-label">Water Needed Today</span>
           <span class="badge badge-sky">For Your Crop</span>
         </div>
-        <div class="fv-big">${dailyNeed.toLocaleString()} <span style="font-size:1rem;font-weight:600;color:var(--text-muted)">L</span></div>
-        <div class="fv-hint">${(dailyNeed === 0 && sol.weather === 'Rainy') ? 'Rain is watering your crop today — no extra pumping needed.' : `Based on your ${esc(f.crop)} (${f.area_acres} acres) and today's weather.`}</div>
+        <div class="water-drop-row">
+          <svg class="water-drop-art" viewBox="0 0 64 76" fill="none" aria-hidden="true">
+            <path d="M32 6C32 6 8 34 8 50a24 24 0 0 0 48 0C56 34 32 6 32 6Z" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2.5"/>
+            <path d="M22 48c0 6 4 11 10 12" stroke="var(--sky)" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+          <div>
+            <div class="fv-big">${dailyNeed.toLocaleString()} <span style="font-size:1rem;font-weight:600;color:var(--text-muted)">L</span></div>
+            <div class="bat-window">${esc(f.crop)} &middot; ${f.area_acres} acres</div>
+          </div>
+        </div>
+        <div class="fv-hint">${(dailyNeed === 0 && sol.weather === 'Rainy') ? 'Rain is watering your crop today — no pumping needed.' : `Suggested amount for today's weather (${simpleWeatherWord(sol.weather)}).`}</div>
+      </div>
+    </div>`;
+
+  // Proportional visual parcel map (purely real acreage & crop stage)
+  const stageColors = ['var(--gold-soft)', 'var(--sky-soft)', 'var(--primary-soft)', 'var(--success-soft)'];
+  const parcelStrip = `
+    <div class="farmer-parcel-card">
+      <div class="fpc-head">
+        <div>
+          <strong>Your Farm Fields at a Glance</strong>
+          <span>Box sizes match each field's real acreage</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="setFarmerTab('plots')">Manage Fields</button>
+      </div>
+      <div class="farmer-parcel-strip">
+        ${farmerPlots.map((p, i) => {
+          const pPct = Math.min(100, Math.round(((p.crop_age_days || 0) / (p.duration_days || 120)) * 100));
+          const col = stageColors[i % stageColors.length];
+          return `
+            <button type="button" class="fp-parcel" style="flex:${Math.max(0.7, Number(p.area_acres) || 1)};background:${col}" onclick="setFarmerTab('plots')">
+              <strong>${esc(p.name || p.crop)}</strong>
+              <span>${esc(p.crop)} &middot; ${Number(p.area_acres).toFixed(2)} ac</span>
+              <small>${pPct}% grown</small>
+            </button>`;
+        }).join('')}
       </div>
     </div>`;
 
@@ -2606,13 +3025,25 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
         <span class="badge badge-gold" style="font-size:0.82rem;padding:5px 12px">Ready in ~${daysLeft} days</span>
       </div>
       <div class="progress-wrap" style="height:12px">
-        <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div>
+        <div class="progress-fill" style="width:${pct}%;background:var(--primary)"></div>
       </div>
       <div class="crop-timeline">
-        <div class="timeline-step ${pct >= 20 ? 'completed' : 'active'}"><div class="timeline-dot">1</div><div class="timeline-label">Just Planted</div></div>
-        <div class="timeline-step ${pct >= 50 ? 'completed' : (pct >= 20 ? 'active' : '')}"><div class="timeline-dot">2</div><div class="timeline-label">Growing Strong</div></div>
-        <div class="timeline-step ${pct >= 80 ? 'completed' : (pct >= 50 ? 'active' : '')}"><div class="timeline-dot">3</div><div class="timeline-label">Almost Ready</div></div>
-        <div class="timeline-step ${pct >= 100 ? 'completed' : (pct >= 80 ? 'active' : '')}"><div class="timeline-dot">4</div><div class="timeline-label">Harvest!</div></div>
+        <div class="timeline-step ${pct >= 20 ? 'completed' : 'active'}">
+          <div class="timeline-dot"><svg viewBox="0 0 24 24" class="stage-svg"><path d="M12 20v-7M12 13c0-3-2.5-5-5-5 0 2.5 2 5 5 5ZM12 13c0-3 2.5-5 5-5 0 2.5-2 5-5 5Z"/></svg></div>
+          <div class="timeline-label">Just Planted</div>
+        </div>
+        <div class="timeline-step ${pct >= 50 ? 'completed' : (pct >= 20 ? 'active' : '')}">
+          <div class="timeline-dot"><svg viewBox="0 0 24 24" class="stage-svg"><path d="M12 20V8M12 15c-3 0-5.5-2-5.5-5 3 0 5.5 2 5.5 5ZM12 12c3 0 5.5-2 5.5-5-3 0-5.5 2-5.5 5Z"/></svg></div>
+          <div class="timeline-label">Growing Strong</div>
+        </div>
+        <div class="timeline-step ${pct >= 80 ? 'completed' : (pct >= 50 ? 'active' : '')}">
+          <div class="timeline-dot"><svg viewBox="0 0 24 24" class="stage-svg"><path d="M12 20v-8"/><circle cx="12" cy="8" r="3"/><path d="M8 14c-2 0-3-1.5-3-3 1.8 0 3 1.2 3 3ZM16 14c2 0 3-1.5 3-3-1.8 0-3 1.2-3 3Z"/></svg></div>
+          <div class="timeline-label">Almost Ready</div>
+        </div>
+        <div class="timeline-step ${pct >= 100 ? 'completed' : (pct >= 80 ? 'active' : '')}">
+          <div class="timeline-dot"><svg viewBox="0 0 24 24" class="stage-svg"><path d="M5 19L19 5M14 5h5v5M7 13l4 4"/><circle cx="16.5" cy="7.5" r="1.2"/></svg></div>
+          <div class="timeline-label">Harvest!</div>
+        </div>
       </div>
     </div>`;
 
@@ -2662,7 +3093,7 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
                   <strong>${simpleStageName(p.stage || pAge, pDur)}</strong>
                   <span>Ready in ~${pDaysLeft} days</span>
                 </div>
-                <div class="progress-wrap" style="height:10px"><div class="progress-fill" style="width:${pPct}%;background:linear-gradient(90deg,var(--primary),var(--gold-bright))"></div></div>
+                <div class="progress-wrap" style="height:10px"><div class="progress-fill" style="width:${pPct}%;background:var(--primary)"></div></div>
               </div>
               <div class="plot-metrics-grid">
                 <div><div class="plot-metric-label">Field Size</div><div class="plot-metric-val">${Number(p.area_acres).toFixed(2)} acres</div></div>
@@ -2721,6 +3152,33 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
         <div><strong>Today's Farming Tip:</strong> ${esc(wf.smart_advisory || 'Good day to check your soil before watering.')}</div>
       </div>
 
+      ${forecastDays.length >= 2 ? (() => {
+        const highs = forecastDays.map(d => Number(d.temp_max ?? 32));
+        const maxT = Math.max(...highs, 36);
+        const minT = Math.min(...forecastDays.map(d => Number(d.temp_min ?? 20)), 16);
+        const rng = Math.max(4, maxT - minT);
+        const n = forecastDays.length;
+        const ptsHi = forecastDays.map((d, i) => `${(40 + (i / (n - 1)) * 520).toFixed(1)},${(16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52).toFixed(1)}`).join(' ');
+        const rainBars = forecastDays.map((d, i) => {
+          const x = 40 + (i / (n - 1)) * 520;
+          const pctR = Math.min(100, Math.max(0, Number(d.rain_chance_pct || 0)));
+          const h = (pctR / 100) * 32;
+          return `<rect x="${(x - 14).toFixed(1)}" y="${(96 - h).toFixed(1)}" width="28" height="${h.toFixed(1)}" rx="3" fill="var(--sky)" opacity="0.28"/><text x="${x.toFixed(1)}" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="10">${esc((d.label || '').slice(0, 6))}</text>`;
+        }).join('');
+        return `<div class="wf-curve-card">
+          <div class="wf-curve-head"><span>5-Day Daytime High &amp; Rain Chance</span><span class="mono">${minT}°–${maxT}°C</span></div>
+          <svg viewBox="0 0 600 118" class="wf-curve-svg" role="img" aria-label="5-day temperature and rain probability trend">
+            ${rainBars}
+            <polyline points="${ptsHi}" fill="none" stroke="var(--gold-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            ${forecastDays.map((d, i) => {
+              const x = 40 + (i / (n - 1)) * 520;
+              const y = 16 + ((maxT - Number(d.temp_max ?? 32)) / rng) * 52;
+              return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--gold-bright)"/><text x="${x.toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${d.temp_max}°</text>`;
+            }).join('')}
+          </svg>
+        </div>`;
+      })() : ''}
+
       <div class="forecast-cards-strip">
         ${forecastDays.map((day, idx) => `
           <div class="fc-day-card ${idx === 0 ? 'today' : ''}">
@@ -2737,19 +3195,32 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
   const reqCards = (f.my_requests && f.my_requests.length)
     ? f.my_requests.map(r => {
       const badgeCls = r.status === 'fulfilled' ? 'badge-sky' : (r.status === 'approved' ? 'badge-green' : (r.status === 'declined' ? 'badge-red' : 'badge-amber'));
+      const stageIdx = r.status === 'fulfilled' ? 4 : (r.status === 'approved' ? 2 : (r.status === 'declined' ? -1 : 1));
+      const miniFlow = stageIdx === -1
+        ? `<div class="req-flow-declined">Declined by coordinator — ask again anytime if conditions change.</div>`
+        : `<div class="req-flow-track" aria-label="Request progress">
+            ${['Sent', 'Approved', 'Fair turn', 'Delivered'].map((lbl, i) => {
+              const step = i + 1;
+              const cls = step < stageIdx ? 'done' : (step === stageIdx ? 'active' : '');
+              return `<span class="rf-step ${cls}"><i></i>${lbl}</span>`;
+            }).join('')}
+          </div>`;
       return `
-        <div class="fh-item">
-          <div class="fh-main">
-            <div class="fh-ico">${ico('droplets')}</div>
-            <div>
-              <div class="fh-title">${Number(r.requested_litres || 0).toLocaleString()} Litres &middot; ${simpleUrgencyLabel(r.urgency)}</div>
-              <div class="fh-sub">Asked on ${new Date(r.created_at).toLocaleDateString()}${r.admin_feedback ? ' &middot; ' + esc(r.admin_feedback) : ''}</div>
+        <div class="fh-item fh-item-stack">
+          <div class="fh-row-top">
+            <div class="fh-main">
+              <div class="fh-ico">${ico('droplets')}</div>
+              <div>
+                <div class="fh-title">${Number(r.requested_litres || 0).toLocaleString()} Litres &middot; ${simpleUrgencyLabel(r.urgency)}</div>
+                <div class="fh-sub">Asked on ${new Date(r.created_at).toLocaleDateString()}${r.admin_feedback ? ' &middot; ' + esc(r.admin_feedback) : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="badge ${badgeCls}" style="font-size:0.78rem;padding:4px 10px">${simpleStatusLabel(r.status)}</span>
+              <button class="btn btn-secondary btn-sm" style="min-height:38px" onclick="showIrrigationSlip('${esc(r.id)}', ${Number(r.requested_litres) || 0})">${ico('file-text')} Slip</button>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="badge ${badgeCls}" style="font-size:0.78rem;padding:4px 10px">${simpleStatusLabel(r.status)}</span>
-            <button class="btn btn-secondary btn-sm" style="min-height:38px" onclick="showIrrigationSlip('${esc(r.id)}', ${Number(r.requested_litres) || 0})">${ico('file-text')} Slip</button>
-          </div>
+          ${miniFlow}
         </div>`;
     }).join('')
     : `<div class="empty-state"><strong>No water requests yet</strong><span>Press "Ask for Water" whenever your crop needs watering.</span></div>`;
@@ -2788,15 +3259,19 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
 
   container.innerHTML = `
     ${previewBar}
-    <div class="farmer-status-hero ${heroTone}">
-      <div class="fsh-left">
-        <div class="fsh-ico">${ico(heroIcon)}</div>
-        <div>
-          <div class="fsh-title">${esc(heroTitle)}</div>
-          <div class="fsh-desc">${esc(heroDesc)}</div>
+    <div class="farmer-hero-banner ${heroTone}">
+      <div class="fhb-overlay"></div>
+      <div class="fhb-content">
+        <span class="fhb-pill">${esc(heroPill)}</span>
+        <h2 class="fhb-title">${esc(heroTitle)}</h2>
+        <p class="fhb-desc">${esc(heroDesc)}</p>
+        <div class="fhb-meta">
+          <span>Soil ${moisture}%</span>
+          <span>Pump ${isPumpReady ? batteryPct + '% ready' : batteryPct + '% charging'}</span>
+          <span>${esc(f.crop)} · Day ${age}</span>
         </div>
       </div>
-      ${heroCta}
+      <div class="fhb-cta">${heroCta}</div>
     </div>
 
     <nav class="farmer-subnav" aria-label="Farmer Menu">
@@ -2809,6 +3284,7 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
     <div class="farmer-tab-pane ${currentFarmerTab === 'overview' ? 'active' : ''}" id="ftab-overview">
       ${quickActions}
       ${visualSnapshot}
+      ${parcelStrip}
       ${weatherChips}
       ${pipeCard}
       ${cropGrowthCard}
@@ -2824,6 +3300,11 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
 
     <div class="farmer-tab-pane ${currentFarmerTab === 'history' ? 'active' : ''}" id="ftab-history">
       ${historyTabHtml}
+    </div>
+    <div class="farmer-util-footer">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextValue('${esc(f.id || '')}', this)">Copy Farm ID (${esc(f.id || '')})</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openQuickTour('farmer')">Quick Tour</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openCmdK()">Shortcuts (Ctrl K)</button>
     </div>`;
 }
 
@@ -2875,12 +3356,12 @@ function buildSlipHTML({ heading, refLabel, refValue, fields, footerNote }) {
     <div class="slip-document">
       <div class="slip-doc-head">
         <div>
-          <div style="font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;font-weight:700">FarmFlow</div>
+          <div style="font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;color:#e5b869;font-weight:700">FarmFlow</div>
           <div style="font-size:1.1rem;font-weight:800;margin-top:2px">${esc(heading)}</div>
         </div>
         <div style="text-align:right">
           <div style="font-size:0.68rem;opacity:.72">${esc(refLabel)}</div>
-          <div class="mono" style="font-size:0.86rem;font-weight:700;color:#86efac">${esc(refValue)}</div>
+          <div class="mono" style="font-size:0.86rem;font-weight:700;color:#7ed0b0">${esc(refValue)}</div>
         </div>
       </div>
       <div class="slip-doc-body">
@@ -3185,6 +3666,266 @@ function downloadCSV(content, filename) {
   URL.revokeObjectURL(url);
 }
 
+// ==================== COMMAND PALETTE (CTRL+K), FLOW STEPPER & UX FEEDBACK ====================
+let cmdkFiltered = [];
+let cmdkActiveIdx = 0;
+
+function getCmdKItems() {
+  const onAdmin = document.getElementById('admin-page')?.classList.contains('active');
+  const onFarmer = document.getElementById('farmer-page')?.classList.contains('active');
+  const themeAction = { group: 'Preferences', icon: isDarkMode() ? 'sun' : 'moon', label: isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode', sub: 'Theme', run: () => toggleTheme() };
+
+  if (onAdmin) {
+    return [
+      { group: 'Navigate', icon: 'layout-dashboard', label: 'Live Dashboard', sub: 'Overview', run: () => showSection('dashboard') },
+      { group: 'Navigate', icon: 'inbox', label: 'Water Requests', sub: 'Approvals', run: () => showSection('requests') },
+      { group: 'Navigate', icon: 'users', label: 'Farmers & Access', sub: 'Directory', run: () => showSection('farmers') },
+      { group: 'Engine', icon: 'droplets', label: 'Run Allocation', sub: 'Fair share', run: () => showSection('run-irrigation') },
+      { group: 'Engine', icon: 'scale', label: 'Compare Strategies', sub: 'Benchmarks', run: () => showSection('compare') },
+      { group: 'Engine', icon: 'activity', label: 'Scarcity Simulation', sub: 'Dry season', run: () => showSection('simulation') },
+      { group: 'System', icon: 'sliders', label: 'Configuration', sub: 'Parameters', run: () => showSection('config') },
+      { group: 'System', icon: 'file-text', label: 'Audit Trail', sub: 'History', run: () => showSection('audit') },
+      { group: 'System', icon: 'key', label: 'Admin Account', sub: 'Security', run: () => showSection('credentials') },
+      { group: 'Actions', icon: 'plus', label: 'Register New Farmer', sub: 'Modal', run: () => { showSection('farmers'); openAddFarmer(); } },
+      { group: 'Actions', icon: 'download', label: 'Export Farmers CSV', sub: 'Download', run: () => exportFarmersCSV() },
+      { group: 'Actions', icon: 'info', label: 'Quick Coordinator Tour', sub: 'Walkthrough', run: () => openQuickTour('admin') },
+      { group: 'Actions', icon: 'sprout', label: 'Preview Farmer Mode', sub: 'Switch view', run: () => switchInterfaceMode('farmer') },
+      themeAction,
+      { group: 'Session', icon: 'ban', label: 'Sign Out', sub: 'Logout', run: () => logout() }
+    ];
+  }
+  if (onFarmer) {
+    return [
+      { group: 'My Farm', icon: 'sprout', label: 'My Farm Overview', sub: 'Today', run: () => switchFarmerTab('overview') },
+      { group: 'My Farm', icon: 'layers', label: 'My Fields & Crops', sub: 'Plots', run: () => switchFarmerTab('crops') },
+      { group: 'My Farm', icon: 'cloud-sun', label: '5-Day Weather & Rain', sub: 'Forecast', run: () => switchFarmerTab('weather') },
+      { group: 'My Farm', icon: 'clock', label: 'Watering History', sub: 'Receipts', run: () => switchFarmerTab('history') },
+      { group: 'Quick Actions', icon: 'droplets', label: 'Ask for Water', sub: 'Request', run: () => openWaterRequestModal(false) },
+      { group: 'Quick Actions', icon: 'volume-2', label: 'Listen to Daily Update', sub: 'Audio', run: () => speakFieldAdvisory() },
+      { group: 'Quick Actions', icon: 'info', label: 'Quick Farmer Tour', sub: 'Walkthrough', run: () => openQuickTour('farmer') },
+      { group: 'Quick Actions', icon: 'bell', label: 'Open Alerts', sub: 'Inbox', run: () => toggleNotifDrawer() },
+      ...(authRole === 'admin' ? [{ group: 'Switch', icon: 'sliders', label: 'Return to Water Manager', sub: 'Admin', run: () => switchInterfaceMode('coordinator') }] : []),
+      themeAction,
+      { group: 'Session', icon: 'ban', label: 'Sign Out', sub: 'Logout', run: () => logout() }
+    ];
+  }
+  return [
+    { group: 'Sections', icon: 'sprout', label: 'Overview', sub: 'Problem & solution', run: () => location.hash = 'the-story' },
+    { group: 'Sections', icon: 'scale', label: 'Allocation Simulator', sub: 'Interactive', run: () => location.hash = 'fairness-demo' },
+    { group: 'Sections', icon: 'sun', label: 'Daily Schedule', sub: '4-stage cycle', run: () => location.hash = 'how-it-works' },
+    { group: 'Sections', icon: 'users', label: 'Farmer Mode', sub: 'Interface preview', run: () => { switchShowcaseTab('farmers'); location.hash = 'who-its-for'; } },
+    { group: 'Sections', icon: 'sliders', label: 'Technical Mode', sub: 'Interface preview', run: () => { switchShowcaseTab('managers'); location.hash = 'who-its-for'; } },
+    { group: 'Sections', icon: 'layers', label: 'Crop Library', sub: 'Kc profiles', run: () => { switchShowcaseTab('crops'); location.hash = 'who-its-for'; } },
+    { group: 'Sections', icon: 'info', label: 'FAQ', sub: 'Common questions', run: () => location.hash = 'faq' },
+    { group: 'Demo Access', icon: 'sprout', label: 'Open Farmer Demo', sub: 'Auto-fill', run: () => focusLoginCard(null, 'farmer', true) },
+    { group: 'Demo Access', icon: 'sliders', label: 'Open Coordinator Demo', sub: 'Auto-fill', run: () => focusLoginCard(null, 'admin', true) },
+    themeAction
+  ];
+}
+
+function openCmdK() {
+  const modal = document.getElementById('cmdk-modal');
+  const input = document.getElementById('cmdk-input');
+  if (!modal || !input) return;
+  toggleMobileLandingMenu(false);
+  modal.classList.remove('hidden');
+  input.value = '';
+  cmdkActiveIdx = 0;
+  filterCmdK();
+  setTimeout(() => input.focus(), 20);
+  playSoftTap(620);
+}
+
+function closeCmdK() {
+  document.getElementById('cmdk-modal')?.classList.add('hidden');
+}
+
+function filterCmdK() {
+  const q = (document.getElementById('cmdk-input')?.value || '').trim().toLowerCase();
+  const items = getCmdKItems();
+  cmdkFiltered = q ? items.filter(it => `${it.label} ${it.sub} ${it.group}`.toLowerCase().includes(q)) : items;
+  cmdkActiveIdx = 0;
+  renderCmdKList();
+}
+
+function renderCmdKList() {
+  const listEl = document.getElementById('cmdk-list');
+  if (!listEl) return;
+  if (!cmdkFiltered.length) {
+    listEl.innerHTML = '<div class="cmdk-empty">No matching actions found.</div>';
+    return;
+  }
+  let html = '';
+  let lastGroup = '';
+  cmdkFiltered.forEach((it, idx) => {
+    if (it.group !== lastGroup) {
+      html += `<div class="cmdk-group-lbl">${esc(it.group)}</div>`;
+      lastGroup = it.group;
+    }
+    html += `<button type="button" class="cmdk-item${idx === cmdkActiveIdx ? ' active' : ''}" role="option" aria-selected="${idx === cmdkActiveIdx}" onclick="execCmdKItem(${idx})">${ico(it.icon)}<span>${esc(it.label)}</span><span class="cmdk-sub">${esc(it.sub)}</span></button>`;
+  });
+  listEl.innerHTML = html;
+}
+
+function handleCmdKKey(e) {
+  if (!cmdkFiltered.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    cmdkActiveIdx = (cmdkActiveIdx + 1) % cmdkFiltered.length;
+    renderCmdKList();
+    document.querySelector('#cmdk-list .cmdk-item.active')?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    cmdkActiveIdx = (cmdkActiveIdx - 1 + cmdkFiltered.length) % cmdkFiltered.length;
+    renderCmdKList();
+    document.querySelector('#cmdk-list .cmdk-item.active')?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    execCmdKItem(cmdkActiveIdx);
+  }
+}
+
+function execCmdKItem(idx) {
+  const item = cmdkFiltered[idx];
+  closeCmdK();
+  if (item && typeof item.run === 'function') item.run();
+}
+
+function setIrrFlowStep(step) {
+  setFlowStep('irr-flow-stepper', step);
+}
+
+function copyTextValue(text, el) {
+  if (!text) return;
+  const done = () => {
+    toast(`Copied ${text}`, 'info');
+    if (!el) return;
+    const orig = el.textContent;
+    el.classList.add('copied');
+    el.textContent = `Copied ${text}`;
+    setTimeout(() => { el.classList.remove('copied'); el.textContent = orig; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => toast(`ID: ${text}`, 'info'));
+  } else {
+    done();
+  }
+}
+
+function renderCoordWorkflowBar(data) {
+  const host = document.getElementById('coord-workflow-bar');
+  if (!host || !data || sessionStorage.getItem('ff_coord_wf_off') === '1') return;
+  const solarOk = !!data.solar_telemetry;
+  const reqDone = (data.pending_requests_count || 0) === 0;
+  const runDone = (data.irrigation_runs || 0) > 0 || !!lastIrrResult;
+  const steps = [
+    { done: solarOk, label: '1. Solar & battery checked', sub: solarOk ? `${data.solar_telemetry.battery_soc_pct}% SoC` : 'Loading', click: "document.getElementById('solar-telemetry-card')?.scrollIntoView({behavior:'smooth'})" },
+    { done: reqDone, label: '2. Review water requests', sub: reqDone ? 'All clear' : `${data.pending_requests_count} pending`, click: "showSection('requests')" },
+    { done: runDone, label: '3. Run fair allocation', sub: runDone ? `${data.irrigation_runs || 1} cycles` : 'Ready', click: "showSection('run-irrigation')" },
+    { done: false, label: '4. Audit & CSV export', sub: 'Records', click: "showSection('audit')" }
+  ];
+  host.innerHTML = `
+    <div class="cwf-head">
+      <strong>Operator Checklist</strong>
+      <div class="cwf-head-actions">
+        <button type="button" class="cwf-link-btn" onclick="openQuickTour('admin')">Quick Tour</button>
+        <button type="button" class="fgb-close" onclick="dismissCoordWorkflow()" aria-label="Hide checklist">&times;</button>
+      </div>
+    </div>
+    <div class="cwf-grid">
+      ${steps.map(s => `<button type="button" class="cwf-step${s.done ? ' done' : ''}" onclick="${s.click}"><span class="cwf-dot">${s.done ? '&#10003;' : ''}</span><span><strong>${s.label}</strong><small>${esc(s.sub)}</small></span></button>`).join('')}
+    </div>`;
+}
+
+function dismissCoordWorkflow() {
+  document.getElementById('coord-workflow-bar')?.remove();
+  sessionStorage.setItem('ff_coord_wf_off', '1');
+}
+
+const TOUR_STEPS = {
+  farmer: [
+    { title: 'Check your soil & solar pump', body: 'Your home card shows plain soil status, battery readiness, and today’s suggested litres right at the top—no charts required.' },
+    { title: 'Ask for water in one tap', body: 'Use Ask for Water to pick normal or urgent priority. Your request shows a live 4-step tracker from Sent to Delivered inside Water List.' },
+    { title: 'Listen aloud & jump quickly', body: 'Tap Listen to Update for a spoken field report, or press Ctrl+K anytime to switch tabs, open weather, or request water instantly.' }
+  ],
+  admin: [
+    { title: 'Monitor solar & canal health', body: 'Use the Operator Checklist and live microgrid card to verify battery voltage, solar output, and the 20% pump interlock before scheduling.' },
+    { title: 'Run & benchmark fair allocation', body: 'Follow the guided steppers in Run Allocation, Compare Strategies, and Scarcity Simulation to balance equity across every plot.' },
+    { title: 'Navigate fast with Ctrl+K', body: 'Press Ctrl+K from anywhere to jump between tools, export CSVs, register farmers, or switch into Preview Farmer Mode.' }
+  ]
+};
+let qtRole = 'farmer';
+let qtIdx = 0;
+
+function openQuickTour(role = 'farmer') {
+  qtRole = TOUR_STEPS[role] ? role : 'farmer';
+  qtIdx = 0;
+  playSoftTap(600);
+  renderQuickTour();
+  document.getElementById('quick-tour-modal')?.classList.remove('hidden');
+}
+
+function renderQuickTour() {
+  const list = TOUR_STEPS[qtRole] || TOUR_STEPS.farmer;
+  const s = list[qtIdx];
+  document.getElementById('qt-title').textContent = qtRole === 'admin' ? 'Coordinator Portal Tour' : 'Farmer Portal Tour';
+  document.getElementById('qt-step-badge').textContent = `Step ${qtIdx + 1} of ${list.length}`;
+  document.getElementById('qt-heading').textContent = s.title;
+  document.getElementById('qt-body').textContent = s.body;
+  document.getElementById('qt-dots').innerHTML = list.map((_, i) => `<i class="${i === qtIdx ? 'active' : ''}"></i>`).join('');
+  document.getElementById('qt-prev-btn').disabled = qtIdx === 0;
+  document.getElementById('qt-next-btn').textContent = qtIdx === list.length - 1 ? 'Done' : 'Next';
+}
+
+function stepQuickTour(delta) {
+  const list = TOUR_STEPS[qtRole] || TOUR_STEPS.farmer;
+  const next = qtIdx + delta;
+  if (next >= list.length) {
+    closeModal('quick-tour-modal');
+    return;
+  }
+  qtIdx = Math.max(0, next);
+  playSoftTap(520 + qtIdx * 60);
+  renderQuickTour();
+}
+
+function applyUxFeedbackUi(choice) {
+  const actions = document.getElementById('ff-fb-actions');
+  const thanks = document.getElementById('ff-fb-thanks');
+  const msgs = {
+    easy: 'Noted — glad FarmFlow felt clear and straightforward.',
+    love: 'Thanks — feedback saved locally in this browser.',
+    questions: 'Check the FAQ below or press Ctrl+K to jump to any section.'
+  };
+  if (actions) actions.style.display = 'none';
+  if (thanks) {
+    thanks.textContent = msgs[choice] || 'Thanks for your feedback.';
+    thanks.hidden = false;
+  }
+}
+
+function submitUxFeedback(choice) {
+  playSoftTap(choice === 'love' ? 720 : 600);
+  localStorage.setItem('ff_ux_feedback', choice);
+  applyUxFeedbackUi(choice);
+}
+
+function dismissFarmerGuide() {
+  document.getElementById('farmer-guide-bar')?.remove();
+  sessionStorage.setItem('ff_farmer_tip_off', '1');
+}
+
+function initUxPolish() {
+  const savedFb = localStorage.getItem('ff_ux_feedback');
+  if (savedFb) applyUxFeedbackUi(savedFb);
+  if (sessionStorage.getItem('ff_farmer_tip_off') === '1') {
+    document.getElementById('farmer-guide-bar')?.remove();
+  }
+  document.getElementById('cmdk-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'cmdk-modal') closeCmdK();
+  });
+}
+
 // ==================== GLOBAL EVENTS ====================
 document.querySelectorAll('.modal-overlay').forEach(el => {
   el.addEventListener('click', e => {
@@ -3196,15 +3937,23 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 });
 
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const cmdk = document.getElementById('cmdk-modal');
+    if (cmdk?.classList.contains('hidden')) openCmdK();
+    else closeCmdK();
+    return;
+  }
   if (e.key === 'Escape') {
+    closeCmdK();
     document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => {
       if (m.id === 'confirm-modal') resolveConfirm(false);
       else m.classList.add('hidden');
     });
     document.getElementById('notif-drawer')?.classList.remove('open');
     toggleSidebar(false);
-    closeNavMenus();
-  } else if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active')) {
+    toggleMobileLandingMenu(false);
+  } else if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active') && document.getElementById('cmdk-modal')?.classList.contains('hidden')) {
     if (e.target.tagName === 'INPUT') {
       if (currentRole === 'farmer') farmerLogin();
       else adminLogin();
@@ -3216,6 +3965,7 @@ document.addEventListener('keydown', e => {
 async function init() {
   hydrateIcons();
   initTheme();
+  initUxPolish();
   initLandingNavScroll();
   initLandingReveals();
   updateFairnessDemo(document.getElementById('fairness-slider')?.value || 55);
@@ -3244,6 +3994,9 @@ async function init() {
       cropCntEl.dataset.countTo = String(cropsData.length);
       cropCntEl.textContent = String(cropsData.length);
     }
+    const tabCnt = document.getElementById('ff-stab-crop-cnt');
+    if (tabCnt && cropsData.length) tabCnt.textContent = String(cropsData.length);
+    renderLandingCrops('all');
   }
   populateCropDropdown();
 
