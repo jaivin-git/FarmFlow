@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="FarmFlow — Solar-Powered Adaptive Irrigation & Need-Weighted Nash Bargaining Platform"/>
-  <title>FarmFlow — Solar-Powered Adaptive Irrigation</title>
+  <meta name="description" content="FarmFlow — Free sunlight. Fair water for every farm. Simple solar-powered irrigation built for farmers and villages."/>
+  <title>FarmFlow — Fair Water, Powered by the Sun</title>
 
   <!-- Prevent theme flash before stylesheet paints -->
   <script>
@@ -15,7 +15,11 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/styles.css?v=7"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="/styles.css?v=9"/>
 
   <!-- Local Chart.js with CDN fallback -->
   <script src="/chart.umd.min.js"></script>
@@ -32,13 +36,13 @@
   <!-- Toast Notification Stack -->
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- ==================== PREMIUM LANDING PAGE & SIGN-IN ==================== -->
+  <!-- ==================== CUSTOMER-FIRST LANDING PAGE & SIGN-IN ==================== -->
   <div class="page active" id="login-page">
-    <!-- Top Floating Glass Navigation -->
-    <header class="landing-nav">
-      <div class="landing-nav-inner">
-        <div class="brand-lockup">
-          <div class="brand-mark" aria-hidden="true">
+    <!-- Floating Pill Glass Menu Bar with Dropdown, Active Pill & Progress Line -->
+    <header class="ff-nav" id="ff-top-nav">
+      <div class="ff-nav-inner">
+        <a href="#login-page" class="brand-lockup ff-brand-link" aria-label="FarmFlow Home" onclick="smoothScrollTop(event)">
+          <div class="brand-mark ff-sun-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
@@ -46,81 +50,694 @@
           </div>
           <div>
             <div class="brand-name">FarmFlow</div>
-            <div class="brand-sub" style="color:var(--text-muted)">Solar Microgrid Irrigation</div>
+            <div class="brand-sub ff-brand-sub">Solar Farm Watering</div>
           </div>
-        </div>
+        </a>
 
-        <nav class="landing-nav-links" aria-label="Landing Navigation">
-          <a href="#why-farmflow">Why FarmFlow</a>
-          <a href="#fairness-proof">Fairness</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#two-portals">Two Portals</a>
+        <nav class="ff-nav-links" id="ff-nav-links" aria-label="Landing Navigation">
+          <span class="ff-nav-pill-bg" id="ff-nav-pill-bg" aria-hidden="true"></span>
+
+          <div class="ff-nav-dropdown-wrap" id="ff-explore-wrap">
+            <button
+              type="button"
+              class="ff-nav-item ff-dropdown-trigger"
+              id="ff-explore-btn"
+              aria-expanded="false"
+              aria-controls="ff-explore-menu"
+              onclick="toggleNavDropdown(event)"
+            >
+              Explore
+              <svg class="ff-caret" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="ff-mega-menu" id="ff-explore-menu" role="menu" aria-label="Explore FarmFlow">
+              <div class="ff-mm-grid">
+                <a href="#the-story" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico" data-ico-only="sprout"></span>
+                  <span>
+                    <strong>Why It Matters</strong>
+                    <small>The old way vs. fair solar watering</small>
+                  </span>
+                </a>
+                <a href="#fairness-demo" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico sky" data-ico-only="scale"></span>
+                  <span>
+                    <strong>Fair Sharing Simulator</strong>
+                    <small>Slide canal water level live</small>
+                  </span>
+                </a>
+                <a href="#how-it-works" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico gold" data-ico-only="sun"></span>
+                  <span>
+                    <strong>How It Works</strong>
+                    <small>Sunlight to roots in 3 steps</small>
+                  </span>
+                </a>
+                <a href="#who-its-for" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico" data-ico-only="users"></span>
+                  <span>
+                    <strong>Two Friendly Screens</strong>
+                    <small>For farmers &amp; water managers</small>
+                  </span>
+                </a>
+                <a href="#benefits" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico sky" data-ico-only="cloud-sun"></span>
+                  <span>
+                    <strong>Everyday Benefits</strong>
+                    <small>Rain pauses, voice tips &amp; receipts</small>
+                  </span>
+                </a>
+                <a href="#faq" class="ff-mm-item" role="menuitem" onclick="closeNavMenus()">
+                  <span class="ff-mm-ico gold" data-ico-only="info"></span>
+                  <span>
+                    <strong>Common Questions</strong>
+                    <small>Plain answers, zero jargon</small>
+                  </span>
+                </a>
+              </div>
+              <div class="ff-mm-footer">
+                <span class="ff-mm-live"><span class="live-dot"></span> Live demo ready &middot; No install needed</span>
+                <div class="ff-mm-btns">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="closeNavMenus(); focusLoginCard(null, 'admin', true)">Water Manager</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="closeNavMenus(); focusLoginCard(null, 'farmer', true)">Farmer Demo &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a href="#the-story" class="ff-nav-item" data-nav-section="the-story">Why It Matters</a>
+          <a href="#fairness-demo" class="ff-nav-item" data-nav-section="fairness-demo">Fair Sharing</a>
+          <a href="#how-it-works" class="ff-nav-item" data-nav-section="how-it-works">How It Works</a>
+          <a href="#who-its-for" class="ff-nav-item" data-nav-section="who-its-for">For You</a>
+          <a href="#faq" class="ff-nav-item" data-nav-section="faq">FAQ</a>
         </nav>
 
-        <div class="landing-nav-actions">
-          <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-login" title="Toggle theme" aria-label="Toggle color theme">
+        <div class="ff-nav-actions">
+          <button class="icon-btn ff-theme-btn" onclick="toggleTheme(event)" id="theme-toggle-login" title="Toggle theme" aria-label="Toggle color theme">
             <span class="theme-icon"></span>
             <span class="theme-label">Dark</span>
           </button>
-          <a href="#auth-card" class="btn btn-primary btn-sm" onclick="focusLoginCard(event)">Sign In</a>
+          <a href="#auth-card" class="ff-nav-signin" onclick="focusLoginCard(event)">Sign In</a>
+          <button type="button" class="btn btn-primary btn-sm ff-nav-cta ff-sheen-btn" onclick="focusLoginCard(null, 'farmer')">
+            Try Demo
+            <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <button
+            type="button"
+            class="ff-hamburger"
+            id="ff-mobile-toggle"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="ff-mobile-menu"
+            onclick="toggleMobileLandingMenu()"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+        <!-- Subtle scroll progress bar embedded along bottom edge of pill bar -->
+        <div class="ff-scroll-progress" aria-hidden="true"><div class="ff-scroll-progress-fill" id="ff-scroll-progress-fill"></div></div>
+      </div>
+
+      <!-- Mobile Slide-Down Glass Menu Drawer -->
+      <div class="ff-mobile-backdrop" id="ff-mobile-backdrop" onclick="toggleMobileLandingMenu(false)"></div>
+      <div class="ff-mobile-drawer" id="ff-mobile-menu" aria-hidden="true">
+        <div class="ff-md-links">
+          <a href="#the-story" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="sprout"></span> Why It Matters</a>
+          <a href="#fairness-demo" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="scale"></span> Fair Sharing Simulator</a>
+          <a href="#how-it-works" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="sun"></span> How It Works</a>
+          <a href="#who-its-for" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="users"></span> For Farmers &amp; Managers</a>
+          <a href="#benefits" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="cloud-sun"></span> Everyday Benefits</a>
+          <a href="#faq" onclick="toggleMobileLandingMenu(false)"><span class="ff-md-ico" data-ico-only="info"></span> Common Questions</a>
+        </div>
+        <div class="ff-md-actions">
+          <button type="button" class="btn btn-primary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'farmer', true)">Try Farmer Demo</button>
+          <button type="button" class="btn btn-secondary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'admin', true)">Water Manager Demo</button>
         </div>
       </div>
     </header>
 
-    <!-- Asymmetric Hero + Elevated Sign-In Card Above the Fold -->
-    <section class="landing-hero">
-      <div class="landing-hero-inner">
-        <div>
-          <div class="landing-eyebrow">
+    <!-- Editorial Sunlit Hero -->
+    <section class="ff-hero">
+      <div class="ff-hero-orbs" aria-hidden="true">
+        <span class="ff-orb ff-orb-sun"></span>
+        <span class="ff-orb ff-orb-leaf"></span>
+        <span class="ff-orb ff-orb-water"></span>
+      </div>
+      <div class="ff-hero-inner">
+        <div class="ff-hero-copy">
+          <div class="ff-eyebrow ff-hero-anim" style="--ha:0">
             <span class="live-dot"></span>
-            Live Solar-Powered Canal Irrigation Network
+            Powered by the sun &middot; Built for shared farms
           </div>
-          <h1 class="landing-headline">
-            Zero wasted water. Zero diesel bills. <span class="accent-text">Every farm served fairly.</span>
+
+          <h1 class="ff-display-title ff-hero-anim" style="--ha:1">
+            Every drop shared fairly.
+            <span class="ff-accent-italic">Every field powered by sunlight.</span>
           </h1>
-          <p class="landing-lead">
-            FarmFlow turns shared village canals into a smart, solar-powered microgrid. Game-theoretic Nash Bargaining protects thirsty crops during drought — with an effortless screen for farmers and a precision command hub for edge coordinators.
+
+          <p class="ff-hero-lead ff-hero-anim" style="--ha:2">
+            FarmFlow helps villages and farms share canal water the smart way. No diesel bills, no guessing when to water, and no neighbor left with a dry field.
           </p>
-          <div class="landing-cta-row">
-            <button type="button" class="btn btn-primary landing-cta-primary" onclick="focusLoginCard(null, 'farmer')">
+
+          <div class="ff-hero-ctas ff-hero-anim" style="--ha:3">
+            <button type="button" class="btn btn-primary ff-btn-lg ff-sheen-btn" onclick="focusLoginCard(null, 'farmer')">
               <span class="mode-ico-farmer"></span>
-              Open Farmer Mode
+              Try Free Demo
             </button>
-            <button type="button" class="btn btn-secondary landing-cta-primary" onclick="focusLoginCard(null, 'admin')">
-              <span class="mode-ico-tech"></span>
-              Edge Coordinator Login
-            </button>
+            <a href="#fairness-demo" class="btn btn-secondary ff-btn-lg">
+              See Fair Sharing Live
+              <svg class="ico ff-arrow-nudge" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
           </div>
-          <div class="landing-proof-strip">
-            <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> 48V LiFePO4 Interlock</span>
-            <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> FAO-56 Penman-Monteith</span>
-            <span><svg class="ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18"/></svg> Need-Weighted Nash Bargaining</span>
+
+          <div class="ff-hero-trust ff-hero-anim" style="--ha:4">
+            <span><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Zero diesel needed</span>
+            <span><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Simple for first-time users</span>
+            <span><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Fair even in dry months</span>
           </div>
         </div>
 
-        <!-- Sign-In Card -->
-        <div class="landing-auth-wrap" id="auth-card">
+        <!-- Hero Editorial Photograph + Calm Floating Status Pills -->
+        <div class="ff-hero-media ff-hero-anim-media">
+          <div class="ff-hero-photo-frame">
+            <img
+              src="/images/hero-solar-farm.jpg"
+              alt="Lush green irrigated farm rows alongside a clean canal and a compact solar panel pump station in warm morning sunlight"
+              class="ff-hero-photo"
+              id="ff-hero-parallax-img"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <div class="ff-hero-scrim" aria-hidden="true"></div>
+
+            <!-- Floating Weather Pill (top-left) -->
+            <div class="ff-float-pill ff-float-top">
+              <div class="ff-fp-ico sky" id="hero-sky-ico" data-ico-only="sun"></div>
+              <div>
+                <div class="ff-fp-val" id="hero-sky-label">Checking sky…</div>
+                <div class="ff-fp-sub" id="hero-sky-sub">Live station weather</div>
+              </div>
+            </div>
+
+            <!-- Floating Battery Charge Card (bottom-left) -->
+            <div class="ff-float-pill ff-float-bottom">
+              <div class="ff-fp-head">
+                <span class="ff-fp-kicker"><span class="live-dot"></span> Solar Battery</span>
+                <strong class="ff-fp-pct" id="hero-soc-val">--%</strong>
+              </div>
+              <div class="ff-mini-bar"><div class="ff-mini-fill ff-water-shimmer" id="hero-soc-bar" style="width:82%"></div></div>
+              <div class="ff-fp-sub" id="hero-soc-note">Ready for daytime watering</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Pump Station Status Strip (Easy Human Terms) -->
+    <section class="ff-ribbon-wrap" id="live-microgrid">
+      <div class="ff-telemetry-ribbon reveal">
+        <div class="ff-ltr-brand">
+          <div class="ff-ltr-kicker"><span class="live-dot"></span> Live Station</div>
+          <div class="ff-ltr-title">Right Now in the Field</div>
+        </div>
+        <div class="ff-ltr-cell">
+          <div class="ff-ltr-val" id="ltc-soc">--%</div>
+          <div class="ff-ltr-lbl">Battery Charge</div>
+          <div class="ff-ltr-hint" id="ltc-soc-hint">Backup power stored</div>
+        </div>
+        <div class="ff-ltr-cell">
+          <div class="ff-ltr-val" id="ltc-gen">-- W</div>
+          <div class="ff-ltr-lbl">Sunlight Power</div>
+          <div class="ff-ltr-hint" id="ltc-gen-hint">Coming in right now</div>
+        </div>
+        <div class="ff-ltr-cell">
+          <div class="ff-ltr-val" id="ltc-weather">—</div>
+          <div class="ff-ltr-lbl">Today's Weather</div>
+          <div class="ff-ltr-hint" id="ltc-weather-hint">Auto-checked daily</div>
+        </div>
+        <div class="ff-ltr-cell">
+          <div class="ff-ltr-val" id="ltc-volt">-- V</div>
+          <div class="ff-ltr-lbl">Battery Health</div>
+          <div class="ff-ltr-hint" id="ltc-volt-hint">Steady &amp; protected</div>
+        </div>
+        <div class="ff-ltr-cell">
+          <div class="ff-ltr-val" id="ltc-status">Ready</div>
+          <div class="ff-ltr-lbl">Pump Safety</div>
+          <div class="ff-ltr-hint" id="ltc-status-hint">Protected automatically</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calm Flowing Promise Marquee -->
+    <div class="ff-marquee" aria-label="FarmFlow highlights">
+      <div class="ff-marquee-track">
+        <span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg> Free Sunlight Power</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> Fair Water For Every Field</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Zero Diesel Bills</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> 5-Day Rain Forecasts</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Spoken Daily Farm Updates</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Safe Battery Backup</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <!-- Duplicate track for seamless continuous loop -->
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg> Free Sunlight Power</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> Fair Water For Every Field</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Zero Diesel Bills</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> 5-Day Rain Forecasts</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Spoken Daily Farm Updates</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Safe Battery Backup</span>
+        <i class="ff-mq-dot" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <!-- The Problem & Promise Story Section -->
+    <section class="ff-section" id="the-story">
+      <div class="ff-story-grid">
+        <div class="ff-story-media reveal ff-reveal-left">
+          <img
+            src="/images/canal-water-sunset.jpg"
+            alt="Clear irrigation water gently flowing along a clean farm channel toward bright green young seedlings in golden sunlight"
+            class="ff-story-photo"
+            id="ff-story-parallax-img"
+            loading="lazy"
+          />
+          <div class="ff-story-caption">
+            <span class="ff-cap-dot"></span>
+            Clean water, delivered gently to every row — not just the nearest field.
+          </div>
+        </div>
+
+        <div class="ff-story-copy reveal">
+          <div class="ff-kicker">Why We Built FarmFlow</div>
+          <h2 class="ff-section-h2">Water shouldn't belong only to whoever turns the pump on first.</h2>
+          <p class="ff-section-p">
+            In shared village canals, the fields closest to the pump take what they need first — and the fields down the road run dry. Add rising diesel costs and unpredictable rain, and farming gets harder than it needs to be.
+          </p>
+
+          <div class="ff-compare-pair">
+            <div class="ff-cp-card old">
+              <div class="ff-cp-head">
+                <span class="ff-cp-ico" data-ico-only="alert-circle"></span>
+                <strong>The old way</strong>
+              </div>
+              <ul>
+                <li>Expensive diesel to run pumps</li>
+                <li>First-come takes all the water</li>
+                <li>Far-end fields dry out in summer</li>
+                <li>Guessing when crops are thirsty</li>
+              </ul>
+            </div>
+
+            <div class="ff-cp-card new">
+              <div class="ff-cp-head">
+                <span class="ff-cp-ico" data-ico-only="check-circle"></span>
+                <strong>With FarmFlow</strong>
+              </div>
+              <ul>
+                <li>Free power straight from the sun</li>
+                <li>Fair turns for every neighbor</li>
+                <li>Every farm stays safely watered</li>
+                <li>Simple soil &amp; rain reminders</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Water Shortage Simulator -->
+    <section class="ff-section" id="fairness-demo">
+      <div class="ff-sec-head reveal">
+        <div class="ff-kicker">Try It Yourself</div>
+        <h2 class="ff-section-h2">Slide the water level. See how fair sharing saves every harvest.</h2>
+        <p>Imagine three neighboring farms sharing one canal. Drag the slider to see what happens when summer gets dry.</p>
+      </div>
+
+      <div class="ff-sim-shell reveal">
+        <div class="ff-sim-controls">
+          <div class="ff-sim-label-row">
+            <label for="fairness-slider" class="ff-sim-label">How much water is in the canal today?</label>
+            <span class="ff-sim-pill" id="fairness-supply-pill">55% of total need</span>
+          </div>
+
+          <input
+            type="range"
+            id="fairness-slider"
+            class="ff-slider"
+            min="25"
+            max="100"
+            step="5"
+            value="55"
+            aria-label="Canal water level percentage"
+            oninput="updateFairnessDemo(this.value)"
+          />
+
+          <div class="ff-sim-presets" role="group" aria-label="Quick water level presets">
+            <button type="button" class="ff-preset-btn" data-val="100" onclick="setFairnessPreset(100)">Plenty (100%)</button>
+            <button type="button" class="ff-preset-btn active" data-val="55" onclick="setFairnessPreset(55)">Half Full (55%)</button>
+            <button type="button" class="ff-preset-btn" data-val="40" onclick="setFairnessPreset(40)">Dry Season (40%)</button>
+            <button type="button" class="ff-preset-btn" data-val="25" onclick="setFairnessPreset(25)">Very Dry (25%)</button>
+          </div>
+        </div>
+
+        <div class="ff-sim-columns">
+          <!-- Old Way Column -->
+          <div class="ff-sim-col old">
+            <div class="ff-sim-col-head">
+              <div>
+                <h3>Old Way <span class="ff-col-sub">(First-Come)</span></h3>
+                <p>Nearest field fills completely first.</p>
+              </div>
+              <span class="badge badge-amber" id="fcfs-saved-badge">1 of 3 happy</span>
+            </div>
+            <div class="ff-farm-bars" id="fcfs-bars-container"></div>
+          </div>
+
+          <!-- FarmFlow Fair-Share Column -->
+          <div class="ff-sim-col new">
+            <div class="ff-sim-col-head">
+              <div>
+                <h3>FarmFlow <span class="ff-col-sub">(Fair-Share)</span></h3>
+                <p>Shared smartly by how thirsty each crop is.</p>
+              </div>
+              <span class="badge badge-green" id="nash-saved-badge">3 of 3 protected</span>
+            </div>
+            <div class="ff-farm-bars" id="nash-bars-container"></div>
+          </div>
+        </div>
+
+        <div class="ff-sim-footnote">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span id="fairness-insight-text">At 55% water, the old way leaves the far-end field completely dry. FarmFlow keeps all three crops alive and growing fairly.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works — 3 Simple Steps -->
+    <section class="ff-section" id="how-it-works">
+      <div class="ff-sec-head reveal">
+        <div class="ff-kicker">How It Works</div>
+        <h2 class="ff-section-h2">From morning sun to watered roots in 3 simple steps.</h2>
+        <p>No complicated setup or training required — FarmFlow handles the math quietly behind the scenes.</p>
+      </div>
+
+      <div class="ff-steps-grid">
+        <article class="ff-step-card reveal" style="--stagger:0ms">
+          <div class="ff-step-top">
+            <span class="ff-step-num">01</span>
+            <span class="lsc-ico" data-ico-only="sprout"></span>
+          </div>
+          <h3>Check soil &amp; weather</h3>
+          <p>FarmFlow watches how damp your soil is, what crop you're growing, its age, and whether rain is on the way over the next 5 days.</p>
+        </article>
+
+        <article class="ff-step-card reveal" style="--stagger:110ms">
+          <div class="ff-step-top">
+            <span class="ff-step-num">02</span>
+            <span class="lsc-ico gold" data-ico-only="scale"></span>
+          </div>
+          <h3>Share water fairly</h3>
+          <p>When canal supply gets tight, it splits water based on each crop's real thirst — protecting thirsty fields without leaving anyone empty.</p>
+        </article>
+
+        <article class="ff-step-card reveal" style="--stagger:220ms">
+          <div class="ff-step-top">
+            <span class="ff-step-num">03</span>
+            <span class="lsc-ico sky" data-ico-only="sun"></span>
+          </div>
+          <h3>Water with free sunlight</h3>
+          <p>Pumps run during the brightest hours of the day when solar power is free, and pause safely if battery backup drops too low.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Built for Two Real People -->
+    <section class="ff-section" id="who-its-for">
+      <div class="ff-sec-head reveal">
+        <div class="ff-kicker">Made For Real People</div>
+        <h2 class="ff-section-h2">One platform. Two calm, friendly screens.</h2>
+        <p>Whether you're checking your own crops before sunrise or coordinating an entire village canal, everything feels clear and effortless.</p>
+      </div>
+
+      <!-- Featured Farmer Showcase with Warm Portrait -->
+      <div class="ff-farmer-showcase reveal">
+        <div class="ff-farmer-photo-wrap">
+          <img
+            src="/images/farmer-phone-field.jpg"
+            alt="Smiling farmer standing in a sunlit green paddy and vegetable field comfortably checking his crops on a smartphone"
+            class="ff-farmer-photo"
+            loading="lazy"
+          />
+          <div class="ff-farmer-photo-tag">
+            <span class="lsc-ico" style="width:32px;height:32px;border-radius:9px;font-size:1rem" data-ico-only="volume-2"></span>
+            <div>
+              <strong>Reads updates out loud</strong>
+              <span>Tap once to hear today's farm report</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ff-farmer-content">
+          <span class="badge badge-green">For Farmers</span>
+          <h3>Simple enough to love on day one.</h3>
+          <p>Built with large buttons, clear colors, and everyday words — so anyone with a smartphone can check their fields in seconds.</p>
+
+          <ul class="ff-check-list">
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Instant green, yellow, or red soil water check</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Ask for normal or urgent water in one tap</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Live local weather &amp; 5-day rain outlook</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Private screen showing only your own fields</li>
+          </ul>
+
+          <div class="ff-audience-actions">
+            <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'farmer', true)">Try Farmer Demo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Village Water Manager Card -->
+      <div class="ff-manager-showcase reveal">
+        <div class="ff-manager-copy">
+          <span class="badge ff-badge-glass">For Village Leaders &amp; Water Managers</span>
+          <h3>Manage the whole canal from one clear view.</h3>
+          <p>See every pump, field tap, solar battery reading, and incoming water request in real time. Approve turns fairly, test dry-season plans, and print clean receipts everyone trusts.</p>
+
+          <div class="ff-audience-actions">
+            <button type="button" class="btn btn-gold" onclick="focusLoginCard(null, 'admin', true)">Try Manager Demo</button>
+          </div>
+        </div>
+
+        <div class="ff-manager-features">
+          <div class="ff-mf-tile">
+            <span class="ff-mf-ico" data-ico-only="activity"></span>
+            <strong>Live pump &amp; tap map</strong>
+            <span>Check pressure and flow path at a glance.</span>
+          </div>
+          <div class="ff-mf-tile">
+            <span class="ff-mf-ico" data-ico-only="scale"></span>
+            <strong>Compare watering rules</strong>
+            <span>See fair-share results side by side.</span>
+          </div>
+          <div class="ff-mf-tile">
+            <span class="ff-mf-ico" data-ico-only="cloud-rain"></span>
+            <strong>Dry-season planner</strong>
+            <span>Test low-water weeks before they hit.</span>
+          </div>
+          <div class="ff-mf-tile">
+            <span class="ff-mf-ico" data-ico-only="file-text"></span>
+            <strong>Open history &amp; exports</strong>
+            <span>Every decision logged and downloadable.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Everyday Benefits Grid -->
+    <section class="ff-section" id="benefits">
+      <div class="ff-sec-head reveal">
+        <div class="ff-kicker">Everyday Benefits</div>
+        <h2 class="ff-section-h2">Little details that make farming feel lighter.</h2>
+        <p>Everything a modern sunlit village needs — all working together smoothly under one roof.</p>
+      </div>
+
+      <div class="ff-benefits-grid">
+        <div class="ff-benefit-tile reveal" style="--stagger:0ms">
+          <span class="lsc-ico gold" data-ico-only="zap"></span>
+          <h4>Spend less on diesel</h4>
+          <p>Run water pumps using clean sunlight during peak day hours instead of costly fuel.</p>
+        </div>
+        <div class="ff-benefit-tile reveal" style="--stagger:70ms">
+          <span class="lsc-ico" data-ico-only="layers"></span>
+          <h4>Grow multiple crops</h4>
+          <p>Track different fields separately — rice here, tomatoes there — each with its own watering plan.</p>
+        </div>
+        <div class="ff-benefit-tile reveal" style="--stagger:140ms">
+          <span class="lsc-ico sky" data-ico-only="cloud-sun"></span>
+          <h4>Rain-smart watering</h4>
+          <p>Uses local GPS weather forecasts so you never waste stored water right before a rainstorm.</p>
+        </div>
+        <div class="ff-benefit-tile reveal" style="--stagger:210ms">
+          <span class="lsc-ico sky" data-ico-only="volume-2"></span>
+          <h4>Spoken daily briefings</h4>
+          <p>Great on busy mornings — tap one button to listen to your crop age and best watering hours.</p>
+        </div>
+        <div class="ff-benefit-tile reveal" style="--stagger:280ms">
+          <span class="lsc-ico" data-ico-only="printer"></span>
+          <h4>Printable water receipts</h4>
+          <p>Create clean, easy-to-read delivery slips for farmers and village committees to keep on file.</p>
+        </div>
+        <div class="ff-benefit-tile reveal" style="--stagger:350ms">
+          <span class="lsc-ico gold" data-ico-only="shield"></span>
+          <h4>Automatic battery guard</h4>
+          <p>Keeps a safe reserve so your solar battery lasts longer and pumps never stall unexpectedly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Specs & Readiness Band -->
+    <section class="ff-section" id="at-a-glance">
+      <div class="ff-proof-card reveal">
+        <div class="ff-proof-intro">
+          <div class="ff-kicker" style="text-align:left">At A Glance</div>
+          <h3>Ready to explore today — no setup required.</h3>
+          <p>Built on real crop-water science and fair-sharing math, yet designed to feel as warm and simple as your favorite weather app.</p>
+        </div>
+        <div class="ff-proof-stats">
+          <div class="ff-stat-tile">
+            <div class="ff-stat-num" id="ff-crop-count" data-count-to="13">13</div>
+            <div class="ff-stat-lbl">Crops supported</div>
+            <div class="ff-stat-sub">Rice, tomato, maize &amp; more</div>
+          </div>
+          <div class="ff-stat-tile amber">
+            <div class="ff-stat-num" data-count-to="4" data-count-suffix=" kW">4 kW</div>
+            <div class="ff-stat-lbl">Solar array ready</div>
+            <div class="ff-stat-sub">With safe battery backup</div>
+          </div>
+          <div class="ff-stat-tile sky">
+            <div class="ff-stat-num" data-count-to="5" data-count-suffix="-Day">5-Day</div>
+            <div class="ff-stat-lbl">Rain &amp; sky outlook</div>
+            <div class="ff-stat-sub">Local GPS weather built in</div>
+          </div>
+          <div class="ff-stat-tile">
+            <div class="ff-stat-num" data-count-to="0" data-count-suffix=" L">0 L</div>
+            <div class="ff-stat-lbl">Diesel burned</div>
+            <div class="ff-stat-sub">100% sunshine-powered</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Friendly FAQ Accordion -->
+    <section class="ff-section" id="faq">
+      <div class="ff-faq-grid">
+        <div class="ff-faq-head reveal">
+          <div class="ff-kicker" style="text-align:left">Common Questions</div>
+          <h2 class="ff-section-h2">Good questions, plain answers.</h2>
+          <p>No buzzwords, no fine print — here is how FarmFlow works in everyday life.</p>
+        </div>
+
+        <div class="ff-faq-list reveal">
+          <details class="ff-faq-item" open>
+            <summary>Do farmers need to be good with technology?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>Not at all. The farmer screen uses simple colors (green, yellow, red), big buttons, everyday words, and a spoken voice button that reads today's update out loud. If you can open a text message, you can use FarmFlow.</p>
+          </details>
+
+          <details class="ff-faq-item">
+            <summary>What happens on cloudy or rainy days?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>FarmFlow checks incoming rain and lowers water requests automatically when nature is already watering your fields. On cloudy days, the built-in solar battery helps keep things running smoothly while protecting a safe reserve.</p>
+          </details>
+
+          <details class="ff-faq-item">
+            <summary>How does FarmFlow decide who gets water when it's dry?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>Instead of giving everything to the first farm in line, FarmFlow looks at every farmer's crop type, growth stage, field size, and soil dryness together — using proven fair-sharing math (Need-Weighted Nash Bargaining) so every field gets a fair turn.</p>
+          </details>
+
+          <details class="ff-faq-item">
+            <summary>Can one farmer manage more than one field or crop?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>Yes! A farmer can add multiple fields — for example, rice on one plot and groundnuts on another — each with its own planting date, crop age, harvest countdown, and daily water estimate.</p>
+          </details>
+
+          <details class="ff-faq-item">
+            <summary>Does this replace diesel generators?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>FarmFlow is designed around solar panels and a rechargeable battery bank, focusing pumping inside the brightest daylight window (around 10:00 AM to 3:30 PM) to cut fuel costs and keep farms running cleanly.</p>
+          </details>
+
+          <details class="ff-faq-item">
+            <summary>Can I test FarmFlow right now before setting anything up?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
+            <p>Yes! Scroll down to the sign-in box and tap either demo button to instantly fill sample credentials and explore both the Farmer view and the Water Manager view.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Warm Sign-In & Instant Demo Section -->
+    <section class="ff-section ff-signin-section" id="auth-card">
+      <div class="ff-signin-shell reveal">
+        <div class="ff-signin-pitch">
+          <div class="ff-kicker" style="text-align:left">Step Inside FarmFlow</div>
+          <h2 class="ff-section-h2">See the live app in ten seconds.</h2>
+          <p class="ff-section-p">
+            Pick a view below to auto-fill a sample account and explore everything — live weather, soil health, fair-share planning, and printable water slips.
+          </p>
+
+          <div class="ff-demo-cards">
+            <button type="button" class="ff-demo-card" onclick="selectDemoRole('farmer')">
+              <span class="lsc-ico" data-ico-only="sprout"></span>
+              <span class="ff-dc-body">
+                <strong>Explore as a Farmer</strong>
+                <span>Simple soil checks, crops &amp; one-tap water requests</span>
+                <code>ID: JAI101 &middot; Pass: jaivin</code>
+              </span>
+              <span class="ff-dc-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+
+            <button type="button" class="ff-demo-card sky" onclick="selectDemoRole('admin')">
+              <span class="lsc-ico sky" data-ico-only="sliders"></span>
+              <span class="ff-dc-body">
+                <strong>Explore as Water Manager</strong>
+                <span>Full canal view, pump map, fairness tests &amp; logs</span>
+                <code>User: jaivin &middot; Pass: jaivin</code>
+              </span>
+              <span class="ff-dc-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preserved Auth Card (All IDs & Hooks Intact) -->
+        <div class="landing-auth-wrap">
           <div class="landing-auth-card">
             <div class="landing-auth-head">
               <h2>Sign in to FarmFlow</h2>
-              <p>Select your role to continue to your workspace.</p>
+              <p>Choose your role to open your dashboard.</p>
             </div>
 
             <div class="role-tabs" role="tablist" aria-label="Account Role">
               <button type="button" class="role-tab active" role="tab" aria-selected="true" id="tab-farmer" onclick="switchRole('farmer')">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-                Farmer Mode
+                Farmer
               </button>
               <button type="button" class="role-tab" role="tab" aria-selected="false" id="tab-admin" onclick="switchRole('admin')">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                Edge Coordinator
+                Water Manager
               </button>
             </div>
 
             <!-- Farmer Login Form -->
             <div id="farmer-login-form">
-              <div class="info-callout" style="margin-bottom:14px;background:var(--success-soft);border-color:var(--success-border)">
-                <strong style="color:var(--success)">Simple view for farmers.</strong> Check soil water, weather, and ask for water easily.
+              <div class="info-callout ff-login-callout green">
+                <strong style="color:var(--success)">Simple farmer view.</strong> Check your soil, see local rain alerts, and request water easily.
               </div>
               <div class="quick-fill-bar">
                 <span>Demo: <code>JAI101</code> / <code>jaivin</code></span>
@@ -137,29 +754,29 @@
                 <button type="button" class="pw-toggle" onclick="togglePw('farmer-pass-input', this)" aria-label="Show password"></button>
               </div>
               <button type="button" class="login-btn" id="farmer-login-btn" onclick="farmerLogin()">Open Farmer Mode</button>
-              <p class="login-footnote">Forgot your password? Ask your edge coordinator for help.</p>
+              <p class="login-footnote">Need help signing in? Ask your village water manager.</p>
             </div>
 
-            <!-- Edge Coordinator Login Form -->
+            <!-- Water Manager / Admin Login Form -->
             <div id="admin-login-form" style="display:none">
-              <div class="info-callout" style="margin-bottom:14px;background:var(--sky-soft);border-color:var(--sky-border)">
-                <strong style="color:var(--sky)">Coordinator Hub.</strong> Full telemetry, hydraulic digital twin, allocation engine, and farmer preview.
+              <div class="info-callout ff-login-callout sky">
+                <strong style="color:var(--sky)">Water Manager (Admin).</strong> Pumps, water requests, fair-share planning, and farmer preview.
               </div>
               <div class="quick-fill-bar">
                 <span>Demo: <code>jaivin</code> / <code>jaivin</code></span>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="quickFillAdmin()">Auto-Fill</button>
               </div>
               <div id="admin-setup-note" class="login-setup-note" style="display:none">
-                <strong>First-Time Setup:</strong> Create the edge coordinator account credentials below.
+                <strong>First-Time Setup:</strong> Create the water manager account credentials below.
               </div>
               <div class="login-error" id="admin-error" role="alert"></div>
               <div class="form-group">
-                <label for="admin-user-input">Coordinator Username</label>
+                <label for="admin-user-input">Manager Username</label>
                 <input class="form-control" id="admin-user-input" placeholder="e.g. jaivin" autocomplete="username"/>
               </div>
               <div class="form-group pw-group">
                 <label for="admin-pass-input">Password <span id="admin-pass-hint" style="display:none;color:var(--text-muted);font-weight:400">(min 10 characters)</span></label>
-                <input class="form-control" id="admin-pass-input" type="password" placeholder="Enter coordinator password" autocomplete="current-password"/>
+                <input class="form-control" id="admin-pass-input" type="password" placeholder="Enter manager password" autocomplete="current-password"/>
                 <button type="button" class="pw-toggle" onclick="togglePw('admin-pass-input', this)" aria-label="Show password"></button>
               </div>
               <div class="form-group pw-group" id="admin-confirm-group" style="display:none">
@@ -170,9 +787,9 @@
             </div>
 
             <div class="landing-auth-meta">
-              <span>Role-separated portals</span>
+              <span>Separate views</span>
               <span>&middot;</span>
-              <span>Live telemetry</span>
+              <span>Live station data</span>
               <span>&middot;</span>
               <span>Instant demo</span>
             </div>
@@ -181,274 +798,47 @@
       </div>
     </section>
 
-    <!-- Live Microgrid Telemetry Ribbon -->
-    <section class="landing-ribbon-section" id="live-microgrid">
-      <div class="landing-telemetry-ribbon reveal">
-        <div class="ltr-brand">
-          <div class="ltr-kicker"><span class="live-dot"></span> Live Telemetry</div>
-          <div class="ltr-title">Solar Canal Microgrid</div>
-        </div>
-        <div>
-          <div class="ltr-stat-val" id="ltc-soc">--%</div>
-          <div class="ltr-stat-lbl">Battery SoC (48V)</div>
-        </div>
-        <div>
-          <div class="ltr-stat-val" id="ltc-volt">-- V</div>
-          <div class="ltr-stat-lbl">LiFePO4 Voltage</div>
-        </div>
-        <div>
-          <div class="ltr-stat-val" id="ltc-gen">-- W</div>
-          <div class="ltr-stat-lbl">Solar PV Output</div>
-        </div>
-        <div>
-          <div class="ltr-stat-val" id="ltc-weather">—</div>
-          <div class="ltr-stat-lbl">Sky Condition</div>
-        </div>
-        <div>
-          <div class="ltr-stat-val" id="ltc-status">Ready</div>
-          <div class="ltr-stat-lbl">Pump Interlock</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why Villages Switch to FarmFlow (Impact Metrics) -->
-    <section class="landing-section" id="why-farmflow">
-      <div class="landing-sec-head reveal">
-        <div class="landing-sec-kicker">Why FarmFlow</div>
-        <h2>Engineered for real canal networks, not lab demos</h2>
-        <p>Traditional first-come pumping drains water early, leaves tail-end plots dry, and burns expensive diesel. FarmFlow fixes all three from day one.</p>
-      </div>
-      <div class="landing-impact-grid">
-        <div class="impact-card reveal">
-          <div class="impact-val">100%</div>
-          <div class="impact-title">Solar-Powered Pumping</div>
-          <div class="impact-note">Runs on a 4 kW PV array with 48V LiFePO4 battery reserve guarding against deep discharge.</div>
-        </div>
-        <div class="impact-card sky reveal">
-          <div class="impact-val">ET₀ × K<sub>c</sub></div>
-          <div class="impact-title">Crop-Accurate Demand</div>
-          <div class="impact-note">FAO-56 Penman-Monteith modeling computes real water thirst per crop, stage, and acreage.</div>
-        </div>
-        <div class="impact-card amber reveal">
-          <div class="impact-val">Fair</div>
-          <div class="impact-title">Scarcity-Ready Sharing</div>
-          <div class="impact-note">Need-Weighted Nash Bargaining maximizes collective equity when canal supply runs tight.</div>
-        </div>
-        <div class="impact-card reveal">
-          <div class="impact-val">2-in-1</div>
-          <div class="impact-title">Dual-Audience Design</div>
-          <div class="impact-note">Zero-jargon mobile experience for farmers; deep hydraulic &amp; simulation suite for coordinators.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Nash Bargaining Fairness Showcase -->
-    <section class="landing-section" id="fairness-proof">
-      <div class="fairness-showcase reveal">
-        <div>
-          <div class="landing-sec-kicker" style="text-align:left">Mathematical Fairness</div>
-          <h2 style="font-size:clamp(1.65rem,2.7vw,2.2rem);font-weight:800;letter-spacing:-0.03em;color:var(--text);line-height:1.15;margin-bottom:14px">
-            Stop tail-end farms from running dry during drought
-          </h2>
-          <p style="font-size:0.94rem;color:var(--text-secondary);line-height:1.65;margin-bottom:20px">
-            When water drops below total demand, <strong>First-Come First-Served</strong> gives everything to early plots and leaves late farmers at zero. FarmFlow evaluates every crop's urgency and acreage together using <strong>Need-Weighted Nash Bargaining</strong>, measurable via Jain's Fairness Index.
-          </p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'admin')">Try Strategy Comparison</button>
-            <a href="#how-it-works" class="btn btn-secondary">See How It Works</a>
-          </div>
-        </div>
-
-        <div class="fairness-bars" aria-label="Illustrative fairness comparison during water scarcity">
-          <div>
-            <div class="fb-row-head">
-              <strong>First-Come First-Served (FCFS)</strong>
-              <span class="mono" style="color:var(--text-muted)">Tail-end plots starved</span>
-            </div>
-            <div class="fb-track"><div class="fb-fill muted" style="width:46%"></div></div>
-          </div>
-          <div>
-            <div class="fb-row-head">
-              <strong>Equal Split</strong>
-              <span class="mono" style="color:var(--text-muted)">Ignores crop thirst &amp; size</span>
-            </div>
-            <div class="fb-track"><div class="fb-fill sky" style="width:68%"></div></div>
-          </div>
-          <div>
-            <div class="fb-row-head">
-              <strong>Need-Proportional</strong>
-              <span class="mono" style="color:var(--text-muted)">Balanced by demand</span>
-            </div>
-            <div class="fb-track"><div class="fb-fill amber" style="width:82%"></div></div>
-          </div>
-          <div>
-            <div class="fb-row-head">
-              <strong style="color:var(--primary)">FarmFlow — Need-Weighted Nash</strong>
-              <span class="badge badge-green">Optimal Equity</span>
-            </div>
-            <div class="fb-track"><div class="fb-fill emerald" style="width:96%"></div></div>
-          </div>
-          <div style="font-size:0.74rem;color:var(--text-muted)">
-            Illustrative scarcity-regime equity comparison. Sign in as Edge Coordinator to run live benchmarks against your active farmers.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How FarmFlow Works -->
-    <section class="landing-section" id="how-it-works">
-      <div class="landing-sec-head reveal">
-        <div class="landing-sec-kicker">How It Works</div>
-        <h2>From sunlight to fair field irrigation in three steps</h2>
-        <p>Every irrigation cycle balances real crop thirst, live weather, and available solar battery energy — automatically and transparently.</p>
-      </div>
-      <div class="landing-steps-grid">
-        <article class="landing-step-card reveal">
-          <div class="lsc-num">
-            <span>STEP 01</span>
-            <span class="lsc-ico" data-ico-only="sprout"></span>
-          </div>
-          <h3>Sense Soil &amp; Weather</h3>
-          <p>Tracks each plot's crop age, soil type, root-zone moisture reading, reference evapotranspiration (ET₀), and live rainfall forecast.</p>
-        </article>
-        <article class="landing-step-card reveal">
-          <div class="lsc-num">
-            <span>STEP 02</span>
-            <span class="lsc-ico gold" data-ico-only="scale"></span>
-          </div>
-          <h3>Balance Demand Fairly</h3>
-          <p>Need-Weighted Nash Bargaining solves scarcity fairly — prioritizing thirsty crops without starving any farmer in the canal rotation.</p>
-        </article>
-        <article class="landing-step-card reveal">
-          <div class="lsc-num">
-            <span>STEP 03</span>
-            <span class="lsc-ico sky" data-ico-only="zap"></span>
-          </div>
-          <h3>Dispatch Solar Pumping</h3>
-          <p>Schedules field solenoid valves strictly inside the peak solar window while guarding the 48V LiFePO4 battery from deep discharge.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Two Distinct Portals Showcase -->
-    <section class="landing-section" id="two-portals">
-      <div class="landing-sec-head reveal">
-        <div class="landing-sec-kicker">Built for Two Audiences</div>
-        <h2>One shared platform. Two tailored experiences.</h2>
-        <p>Farmers get clarity without technical clutter. Edge coordinators get deep telemetry, analytical control, and read-only preview of any farmer's screen.</p>
-      </div>
-      <div class="landing-portals-grid">
-        <div class="portal-showcase-card farmer-card reveal">
-          <div class="psc-head">
-            <span class="badge badge-green">Farmer Mode</span>
-            <span class="lsc-ico" data-ico-only="sprout"></span>
-          </div>
-          <div class="psc-title" style="color:var(--text)">Simple &amp; accessible for every farmer</div>
-          <p class="psc-desc" style="color:var(--text-secondary)">Designed for first-time smartphone users with everyday language, clear status colors, large tap buttons, and zero technical jargon.</p>
-          <ul class="psc-list" style="color:var(--text-secondary)">
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Instant traffic-light check of water in your soil</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> One-tap water requests &amp; spoken audio updates</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Easy crop &amp; field management with 5-day weather</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Private view — focused strictly on your own farm</li>
-          </ul>
-          <div style="margin-top:auto;padding-top:8px">
-            <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'farmer')">Sign in as Farmer</button>
-          </div>
-        </div>
-
-        <div class="portal-showcase-card coord-card reveal">
-          <div class="psc-head">
-            <span class="badge badge-sky">Edge Coordinator</span>
-            <span class="lsc-ico sky" style="background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.35);color:#7dd3fc" data-ico-only="sliders"></span>
-          </div>
-          <div class="psc-title" style="color:#ffffff">Full operational &amp; analytical command</div>
-          <p class="psc-desc" style="color:rgba(220,242,230,0.82)">Engineered for village irrigation coordinators, researchers, and administrators managing shared solar canal networks.</p>
-          <ul class="psc-list" style="color:rgba(226,245,233,0.88)">
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Live canal &amp; solenoid valve hydraulic digital twin</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Nash Bargaining vs FCFS, Equal &amp; Proportional benchmarks</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Multi-epoch drought simulation, audit log &amp; CSV export</li>
-            <li><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Built-in switcher to preview any farmer's live screen</li>
-          </ul>
-          <div style="margin-top:auto;padding-top:8px">
-            <button type="button" class="btn btn-glass" onclick="focusLoginCard(null, 'admin')">Sign in as Edge Coordinator</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6-Tile Capabilities Marketing Grid -->
-    <section class="landing-section" id="capabilities">
-      <div class="landing-sec-head reveal">
-        <div class="landing-sec-kicker">Platform Capabilities</div>
-        <h2>Everything a solar-irrigated village needs in one place</h2>
-        <p>Built end-to-end from satellite weather ingestion to printable farmer delivery receipts.</p>
-      </div>
-      <div class="landing-features-grid">
-        <div class="feat-tile reveal">
-          <span class="lsc-ico" data-ico-only="layers"></span>
-          <h4>Multi-Plot Crop Tracking</h4>
-          <p>Farmers can manage multiple parcels with distinct crops, soil classes, sowing dates, and live harvest countdowns.</p>
-        </div>
-        <div class="feat-tile reveal">
-          <span class="lsc-ico sky" data-ico-only="cloud-sun"></span>
-          <h4>Live GPS &amp; Satellite Weather</h4>
-          <p>One-tap location detection pulls real-time Open-Meteo rainfall, temperature, wind, and evapotranspiration forecasts.</p>
-        </div>
-        <div class="feat-tile reveal">
-          <span class="lsc-ico gold" data-ico-only="shield"></span>
-          <h4>48V Battery Interlock Guard</h4>
-          <p>Protects solar battery reserves automatically by pausing high-load pumping when charge drops below 20%.</p>
-        </div>
-        <div class="feat-tile reveal">
-          <span class="lsc-ico sky" data-ico-only="volume-2"></span>
-          <h4>Spoken Audio Field Updates</h4>
-          <p>Built-in voice narration reads daily soil health, crop age, and best solar watering hours in plain everyday speech.</p>
-        </div>
-        <div class="feat-tile reveal">
-          <span class="lsc-ico" data-ico-only="printer"></span>
-          <h4>Printable Delivery Receipts</h4>
-          <p>Clean, verifiable water passes and historical delivery slips formatted for print and record-keeping.</p>
-        </div>
-        <div class="feat-tile reveal">
-          <span class="lsc-ico gold" data-ico-only="file-text"></span>
-          <h4>Full Coordinator Audit Trail</h4>
-          <p>Every weather change, allocation run, credential update, and water dispatch is logged with timestamps.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom Conversion Banner -->
-    <section class="landing-section">
-      <div class="landing-cta-banner reveal">
-        <h2>Ready to bring fair, solar-smart irrigation to every field?</h2>
-        <p>Explore the live FarmFlow demo instantly with built-in sample farms — switch between Farmer Mode and Edge Coordinator in seconds.</p>
+    <!-- Warm Closing Banner -->
+    <section class="ff-section ff-closing-wrap">
+      <div class="ff-closing-banner reveal">
+        <h2>Cleaner energy. Fairer water. <span class="ff-closing-gold">Calmer seasons.</span></h2>
+        <p>Start exploring FarmFlow in seconds and see how simple smart village watering can feel.</p>
         <div class="cta-btns">
-          <button type="button" class="btn btn-gold landing-cta-primary" onclick="focusLoginCard(null, 'farmer')">Launch Farmer Mode</button>
-          <button type="button" class="btn btn-glass landing-cta-primary" onclick="focusLoginCard(null, 'admin')">Open Edge Coordinator</button>
+          <button type="button" class="btn btn-gold ff-btn-lg" onclick="focusLoginCard(null, 'farmer', true)">Try Farmer View</button>
+          <button type="button" class="btn btn-glass ff-btn-lg" onclick="focusLoginCard(null, 'admin', true)">Try Water Manager</button>
         </div>
       </div>
     </section>
 
-    <footer class="landing-footer">
-      <div class="landing-footer-inner">
-        <div class="brand-lockup">
-          <div class="brand-mark" style="width:30px;height:30px;border-radius:8px" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>
-            </svg>
+    <footer class="ff-footer">
+      <div class="ff-footer-inner">
+        <div class="ff-footer-brand">
+          <div class="brand-lockup">
+            <div class="brand-mark" style="width:32px;height:32px;border-radius:9px" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>
+              </svg>
+            </div>
+            <strong class="ff-footer-name">FarmFlow</strong>
           </div>
-          <strong style="color:var(--text)">FarmFlow</strong>
-          <span>&middot; Solar-Powered Adaptive Irrigation</span>
+          <p>Free sunlight and fair water sharing for modern farms — powered quietly by proven crop-water science and fair-sharing math.</p>
         </div>
-        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
-          <a href="#why-farmflow" style="color:var(--text-muted);text-decoration:none;font-weight:600">Why FarmFlow</a>
-          <a href="#fairness-proof" style="color:var(--text-muted);text-decoration:none;font-weight:600">Fairness</a>
-          <a href="#two-portals" style="color:var(--text-muted);text-decoration:none;font-weight:600">Two Portals</a>
-          <a href="#auth-card" onclick="focusLoginCard(event)" style="color:var(--primary);text-decoration:none;font-weight:700">Sign In</a>
+        <div class="ff-footer-links">
+          <a href="#the-story">Why It Matters</a>
+          <a href="#fairness-demo">Fair Sharing</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#who-its-for">For You</a>
+          <a href="#faq">FAQ</a>
+          <a href="#auth-card" onclick="focusLoginCard(event)" class="ff-footer-cta">Sign In</a>
         </div>
       </div>
     </footer>
+
+    <!-- Floating Back-to-Top Water Pill -->
+    <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
   </div>
 
   <!-- ==================== ADMIN / COORDINATOR PORTAL ==================== -->
@@ -1350,6 +1740,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>

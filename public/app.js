@@ -398,15 +398,350 @@ function quickFillAdmin() {
   toast('Demo coordinator credentials filled (jaivin / jaivin)', 'info');
 }
 
-function focusLoginCard(event, role = null) {
+function focusLoginCard(event, role = null, autoFill = false) {
   if (event) event.preventDefault();
   if (role === 'farmer' || role === 'admin') switchRole(role);
+  if (autoFill && role === 'farmer') quickFillFarmer();
+  if (autoFill && role === 'admin') quickFillAdmin();
   const card = document.getElementById('auth-card');
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(() => {
-    const inp = document.getElementById(currentRole === 'admin' ? 'admin-user-input' : 'farmer-id-input');
-    if (inp) inp.focus({ preventScroll: true });
-  }, 320);
+    const targetId = autoFill
+      ? (currentRole === 'admin' ? 'admin-login-btn' : 'farmer-login-btn')
+      : (currentRole === 'admin' ? 'admin-user-input' : 'farmer-id-input');
+    const el = document.getElementById(targetId);
+    if (el) el.focus({ preventScroll: true });
+    const authBox = document.querySelector('.landing-auth-card');
+    if (authBox) {
+      authBox.classList.remove('pulse-focus');
+      void authBox.offsetWidth;
+      authBox.classList.add('pulse-focus');
+    }
+  }, 380);
+}
+
+function selectDemoRole(role) {
+  switchRole(role);
+  if (role === 'farmer') quickFillFarmer();
+  else quickFillAdmin();
+  const authBox = document.querySelector('.landing-auth-card');
+  if (authBox) {
+    authBox.classList.remove('pulse-focus');
+    void authBox.offsetWidth;
+    authBox.classList.add('pulse-focus');
+  }
+  const btn = document.getElementById(role === 'admin' ? 'admin-login-btn' : 'farmer-login-btn');
+  if (btn) btn.focus({ preventScroll: true });
+}
+
+function smoothScrollTop(event) {
+  if (event) event.preventDefault();
+  closeNavMenus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleNavDropdown(event) {
+  if (event) event.stopPropagation();
+  const btn = document.getElementById('ff-explore-btn');
+  const menu = document.getElementById('ff-explore-menu');
+  if (!btn || !menu) return;
+  const open = !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+
+function closeNavMenus() {
+  const btn = document.getElementById('ff-explore-btn');
+  const menu = document.getElementById('ff-explore-menu');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  toggleMobileLandingMenu(false);
+}
+
+function toggleMobileLandingMenu(forceState) {
+  const btn = document.getElementById('ff-mobile-toggle');
+  const drawer = document.getElementById('ff-mobile-menu');
+  const backdrop = document.getElementById('ff-mobile-backdrop');
+  if (!btn || !drawer || !backdrop) return;
+  const open = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+  drawer.classList.toggle('open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  backdrop.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+
+function moveNavPillTo(targetEl) {
+  const container = document.getElementById('ff-nav-links');
+  const pill = document.getElementById('ff-nav-pill-bg');
+  if (!container || !pill || !targetEl) return;
+  if (targetEl.offsetParent === null) {
+    pill.style.opacity = '0';
+    return;
+  }
+  const cRect = container.getBoundingClientRect();
+  const tRect = targetEl.getBoundingClientRect();
+  pill.style.width = `${tRect.width}px`;
+  pill.style.transform = `translateX(${tRect.left - cRect.left - container.clientLeft - 4}px)`;
+  pill.style.opacity = '1';
+}
+
+function initLandingMenuBar() {
+  const nav = document.getElementById('ff-top-nav');
+  const progFill = document.getElementById('ff-scroll-progress-fill');
+  const backTop = document.getElementById('ff-back-top');
+  const navContainer = document.getElementById('ff-nav-links');
+  const navItems = Array.from(document.querySelectorAll('.ff-nav-links .ff-nav-item[data-nav-section]'));
+  const allHoverItems = Array.from(document.querySelectorAll('.ff-nav-links .ff-nav-item'));
+
+  let activeNavEl = null;
+
+  // Hover sliding highlight pill
+  if (navContainer) {
+    allHoverItems.forEach(item => {
+      item.addEventListener('mouseenter', () => moveNavPillTo(item));
+      item.addEventListener('focus', () => moveNavPillTo(item));
+    });
+    navContainer.addEventListener('mouseleave', () => {
+      if (activeNavEl) moveNavPillTo(activeNavEl);
+      else {
+        const pill = document.getElementById('ff-nav-pill-bg');
+        if (pill) pill.style.opacity = '0';
+      }
+    });
+  }
+
+  // Close Explore dropdown on outside click
+  document.addEventListener('click', e => {
+    const wrap = document.getElementById('ff-explore-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('ff-explore-menu')?.classList.remove('open');
+      document.getElementById('ff-explore-btn')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Scroll-spy for active menu pill
+  if ('IntersectionObserver' in window && navItems.length) {
+    const sectionMap = new Map();
+    navItems.forEach(el => {
+      const sec = document.getElementById(el.dataset.navSection);
+      if (sec) sectionMap.set(sec, el);
+    });
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const item = sectionMap.get(entry.target);
+          if (!item) return;
+          navItems.forEach(n => n.classList.remove('active'));
+          item.classList.add('active');
+          activeNavEl = item;
+          moveNavPillTo(item);
+        }
+      });
+    }, { rootMargin: '-32% 0px -56% 0px', threshold: 0 });
+    sectionMap.forEach((_, sec) => spy.observe(sec));
+  }
+
+  // Scroll progress bar, sticky nav elevation, back-to-top button, and gentle photo parallax
+  const heroImg = document.getElementById('ff-hero-parallax-img');
+  const storyImg = document.getElementById('ff-story-parallax-img');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ticking = false;
+
+  const updateOnScroll = () => {
+    ticking = false;
+    const y = window.scrollY || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (nav) nav.classList.toggle('scrolled', y > 20);
+    if (progFill) progFill.style.width = `${Math.min(100, Math.max(0, (y / maxScroll) * 100)).toFixed(2)}%`;
+    if (backTop) backTop.classList.toggle('visible', y > 540);
+
+    if (!reducedMotion && document.getElementById('login-page')?.classList.contains('active')) {
+      if (heroImg && y < 900) {
+        const shift = (y * 0.045).toFixed(1);
+        heroImg.style.transform = `scale(1.06) translateY(${shift}px)`;
+      }
+      if (storyImg) {
+        const rect = storyImg.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const prog = (rect.top / window.innerHeight) - 0.5;
+          storyImg.style.transform = `scale(1.06) translateY(${(prog * -18).toFixed(1)}px)`;
+        }
+      }
+    }
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateOnScroll);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (activeNavEl) moveNavPillTo(activeNavEl);
+  }, { passive: true });
+  updateOnScroll();
+}
+
+function initLandingCounters() {
+  const els = document.querySelectorAll('#login-page [data-count-to]');
+  if (!els.length) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const runCount = el => {
+    const target = parseInt(el.dataset.countTo, 10) || 0;
+    const suffix = el.dataset.countSuffix || '';
+    if (reducedMotion || target === 0) {
+      el.textContent = `${target}${suffix}`;
+      return;
+    }
+    const duration = 900;
+    const start = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = `${target}${suffix}`;
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(runCount);
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        runCount(entry.target);
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  els.forEach(el => io.observe(el));
+}
+
+function initLandingNavScroll() {
+  initLandingMenuBar();
+  initLandingCounters();
+}
+
+// ==================== INTERACTIVE FAIR-SHARE SIMULATOR ====================
+const FAIRNESS_FARMS = [
+  { name: "Asha's Rice Field", position: 'Near pump', crop: 'Rice (thirsty)', demand: 45 },
+  { name: "Raju's Tomato Plot", position: 'Middle of canal', crop: 'Tomatoes', demand: 32 },
+  { name: "Dev's Groundnut Field", position: 'Far end of canal', crop: 'Groundnuts', demand: 23 }
+];
+
+function computeFairShareAllocation(totalSupply) {
+  // Exact need-weighted Nash bargaining water-filling allocation (w_i = demand_i)
+  const totalDemand = FAIRNESS_FARMS.reduce((s, f) => s + f.demand, 0);
+  const ratio = Math.min(1, Math.max(0, totalSupply / totalDemand));
+  return FAIRNESS_FARMS.map(f => +(f.demand * ratio).toFixed(1));
+}
+
+function renderSimBars(containerId, allocations) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  let healthyCount = 0;
+
+  wrap.innerHTML = FAIRNESS_FARMS.map((farm, idx) => {
+    const got = allocations[idx];
+    const pct = Math.min(100, Math.round((got / farm.demand) * 100));
+    if (pct >= 25) healthyCount++;
+
+    let barClass = 'full';
+    let pctClass = 'ok';
+    let statusLabel = 'Happy & watered';
+    if (pct === 0) {
+      barClass = 'dry';
+      pctClass = 'dry';
+      statusLabel = 'Completely dry!';
+    } else if (pct < 35) {
+      barClass = 'low';
+      pctClass = 'low';
+      statusLabel = 'Very thirsty';
+    } else if (pct < 65) {
+      barClass = 'good';
+      pctClass = 'low';
+      statusLabel = 'Kept safe';
+    }
+
+    return `
+      <div class="ff-fb-item">
+        <div class="ff-fb-top">
+          <span class="ff-fb-name">${esc(farm.name)}</span>
+          <span class="ff-fb-pct ${pctClass}">${pct}% watered</span>
+        </div>
+        <div class="ff-fb-meta">
+          <span>${esc(farm.position)} &middot; ${esc(farm.crop)}</span>
+          <span>${statusLabel}</span>
+        </div>
+        <div class="ff-fb-track">
+          <div class="ff-fb-fill ${barClass}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return healthyCount;
+}
+
+function setFairnessPreset(val) {
+  const slider = document.getElementById('fairness-slider');
+  if (slider) slider.value = String(val);
+  updateFairnessDemo(val);
+}
+
+function updateFairnessDemo(rawVal) {
+  const supplyPct = Math.max(25, Math.min(100, parseInt(rawVal, 10) || 55));
+  const pill = document.getElementById('fairness-supply-pill');
+  if (pill) {
+    pill.textContent = supplyPct >= 100 ? 'Plenty (100% of need)' : `${supplyPct}% of total need`;
+  }
+
+  document.querySelectorAll('.ff-preset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.val, 10) === supplyPct);
+  });
+
+  // First-Come First-Served
+  let remaining = supplyPct;
+  const fcfsAllocs = FAIRNESS_FARMS.map(f => {
+    const give = Math.min(f.demand, remaining);
+    remaining = Math.max(0, +(remaining - give).toFixed(1));
+    return +give.toFixed(1);
+  });
+
+  // FarmFlow Fair-Share (Need-Weighted Nash Bargaining)
+  const nashAllocs = computeFairShareAllocation(supplyPct);
+
+  const fcfsSafe = renderSimBars('fcfs-bars-container', fcfsAllocs);
+  const nashSafe = renderSimBars('nash-bars-container', nashAllocs);
+  const fcfsDryCount = fcfsAllocs.filter(a => a === 0).length;
+
+  const fcfsBadge = document.getElementById('fcfs-saved-badge');
+  const nashBadge = document.getElementById('nash-saved-badge');
+  const insight = document.getElementById('fairness-insight-text');
+
+  if (fcfsBadge) {
+    fcfsBadge.textContent = fcfsDryCount > 0 ? `${fcfsDryCount} farm${fcfsDryCount > 1 ? 's' : ''} left dry` : '3 of 3 watered';
+    fcfsBadge.className = `badge ${fcfsDryCount > 0 ? 'badge-red' : 'badge-green'}`;
+  }
+  if (nashBadge) {
+    nashBadge.textContent = `${nashSafe} of 3 protected`;
+    nashBadge.className = 'badge badge-green';
+  }
+  if (insight) {
+    if (supplyPct >= 95) {
+      insight.textContent = 'When the canal is full, every neighbor gets all the water their crops need — under both systems.';
+    } else if (fcfsDryCount >= 2) {
+      insight.textContent = `At ${supplyPct}% water, first-come leaves ${fcfsDryCount} farms completely dry! FarmFlow shares every drop so all three crops survive.`;
+    } else if (fcfsDryCount === 1) {
+      insight.textContent = `At ${supplyPct}% water, the old way leaves Dev's far-end field at 0%. FarmFlow keeps all three farms safely watered.`;
+    } else {
+      insight.textContent = `At ${supplyPct}% water, first-come favors the nearest farm while shrinking the rest. FarmFlow gives every crop an even ${supplyPct}% share.`;
+    }
+  }
 }
 
 function initLandingReveals() {
@@ -430,19 +765,56 @@ function initLandingReveals() {
 async function loadLoginTelemetryPreview() {
   const tel = await api('/api/solar-battery');
   if (!tel || tel.error) return;
+
+  const soc = Math.round(Number(tel.battery_soc_pct ?? 0));
+  const watts = Number(tel.solar_generation_watts ?? 0);
+  const weather = tel.weather || 'Sunny';
+  const safe = !!tel.pump_interlock_safe;
+
+  const weatherFriendly = {
+    'Sunny': 'Bright sun — great for free pumping',
+    'Partly Cloudy': 'Mild sun & passing clouds',
+    'Overcast': 'Cloudy sky — using battery backup',
+    'Rainy': 'Rainy — nature waters for free'
+  };
+
   const wEl = document.getElementById('ltc-weather');
   const sEl = document.getElementById('ltc-soc');
   const vEl = document.getElementById('ltc-volt');
   const gEl = document.getElementById('ltc-gen');
   const pEl = document.getElementById('ltc-status');
-  if (wEl) wEl.textContent = tel.weather || 'Online';
-  if (sEl) sEl.textContent = `${tel.battery_soc_pct ?? '--'}%`;
+  if (wEl) wEl.textContent = weather;
+  if (sEl) sEl.textContent = `${soc}%`;
   if (vEl) vEl.textContent = `${tel.battery_voltage ?? '--'} V`;
-  if (gEl) gEl.textContent = `${Number(tel.solar_generation_watts ?? 0).toLocaleString()} W`;
+  if (gEl) gEl.textContent = `${watts.toLocaleString()} W`;
   if (pEl) {
-    pEl.textContent = tel.pump_interlock_safe ? 'Safe' : 'Locked';
-    pEl.style.color = tel.pump_interlock_safe ? '#86efac' : '#fde047';
+    pEl.textContent = safe ? 'Safe' : 'Resting';
+    pEl.style.color = safe ? '#86efac' : '#fde047';
   }
+
+  const sHint = document.getElementById('ltc-soc-hint');
+  const gHint = document.getElementById('ltc-gen-hint');
+  const wHint = document.getElementById('ltc-weather-hint');
+  const pHint = document.getElementById('ltc-status-hint');
+  if (sHint) sHint.textContent = soc >= 60 ? 'Plenty of backup power' : (soc >= 25 ? 'Steady reserve' : 'Low — recharging');
+  if (gHint) gHint.textContent = watts >= 2000 ? 'Strong sunlight now' : (watts >= 600 ? 'Gentle charging' : 'Low light — saved power');
+  if (wHint) wHint.textContent = weather === 'Rainy' ? 'Saving canal water' : 'Live station sky';
+  if (pHint) pHint.textContent = safe ? 'Ready to water safely' : 'Paused to save battery';
+
+  // Sync hero floating pills
+  const hSkyIco = document.getElementById('hero-sky-ico');
+  const hSkyLbl = document.getElementById('hero-sky-label');
+  const hSkySub = document.getElementById('hero-sky-sub');
+  const hSocVal = document.getElementById('hero-soc-val');
+  const hSocBar = document.getElementById('hero-soc-bar');
+  const hSocNote = document.getElementById('hero-soc-note');
+
+  if (hSkyIco) hSkyIco.innerHTML = ico(weatherIconName(weather));
+  if (hSkyLbl) hSkyLbl.textContent = weather;
+  if (hSkySub) hSkySub.textContent = weatherFriendly[weather] || 'Live station weather';
+  if (hSocVal) hSocVal.textContent = `${soc}%`;
+  if (hSocBar) hSocBar.style.width = `${Math.max(4, Math.min(100, soc))}%`;
+  if (hSocNote) hSocNote.textContent = safe ? (soc >= 60 ? 'Plenty of power stored' : 'Ready for gentle watering') : 'Resting to protect battery';
 }
 
 async function farmerLogin() {
@@ -2837,6 +3209,7 @@ document.addEventListener('keydown', e => {
     });
     document.getElementById('notif-drawer')?.classList.remove('open');
     toggleSidebar(false);
+    closeNavMenus();
   } else if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active')) {
     if (e.target.tagName === 'INPUT') {
       if (currentRole === 'farmer') farmerLogin();
@@ -2849,7 +3222,9 @@ document.addEventListener('keydown', e => {
 async function init() {
   hydrateIcons();
   initTheme();
+  initLandingNavScroll();
   initLandingReveals();
+  updateFairnessDemo(document.getElementById('fairness-slider')?.value || 55);
   loadLoginTelemetryPreview();
 
   const res = await api('/api/auth/status');
@@ -2868,7 +3243,14 @@ async function init() {
   }
 
   const cropsData = await api('/api/crops');
-  if (Array.isArray(cropsData)) crops = cropsData;
+  if (Array.isArray(cropsData)) {
+    crops = cropsData;
+    const cropCntEl = document.getElementById('ff-crop-count');
+    if (cropCntEl && cropsData.length) {
+      cropCntEl.dataset.countTo = String(cropsData.length);
+      cropCntEl.textContent = String(cropsData.length);
+    }
+  }
   populateCropDropdown();
 
   if (res.loggedIn) {
