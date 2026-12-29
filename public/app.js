@@ -719,13 +719,22 @@ function updateCropScienceStage(rawDay) {
     <path d="M210 ${156} Q${210 + leafSpan * 0.55} ${148 + rootDepthPx * 0.45} ${210 + leafSpan * 0.82} ${148 + rootDepthPx * 0.82}" stroke="#8c6d46" stroke-width="1.5" opacity="0.82"/>
     <path d="M210 ${148 + rootDepthPx * 0.35} Q${210 - leafSpan * 0.32} ${148 + rootDepthPx * 0.72} ${210 - leafSpan * 0.42} ${148 + rootDepthPx * 0.96}" stroke="#8c6d46" stroke-width="1.2" opacity="0.65"/>
     <path d="M210 ${148 + rootDepthPx * 0.35} Q${210 + leafSpan * 0.32} ${148 + rootDepthPx * 0.72} ${210 + leafSpan * 0.42} ${148 + rootDepthPx * 0.96}" stroke="#8c6d46" stroke-width="1.2" opacity="0.65"/>
-    <!-- Stem & Leaves -->
+    <!-- Animated irrigation moisture droplets (vegetative & flowering) -->
+    ${frac >= 0.2 && frac < 0.8 ? `<g class="ff-crop-drops" opacity="0.72">
+      <circle cx="152" cy="94" r="2.6" fill="#69a9c7" class="ff-drop d1"/>
+      <circle cx="268" cy="86" r="2.4" fill="#69a9c7" class="ff-drop d2"/>
+      <circle cx="184" cy="116" r="2.2" fill="#69a9c7" class="ff-drop d3"/>
+      <circle cx="238" cy="110" r="2.5" fill="#69a9c7" class="ff-drop d4"/>
+    </g>` : ''}
+    <!-- Stem & Leaves (living canopy sway) -->
+    <g class="ff-plant-sway" style="transform-origin:210px 148px">
     <line x1="210" y1="148" x2="210" y2="${stemTop}" stroke="${leafCol}" stroke-width="3.2" stroke-linecap="round"/>
     <path d="M210 ${148 - stemH * 0.35} Q${210 - leafSpan} ${148 - stemH * 0.55} ${210 - leafSpan * 0.88} ${148 - stemH * 0.82} Q${210 - leafSpan * 0.25} ${148 - stemH * 0.7} 210 ${148 - stemH * 0.48}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.6"/>
     <path d="M210 ${148 - stemH * 0.35} Q${210 + leafSpan} ${148 - stemH * 0.55} ${210 + leafSpan * 0.88} ${148 - stemH * 0.82} Q${210 + leafSpan * 0.25} ${148 - stemH * 0.7} 210 ${148 - stemH * 0.48}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.6"/>
     ${frac >= 0.35 ? `<path d="M210 ${148 - stemH * 0.65} Q${210 - leafSpan * 0.78} ${stemTop - 8} ${210 - leafSpan * 0.56} ${stemTop - 16} Q${210 - leafSpan * 0.14} ${stemTop + 4} 210 ${148 - stemH * 0.76}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.5"/>
     <path d="M210 ${148 - stemH * 0.65} Q${210 + leafSpan * 0.78} ${stemTop - 8} ${210 + leafSpan * 0.56} ${stemTop - 16} Q${210 + leafSpan * 0.14} ${stemTop + 4} 210 ${148 - stemH * 0.76}Z" fill="${leafFill}" stroke="${leafCol}" stroke-width="1.5"/>` : ''}
     ${frac >= 0.52 ? `<circle cx="210" cy="${stemTop - 6}" r="${frac >= 0.78 ? 8 : 6}" fill="${frac >= 0.78 ? '#d49a45' : '#4ea885'}" opacity="0.9"/>` : ''}
+    </g>
     <!-- Root zone readout line -->
     <line x1="278" y1="${148 + rootDepthPx}" x2="334" y2="${148 + rootDepthPx}" stroke="var(--sky)" stroke-width="1.2" stroke-dasharray="3 2"/>
     <text x="338" y="${151 + rootDepthPx}" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${rootCm} cm</text>
@@ -1010,7 +1019,7 @@ function updateFairnessDemo(rawVal) {
     pill.textContent = supplyPct >= 100 ? 'Plenty (100% of need)' : `${supplyPct}% of total need`;
   }
 
-  document.querySelectorAll('.ff-preset-btn').forEach(btn => {
+  document.querySelectorAll('.ff-preset-btn[data-val]').forEach(btn => {
     btn.classList.toggle('active', parseInt(btn.dataset.val, 10) === supplyPct);
   });
 

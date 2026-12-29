@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="description" content="FarmFlow — Sunlight pumps it. Fairness shares it. No field runs dry. Solar-first canal irrigation and fair-share water allocation for shared farms."/>
   <title>FarmFlow — Solar Irrigation &amp; Fair Water Allocation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23234820'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%23d7f39d' stroke-width='2.2'/%3E%3Cpath d='M16 6v3M16 23v3M6 16h3M23 16h3M8.9 8.9l2.1 2.1M21 21l2.1 2.1M8.9 23.1l2.1-2.1M21 11l2.1-2.1' stroke='%23d7f39d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"/>
   <script>
     (function () {
       const saved = localStorage.getItem('farmflow_theme');
@@ -15,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="/styles.css?v=31"/>
-  <link rel="stylesheet" href="/experience.css?v=36"/>
+  <link rel="stylesheet" href="/experience.css?v=37"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -288,8 +289,24 @@
               loading="eager"
               decoding="async"
             />
+            <div class="ff-canal-legend-overlay" aria-label="Canal allocation zones">
+              <div class="ff-clo-step">
+                <i class="ff-clo-dot clo-head"></i>
+                <div><strong>Head-end</strong><span>Draws 100% first</span></div>
+              </div>
+              <span class="ff-clo-arrow" aria-hidden="true">&rarr;</span>
+              <div class="ff-clo-step">
+                <i class="ff-clo-dot clo-mid"></i>
+                <div><strong>Midstream</strong><span>Reduced share</span></div>
+              </div>
+              <span class="ff-clo-arrow" aria-hidden="true">&rarr;</span>
+              <div class="ff-clo-step">
+                <i class="ff-clo-dot clo-tail"></i>
+                <div><strong>Tail-end</strong><span>First to run dry</span></div>
+              </div>
+            </div>
           </div>
-          <figcaption>Shared canal near Kovvali, Eluru — balanced distribution helps water reach tail-end plots during low-flow weeks.</figcaption>
+          <figcaption>Shared canal near Kovvali, Eluru — without need-weighted rules, flow weakens sharply before reaching tail-end plots.</figcaption>
         </figure>
         <div class="ff-story-copy">
           <p class="ff-kicker ff-kicker-left">Why canals fail</p>
@@ -337,76 +354,103 @@
           <p class="ff-body ff-body-inv">One self-contained 48V DC solar microgrid powers the pump, guards battery health, and sequences every lateral zone without diesel or guesswork.</p>
         </div>
         <div class="ff-arch-layout reveal">
-          <div class="ff-arch-diagram-card ff-arch-dark">
+          <div class="ff-arch-diagram-card ff-arch-dark" id="ff-arch-interactive" data-arch-mode="peak">
             <div class="ff-arch-diagram-head">
-              <span class="mono">48V DC / 100mm PVC single-line schematic</span>
-              <span class="badge badge-green">Live flow spec</span>
+              <span class="mono">48V DC / 100mm PVC schematic</span>
+              <div class="ff-arch-head-right">
+                <div class="ff-arch-modes" role="group" aria-label="Simulate irrigation flow mode">
+                  <button type="button" class="ff-am-btn active" data-amode="peak" onclick="setArchMode('peak')">Peak Solar</button>
+                  <button type="button" class="ff-am-btn" data-amode="lowflow" onclick="setArchMode('lowflow')">Low-Flow</button>
+                  <button type="button" class="ff-am-btn" data-amode="standby" onclick="setArchMode('standby')">Battery Guard</button>
+                </div>
+                <span class="badge badge-green" id="ff-arch-mode-badge">Simulated flow</span>
+              </div>
             </div>
-            <svg class="ff-arch-svg ff-arch-svg-live" viewBox="0 0 760 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FarmFlow system architecture connecting solar panels, battery storage, DC pump, mainline canal, and three farm valves">
+            <svg class="ff-arch-svg ff-arch-svg-live" viewBox="0 0 760 296" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive FarmFlow system schematic connecting solar panels, battery storage, DC pump, mainline canal, and three farm valves">
               <defs>
                 <path id="arch-pv-path" d="M168 78H232"/>
                 <path id="arch-bat-path" d="M368 78H432"/>
-                <path id="arch-pump-path" d="M500 112V188"/>
-                <path id="arch-canal-l" d="M500 188H196V218"/>
-                <path id="arch-canal-m" d="M500 188H380V218"/>
-                <path id="arch-canal-r" d="M500 188H564V218"/>
+                <path id="arch-pump-path" d="M500 112V186"/>
+                <path id="arch-canal-l" d="M500 186H196V216"/>
+                <path id="arch-canal-m" d="M500 186H380V216"/>
+                <path id="arch-canal-r" d="M500 186H564V216"/>
               </defs>
-              <path d="M0 72H760M0 144H760M0 216H760M152 0V290M304 0V290M456 0V290M608 0V290" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <path d="M0 72H760M0 144H760M0 216H760M152 0V296M304 0V296M456 0V296M608 0V296" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
               <!-- Power flow base lines -->
-              <path d="M168 78H232" stroke="#d49a45" stroke-width="2.5" stroke-dasharray="6 4"/>
-              <path d="M368 78H432" stroke="#4ea885" stroke-width="2.5"/>
-              <path d="M500 112V188" stroke="#69a9c7" stroke-width="3"/>
+              <path class="ff-arch-wire ff-w-pv" d="M168 78H232" stroke="#d49a45" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <path class="ff-arch-wire ff-w-bat" d="M368 78H432" stroke="#4ea885" stroke-width="2.5"/>
+              <path class="ff-arch-wire ff-w-pump" d="M500 112V186" stroke="#69a9c7" stroke-width="3"/>
               <!-- Pressurized canal mainline -->
-              <path d="M108 188H652" stroke="#69a9c7" stroke-width="8" stroke-linecap="round" opacity="0.16"/>
-              <path d="M108 188H652" stroke="#69a9c7" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 6"/>
-              <path d="M196 188V218M380 188V218M564 188V218" stroke="#69a9c7" stroke-width="2"/>
+              <path d="M108 186H652" stroke="#69a9c7" stroke-width="10" stroke-linecap="round" opacity="0.14"/>
+              <path class="ff-arch-wire ff-w-main" d="M108 186H652" stroke="#69a9c7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8 6"/>
+              <path class="ff-arch-wire ff-w-z1" d="M196 186V216" stroke="#69a9c7" stroke-width="2.2"/>
+              <path class="ff-arch-wire ff-w-z2" d="M380 186V216" stroke="#69a9c7" stroke-width="2.2"/>
+              <path class="ff-arch-wire ff-w-z3" d="M564 186V216" stroke="#69a9c7" stroke-width="2.2"/>
               <!-- Animated energy & water pulses -->
-              <circle r="4" fill="#f0c36e"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#arch-pv-path"/></animateMotion></circle>
-              <circle r="4" fill="#7ed0b0"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#arch-bat-path"/></animateMotion></circle>
-              <circle r="4" fill="#8fc4dd"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#arch-pump-path"/></animateMotion></circle>
-              <circle r="3.5" fill="#8fc4dd"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#arch-canal-l"/></animateMotion></circle>
-              <circle r="3.5" fill="#8fc4dd"><animateMotion dur="2.1s" repeatCount="indefinite" begin="0.5s"><mpath href="#arch-canal-m"/></animateMotion></circle>
-              <circle r="3.5" fill="#f0c36e"><animateMotion dur="1.7s" repeatCount="indefinite" begin="0.9s"><mpath href="#arch-canal-r"/></animateMotion></circle>
-              <!-- Nodes -->
-              <rect x="32" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(212,154,69,0.55)" stroke-width="1.4"/>
-              <rect x="44" y="54" width="24" height="18" rx="3" fill="rgba(212,154,69,0.16)" stroke="#d49a45" stroke-width="1.2"/>
-              <path d="M56 54V72M44 63H68" stroke="#d49a45" stroke-width="1"/>
-              <text x="76" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">PV Array</text>
-              <text x="44" y="92" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="10.5">4.0 kW peak</text>
-              <text x="44" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">10:00–15:30 window</text>
-              <rect x="232" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(78,168,133,0.55)" stroke-width="1.4"/>
-              <rect x="244" y="54" width="24" height="16" rx="3" fill="rgba(78,168,133,0.16)" stroke="#4ea885" stroke-width="1.2"/>
-              <rect x="268" y="59" width="3" height="6" rx="1" fill="#4ea885"/>
-              <rect x="247" y="57" width="14" height="10" rx="1" fill="#4ea885"/>
-              <text x="278" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">LiFePO4</text>
-              <text x="244" y="92" fill="#7ed0b0" font-family="JetBrains Mono, monospace" font-size="10.5">48V · 12 kWh</text>
-              <text x="244" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">20% cutoff guard</text>
-              <rect x="432" y="42" width="150" height="72" rx="8" fill="#171f1b" stroke="rgba(105,169,199,0.55)" stroke-width="1.4"/>
-              <circle cx="456" cy="63" r="10" fill="rgba(105,169,199,0.16)" stroke="#69a9c7" stroke-width="1.3"/>
-              <circle cx="456" cy="63" r="3" fill="#8fc4dd"/>
-              <text x="474" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">5HP DC Pump</text>
-              <text x="444" y="92" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="10.5">1.85 bar · 18m</text>
-              <text x="444" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">Nash valve scheduler</text>
-              <rect x="292" y="160" width="176" height="22" rx="4" fill="#0c1210" stroke="rgba(105,169,199,0.35)"/>
-              <text x="380" y="175" text-anchor="middle" fill="#cde3ed" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500">100mm PVC MAINLINE</text>
-              <rect x="116" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-              <circle cx="132" cy="238" r="5" fill="#4ea885"/>
-              <text x="144" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Upstream Zone</text>
-              <text x="128" y="259" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">Head · Priority-capped</text>
-              <rect x="300" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-              <circle cx="316" cy="238" r="5" fill="#69a9c7"/>
-              <text x="328" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Midstream Zone</text>
-              <text x="312" y="259" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">Mid · ETc weighted</text>
-              <rect x="484" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(212,154,69,0.5)" stroke-width="1.4"/>
-              <circle cx="500" cy="238" r="5" fill="#d49a45"/>
-              <text x="512" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Tail-End Zone</text>
-              <text x="496" y="259" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="9.5">Far · Protected share</text>
-              <rect x="614" y="42" width="114" height="72" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 3"/>
-              <text x="671" y="66" text-anchor="middle" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">FAO-56 ETc</text>
-              <text x="671" y="84" text-anchor="middle" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">5-day weather</text>
-              <text x="671" y="100" text-anchor="middle" fill="#7ed0b0" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">Nash Bargaining</text>
+              <circle class="ff-arch-p ff-p-pv" r="4" fill="#f0c36e"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#arch-pv-path"/></animateMotion></circle>
+              <circle class="ff-arch-p ff-p-bat" r="4" fill="#7ed0b0"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#arch-bat-path"/></animateMotion></circle>
+              <circle class="ff-arch-p ff-p-pump" r="4" fill="#8fc4dd"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#arch-pump-path"/></animateMotion></circle>
+              <circle class="ff-arch-p ff-p-z1" r="3.8" fill="#8fc4dd"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#arch-canal-l"/></animateMotion></circle>
+              <circle class="ff-arch-p ff-p-z2" r="3.8" fill="#8fc4dd"><animateMotion dur="2.0s" repeatCount="indefinite" begin="0.45s"><mpath href="#arch-canal-m"/></animateMotion></circle>
+              <circle class="ff-arch-p ff-p-z3" r="3.8" fill="#f0c36e"><animateMotion dur="1.6s" repeatCount="indefinite" begin="0.85s"><mpath href="#arch-canal-r"/></animateMotion></circle>
+              <!-- Interactive Nodes -->
+              <g class="ff-arch-node selected" tabindex="0" role="button" data-arch-node="pv" aria-label="Inspect PV Array" onclick="inspectArchNode('pv')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('pv');}">
+                <rect x="32" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(212,154,69,0.55)" stroke-width="1.4"/>
+                <rect x="44" y="54" width="24" height="18" rx="3" fill="rgba(212,154,69,0.16)" stroke="#d49a45" stroke-width="1.2"/>
+                <path d="M56 54V72M44 63H68" stroke="#d49a45" stroke-width="1"/>
+                <text x="76" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">PV Array</text>
+                <text id="arch-pv-spec" x="44" y="92" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="10.5">4.0 kW peak</text>
+                <text x="44" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">10:00–15:30 window</text>
+              </g>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="bat" aria-label="Inspect LiFePO4 Battery" onclick="inspectArchNode('bat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('bat');}">
+                <rect x="232" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(78,168,133,0.55)" stroke-width="1.4"/>
+                <rect x="244" y="54" width="24" height="16" rx="3" fill="rgba(78,168,133,0.16)" stroke="#4ea885" stroke-width="1.2"/>
+                <rect x="268" y="59" width="3" height="6" rx="1" fill="#4ea885"/>
+                <rect x="247" y="57" width="14" height="10" rx="1" fill="#4ea885"/>
+                <text x="278" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">LiFePO4</text>
+                <text id="arch-bat-spec" x="244" y="92" fill="#7ed0b0" font-family="JetBrains Mono, monospace" font-size="10.5">48V · 12 kWh</text>
+                <text id="arch-bat-sub" x="244" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">20% cutoff guard</text>
+              </g>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="pump" aria-label="Inspect 5HP DC Pump" onclick="inspectArchNode('pump')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('pump');}">
+                <rect x="432" y="42" width="150" height="72" rx="8" fill="#171f1b" stroke="rgba(105,169,199,0.55)" stroke-width="1.4"/>
+                <circle cx="456" cy="63" r="10" fill="rgba(105,169,199,0.16)" stroke="#69a9c7" stroke-width="1.3"/>
+                <circle cx="456" cy="63" r="3" fill="#8fc4dd"/>
+                <text x="474" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">5HP DC Pump</text>
+                <text id="arch-pump-spec" x="444" y="92" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="10.5">1.85 bar · 18m</text>
+                <text id="arch-pump-sub" x="444" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">Active · PV direct</text>
+              </g>
+              <rect x="282" y="158" width="196" height="22" rx="4" fill="#0c1210" stroke="rgba(105,169,199,0.35)"/>
+              <text id="arch-main-lbl" x="380" y="173" text-anchor="middle" fill="#cde3ed" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500">100mm PVC · FULL FLOW</text>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="z1" aria-label="Inspect Upstream Zone" onclick="inspectArchNode('z1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('z1');}">
+                <rect x="112" y="216" width="168" height="62" rx="7" fill="#171f1b" stroke="rgba(78,168,133,0.4)" stroke-width="1.2"/>
+                <circle id="arch-z1-dot" cx="128" cy="236" r="5" fill="#4ea885"/>
+                <text x="140" y="240" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Upstream Zone</text>
+                <text id="arch-z1-state" x="124" y="261" fill="#7ed0b0" font-family="JetBrains Mono, monospace" font-size="9.5">OPEN · 100% cap</text>
+              </g>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="z2" aria-label="Inspect Midstream Zone" onclick="inspectArchNode('z2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('z2');}">
+                <rect x="296" y="216" width="168" height="62" rx="7" fill="#171f1b" stroke="rgba(105,169,199,0.4)" stroke-width="1.2"/>
+                <circle id="arch-z2-dot" cx="312" cy="236" r="5" fill="#69a9c7"/>
+                <text x="324" y="240" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Midstream Zone</text>
+                <text id="arch-z2-state" x="308" y="261" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="9.5">OPEN · ETc weighted</text>
+              </g>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="z3" aria-label="Inspect Tail-End Zone" onclick="inspectArchNode('z3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('z3');}">
+                <rect x="480" y="216" width="168" height="62" rx="7" fill="#171f1b" stroke="rgba(212,154,69,0.5)" stroke-width="1.4"/>
+                <circle id="arch-z3-dot" cx="496" cy="236" r="5" fill="#d49a45"/>
+                <text x="508" y="240" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Tail-End Zone</text>
+                <text id="arch-z3-state" x="492" y="261" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="9.5">OPEN · Protected</text>
+              </g>
+              <g class="ff-arch-node" tabindex="0" role="button" data-arch-node="etc" aria-label="Inspect FAO-56 ETc Solver" onclick="inspectArchNode('etc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectArchNode('etc');}">
+                <rect x="614" y="42" width="114" height="72" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <text x="671" y="66" text-anchor="middle" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">FAO-56 ETc</text>
+                <text x="671" y="84" text-anchor="middle" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">5-day weather</text>
+                <text x="671" y="100" text-anchor="middle" fill="#7ed0b0" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">Nash Bargaining</text>
+              </g>
               <path d="M582 78H614" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 3"/>
             </svg>
+            <div class="ff-arch-inspector" id="ff-arch-inspector" aria-live="polite">
+              <strong id="ff-ai-title">PV Array · 4.0 kW peak</strong>
+              <span id="ff-ai-desc">Converts daylight into 48V DC power inside the 10:00–15:30 peak window. Click any block above to inspect.</span>
+            </div>
             <div class="ff-arch-legend ff-arch-legend-inv">
               <span><i style="background:#d49a45"></i>Solar DC feed</span>
               <span><i style="background:#4ea885"></i>Battery backup bus</span>
@@ -419,7 +463,7 @@
                 src="/images/hero-solar-farm.jpg?v=29"
                 alt="Solar panel array mounted beside irrigated paddy fields feeding an orange canal pipeline"
                 class="ff-story-photo ff-solar-photo-crop"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </div>
@@ -640,6 +684,28 @@
             <strong id="ff-tl-metric">Auto-checked</strong>
             <small id="ff-tl-note">No more blind morning pump walks</small>
           </div>
+          <div class="ff-route-board" id="ff-route-board" data-route-step="0" aria-label="Illustrative daily canal route sequence">
+            <div class="ff-rb-head">
+              <span class="mono">Canal route sequence &middot; Illustrative example</span>
+              <span class="ff-rb-chip" id="ff-rb-chip">Pre-run moisture scan</span>
+            </div>
+            <div class="ff-rb-zones">
+              <div class="ff-rb-node" id="ff-rb-z1">
+                <i class="ff-rb-dot"></i>
+                <div><strong>Upstream Zone</strong><small id="ff-rb-z1-st">Reading soil &amp; rain</small></div>
+              </div>
+              <div class="ff-rb-pipe" aria-hidden="true"><span></span></div>
+              <div class="ff-rb-node" id="ff-rb-z2">
+                <i class="ff-rb-dot"></i>
+                <div><strong>Midstream Zone</strong><small id="ff-rb-z2-st">Reading soil &amp; rain</small></div>
+              </div>
+              <div class="ff-rb-pipe" aria-hidden="true"><span></span></div>
+              <div class="ff-rb-node" id="ff-rb-z3">
+                <i class="ff-rb-dot"></i>
+                <div><strong>Tail-End Zone</strong><small id="ff-rb-z3-st">Reading soil &amp; rain</small></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -699,7 +765,7 @@
               src="/images/farmer-phone-field.jpg?v=29"
               alt="Community of farmers gathered beside an active solar water pumping station irrigating a shared field"
               class="ff-device-bg-photo"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
             <div class="ff-device-scrim"></div>
@@ -707,7 +773,7 @@
               <div class="ff-mp-notch"></div>
               <div class="ff-mp-top"><span>Farmer Portal</span><span class="ff-mp-pill">Healthy</span></div>
               <div class="ff-mp-gauge">
-                <svg viewBox="0 0 120 66"><path d="M12 58 A48 48 0 0 1 108 58" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M12 58 A48 48 0 0 1 88 22" stroke="#4ea885" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
+                <svg viewBox="0 0 120 66"><path d="M12 58 A48 48 0 0 1 108 58" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round" fill="none"/><path id="ff-mp-arc-fill" d="M12 58 A48 48 0 0 1 88 22" stroke="#4ea885" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
                 <strong class="mono">72%</strong>
                 <small>Soil moisture</small>
               </div>
@@ -1013,7 +1079,7 @@
 
     <section class="ff-closing-stage ff-closing-cinematic" aria-label="Get started with FarmFlow">
       <div class="ff-closing-bg" aria-hidden="true">
-        <img src="/images/farmer-morning-banner.jpg?v=29" alt="" loading="lazy" decoding="async"/>
+        <img src="/images/farmer-morning-banner.jpg?v=29" alt="" loading="eager" decoding="async"/>
         <div class="ff-closing-scrim"></div>
       </div>
       <div class="ff-closing-inner reveal">
@@ -1980,7 +2046,7 @@
       </div>
     </div>
   </div>
-  <script src="/app.js?v=32"></script>
-  <script src="/experience.js?v=33"></script>
+  <script src="/app.js?v=33"></script>
+  <script src="/experience.js?v=34"></script>
 </body>
 </html>
