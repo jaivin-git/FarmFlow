@@ -871,10 +871,10 @@ function initCardSpotlight() {
 }
 
 const TIMELINE_STEPS = [
-  { pos: 12, badge: 'Stage 1 of 4 · Morning', title: "Checks soil moisture & today's sky", desc: 'Before the day heats up, FarmFlow reviews root-zone moisture, crop growth stage, and 5-day rainfall probability for every registered plot.', lbl: 'Morning status', metric: 'Auto-checked', note: 'Avoids manual morning pump inspections' },
-  { pos: 37, badge: 'Stage 2 of 4 · Allocation', title: 'Computes need-weighted shares', desc: 'When canal supply is constrained, FarmFlow balances every plot’s crop water requirement and soil deficit so downstream farms are not left dry.', lbl: 'Allocation rule', metric: 'Nash bargaining', note: 'Zero plots starved under scarcity' },
-  { pos: 63, badge: 'Stage 3 of 4 · Peak Solar', title: 'Runs valves on daylight PV power', desc: 'Solenoid valves open inside the 10:00 AM – 3:30 PM solar window while enforcing a 20% minimum LiFePO4 battery reserve interlock.', lbl: 'Power source', metric: 'Solar + 48V backup', note: 'Deep-discharge cutoff enabled' },
-  { pos: 88, badge: 'Stage 4 of 4 · Wrap-Up', title: 'Updates logs & delivery slips', desc: 'Farmers receive a plain-language summary and printable water receipt; coordinators get a timestamped audit trail and cycle metrics.', lbl: 'Record keeping', metric: 'Logged & printable', note: 'Full visibility across the canal' }
+  { pos: 12, badge: 'Stage 1 of 4 · Morning', title: 'Reads the soil before the sun gets hot', desc: 'Before midday heat arrives, FarmFlow checks root-zone moisture, crop growth stage, and 5-day rainfall probability for every registered plot.', lbl: 'Morning status', metric: 'Auto-checked', note: 'No more blind morning pump walks' },
+  { pos: 37, badge: 'Stage 2 of 4 · Allocation', title: 'Splits the canal fairly — no favorites', desc: 'When supply runs thin, FarmFlow weighs every crop’s thirst and soil deficit so tail-end rows are never left cracked dry.', lbl: 'Allocation rule', metric: 'Nash bargaining', note: 'Zero plots starved under scarcity' },
+  { pos: 63, badge: 'Stage 3 of 4 · Peak Solar', title: 'Opens valves on free peak sunlight', desc: 'Solenoid valves cycle inside the 10:00 AM – 3:30 PM solar window while enforcing a 20% minimum LiFePO4 battery reserve floor.', lbl: 'Power source', metric: 'Solar + 48V backup', note: 'Deep-discharge cutoff enabled' },
+  { pos: 88, badge: 'Stage 4 of 4 · Wrap-Up', title: 'Prints the proof before sundown', desc: 'Farmers get a plain-language summary and printable water receipt; coordinators get a timestamped audit trail and cycle metrics.', lbl: 'Record keeping', metric: 'Logged & printable', note: 'Full trust across the shared canal' }
 ];
 
 function selectTimelineStep(idx) {
