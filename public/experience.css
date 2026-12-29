@@ -2562,6 +2562,11 @@
    QA REFINEMENTS, INTERACTIVE SCHEMATIC, ROUTE BOARD & MOTION — v37
    ========================================================================== */
 
+/* Fix 0: Prevent CSS ffLineUp keyframe from fighting GSAP hero entrance */
+.ff-hero-cinematic .ff-line-mask > span {
+  animation: none !important;
+}
+
 /* Fix 1: Prevent capsule kickers from stretching full-width inside flex columns */
 #login-page .ff-kicker {
   align-self: flex-start;
@@ -2573,16 +2578,19 @@
   min-height: min(calc(100vh - 96px), 748px);
 }
 
-/* Fix 3: Crisp bottom corners on stacked tablet/mobile hero stat dock */
+/* Fix 3: Flush stacked tablet/mobile hero stat dock (no dark edge bleed) */
 @media (max-width: 960px) {
   .ff-solix-notch {
-    border-radius: 0 0 22px 22px;
+    margin: 0 -24px -2px;
+    border-radius: 0;
+    border-top: none;
   }
 }
 
 @media (max-width: 640px) {
   .ff-solix-notch {
-    border-radius: 0 0 16px 16px;
+    margin: 0 -20px -2px;
+    border-radius: 0;
   }
 }
 
@@ -2983,10 +2991,27 @@
 
 /* Responsive polish for new overlays & route board */
 @media (max-width: 760px) {
+  .ff-story-frame {
+    overflow: visible;
+    border: none;
+    background: transparent;
+  }
+
+  .ff-story-frame .ff-story-photo {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
   .ff-canal-legend-overlay {
+    position: static;
+    margin-top: 10px;
     grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 9px 12px;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #1a3718;
+    border-color: rgba(215, 243, 157, 0.22);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .ff-clo-arrow {
@@ -3011,5 +3036,614 @@
 
   .ff-drop {
     opacity: 0.45;
+  }
+}
+
+
+/* ==========================================================================
+   PRATEEK + ZUP KINETIC UPGRADE LAYER — v39
+   Lenis smooth scroll · Hero dew canvas · Self-playing Morning Canal Slab
+   Fixed Roman chapter rail · Scroll-linked Sun/Soil/Share · 3D device tilt
+   ========================================================================== */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* 1. Ambient Morning Dew / Sun-Mote Hero Canvas */
+.ff-hero-dew-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+
+/* 2. ZUP-Inspired Self-Playing 3D Morning Canal Slab */
+.ff-auto-slab-band {
+  position: relative;
+  width: 100%;
+  background: #142c13;
+  color: #f3f7ec;
+  padding: 74px 28px 82px;
+  overflow: hidden;
+  border-top: 1px solid rgba(215, 243, 157, 0.14);
+  border-bottom: 1px solid rgba(215, 243, 157, 0.14);
+}
+
+.ff-slab-bg-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.ff-slab-bg-row {
+  font-family: var(--font-sans);
+  font-size: clamp(3.4rem, 7.6vw, 6.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(215, 243, 157, 0.12);
+  will-change: transform;
+}
+
+.ff-slab-bg-row.r1 {
+  animation: slabMarqueeL 34s linear infinite;
+}
+
+.ff-slab-bg-row.r2 {
+  animation: slabMarqueeR 40s linear infinite;
+}
+
+@keyframes slabMarqueeL {
+  from { transform: translateX(0); }
+  to { transform: translateX(-38%); }
+}
+
+@keyframes slabMarqueeR {
+  from { transform: translateX(-38%); }
+  to { transform: translateX(0); }
+}
+
+.ff-slab-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.ff-slab-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#login-page .ff-auto-slab-band .ff-kicker-inv {
+  align-self: center;
+  color: #d7f39d !important;
+  background: rgba(215, 243, 157, 0.1);
+  border-color: rgba(215, 243, 157, 0.34);
+}
+
+.ff-slab-title {
+  font-family: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.ff-slab-sub {
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: rgba(235, 244, 232, 0.8);
+}
+
+.ff-slab-stage {
+  position: relative;
+  max-width: 660px;
+  margin: 0 auto;
+  perspective: 1100px;
+}
+
+/* Orbiting proof chips (inspired by ZUP's Pass / Ask a person chips) */
+.ff-orbit-chip {
+  position: absolute;
+  z-index: 4;
+  min-width: 168px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: #0d160d;
+  border: 1px solid rgba(215, 243, 157, 0.24);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36);
+  transition: transform 340ms var(--ease), border-color 260ms var(--ease), opacity 260ms var(--ease);
+  pointer-events: none;
+}
+
+.ff-orbit-chip small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9cb298;
+  margin-bottom: 3px;
+}
+
+.ff-orbit-chip strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f3f7ec;
+}
+
+.ff-orbit-chip strong.ok { color: #8ee0be; }
+.ff-orbit-chip strong.gold { color: #e5b869; }
+
+.ff-orbit-chip.chip-l1 {
+  left: -178px;
+  top: 44%;
+}
+
+.ff-orbit-chip.chip-r1 {
+  right: -182px;
+  top: 18%;
+}
+
+.ff-orbit-chip.chip-r2 {
+  right: -172px;
+  bottom: 18%;
+  background: #d7f39d;
+  border-color: #d7f39d;
+}
+
+.ff-orbit-chip.chip-r2 small { color: #2e4a1c; }
+.ff-orbit-chip.chip-r2 strong { color: #102410; }
+
+.ff-orbit-chip.pulse {
+  transform: translateY(-6px) scale(1.05);
+  border-color: #d7f39d;
+}
+
+/* Central dark command slab */
+.ff-slab-card {
+  position: relative;
+  border-radius: 18px;
+  background: #0d160e;
+  border: 1px solid rgba(215, 243, 157, 0.24);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ff-slab-prog {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ff-slab-prog i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4ea885, #d7f39d);
+}
+
+.ff-slab-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  font-size: 0.72rem;
+  color: #9eb49b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ff-slab-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e7f2df;
+  font-weight: 600;
+}
+
+.ff-slab-viewport {
+  position: relative;
+  min-height: 248px;
+  padding: 24px 26px;
+}
+
+.ff-slab-pane {
+  display: none;
+  position: relative;
+  animation: slabPaneIn 340ms var(--ease);
+}
+
+.ff-slab-pane.active {
+  display: block;
+}
+
+@keyframes slabPaneIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ff-sp-scan {
+  position: absolute;
+  left: -26px;
+  right: -26px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(215, 243, 157, 0.85), transparent);
+  box-shadow: 0 0 18px rgba(215, 243, 157, 0.5);
+  animation: scanBeam 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes scanBeam {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 96%; opacity: 0; }
+}
+
+.ff-sp-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: #d7f39d;
+  margin-bottom: 6px;
+}
+
+.ff-slab-pane h3 {
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.ff-sp-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ff-sp-rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+  color: #cddbcd;
+}
+
+.ff-sp-rows b {
+  font-size: 0.78rem;
+  color: #f4f7ec;
+}
+
+.ff-sp-rows b.ok { color: #8ee0be; }
+
+.ff-sp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.ff-sp-bars>div {
+  display: grid;
+  grid-template-columns: 82px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #cddbcd;
+}
+
+.ff-sp-track {
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.ff-sp-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4ea885, #8ee0be);
+  animation: spBarGrow 650ms var(--ease) both;
+  transform-origin: left center;
+}
+
+.ff-sp-track.gold i {
+  background: linear-gradient(90deg, #d49a45, #d7f39d);
+}
+
+@keyframes spBarGrow {
+  from { transform: scaleX(0.05); }
+  to { transform: scaleX(1); }
+}
+
+.ff-sp-verdict {
+  font-size: 0.8rem;
+  color: #d7f39d;
+  font-weight: 500;
+}
+
+.ff-sp-receipt {
+  background: #f5f8ee;
+  color: #142812;
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  animation: receiptPop 460ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes receiptPop {
+  from { transform: translateY(18px) rotate(-1.2deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0deg); opacity: 1; }
+}
+
+.ff-sr-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed rgba(20, 40, 18, 0.25);
+  font-size: 0.86rem;
+}
+
+.ff-sr-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  padding: 5px 0;
+  color: #3f553b;
+}
+
+.ff-sr-row b { color: #142812; }
+.ff-sr-row b.ok { color: #1d6b47; }
+
+.ff-sr-stamp {
+  margin-top: 10px;
+  padding: 6px;
+  text-align: center;
+  border-radius: 6px;
+  border: 1.5px solid #234820;
+  color: #234820;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ff-slab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ff-sc-tab {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #b7c8bc;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.ff-sc-tab:hover { color: #ffffff; border-color: rgba(215, 243, 157, 0.45); }
+
+.ff-sc-tab.active {
+  background: #d7f39d;
+  border-color: #d7f39d;
+  color: #102410;
+  font-weight: 600;
+}
+
+.ff-sc-play {
+  margin-left: auto;
+  border: 1px solid rgba(215, 243, 157, 0.34);
+  background: rgba(215, 243, 157, 0.1);
+  color: #d7f39d;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.ff-sc-play:hover {
+  background: rgba(215, 243, 157, 0.2);
+}
+
+/* 3. Monumental Scroll-Linked Kinetic Trio (Sun. Soil. Share.) */
+.ff-kinetic-trio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+  margin: 8px 0 24px;
+}
+
+.ff-kt-word {
+  font-family: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  font-size: clamp(3.4rem, 8.2vw, 6.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  opacity: clamp(0.18, calc((var(--sp, 0.8) - var(--i) * 0.22) * 2.4), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--sp, 0.8) - var(--i) * 0.22) * 2.4), 1)) * 18px));
+  transition: opacity 220ms linear, transform 220ms linear;
+  will-change: transform, opacity;
+}
+
+.ff-kt-word.kt-accent {
+  color: #d7f39d;
+  font-style: italic;
+}
+
+/* 4. Prateek-Inspired Fixed Minimalist Chapter Rail (desktop >= 1280px) */
+.ff-chapter-rail {
+  position: fixed;
+  left: 18px;
+  bottom: 22px;
+  z-index: 40;
+  width: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: rgba(241, 246, 230, 0.84);
+  border: 1px solid rgba(35, 72, 32, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(15, 32, 14, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease), background-color 280ms var(--ease), border-color 280ms var(--ease);
+}
+
+.ff-chapter-rail.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ff-chapter-rail.on-dark,
+[data-theme="dark"] .ff-chapter-rail {
+  background: rgba(13, 22, 14, 0.82);
+  border-color: rgba(215, 243, 157, 0.2);
+}
+
+.ff-chapter-rail a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #3f553b;
+  opacity: 0.65;
+  transition: transform 240ms var(--ease), opacity 200ms var(--ease), color 200ms var(--ease);
+}
+
+.ff-chapter-rail.on-dark a,
+[data-theme="dark"] .ff-chapter-rail a {
+  color: #c8d8c5;
+}
+
+.ff-chapter-rail a em {
+  font-family: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  font-style: normal;
+  font-size: 0.78rem;
+  min-width: 18px;
+  opacity: 0.8;
+}
+
+.ff-chapter-rail a:hover,
+.ff-chapter-rail a.active {
+  opacity: 1;
+  color: #163014;
+  font-weight: 600;
+  transform: translateX(5px);
+}
+
+.ff-chapter-rail.on-dark a:hover,
+.ff-chapter-rail.on-dark a.active,
+[data-theme="dark"] .ff-chapter-rail a:hover,
+[data-theme="dark"] .ff-chapter-rail a.active {
+  color: #d7f39d;
+}
+
+@media (max-width: 1380px) {
+  .ff-orbit-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .ff-chapter-rail {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-auto-slab-band {
+    padding: 52px 18px 58px;
+  }
+
+  .ff-slab-viewport {
+    padding: 20px 18px;
+    min-height: 260px;
+  }
+
+  .ff-sp-bars>div {
+    grid-template-columns: 70px 1fr 34px;
+    gap: 8px;
+  }
+
+  .ff-sc-play {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-slab-bg-row.r1,
+  .ff-slab-bg-row.r2,
+  .ff-sp-scan,
+  .ff-sp-track i,
+  .ff-sp-receipt {
+    animation: none !important;
+  }
+
+  .ff-kt-word {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ff-hero-dew-canvas {
+    display: none;
   }
 }

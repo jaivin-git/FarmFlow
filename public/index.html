@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="/styles.css?v=31"/>
-  <link rel="stylesheet" href="/experience.css?v=37"/>
+  <link rel="stylesheet" href="/experience.css?v=39"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -27,6 +27,7 @@
   </script>
   <script src="/vendor/gsap.min.js"></script>
   <script src="/vendor/ScrollTrigger.min.js"></script>
+  <script src="/vendor/lenis.min.js"></script>
 </head>
 <body>
   <a href="#main-landing-content" class="ff-skip-link">Skip to main content</a>
@@ -126,6 +127,7 @@
           />
           <div class="ff-hero-scrim ff-farma-scrim"></div>
           <div class="ff-hero-sunbloom"></div>
+          <canvas id="ff-hero-dew-canvas" class="ff-hero-dew-canvas" aria-hidden="true"></canvas>
         </div>
 
         <aside class="ff-hero-hud ff-farma-olive-card" aria-label="Live station readout">
@@ -276,6 +278,99 @@
         <i class="ff-mq-dot" aria-hidden="true"></i>
       </div>
     </div>
+
+    <section class="ff-auto-slab-band" id="ff-auto-slab" aria-label="Automated walkthrough of one morning canal cycle">
+      <div class="ff-slab-bg-type" aria-hidden="true">
+        <div class="ff-slab-bg-row r1">SUNLIGHT PUMPS &middot; FAIRNESS SHARES &middot; NO DRY ROWS &middot; SUNLIGHT PUMPS &middot; FAIRNESS SHARES &middot;</div>
+        <div class="ff-slab-bg-row r2">48V DC &middot; FAO-56 ETc &middot; NASH BARGAINING &middot; 48V DC &middot; FAO-56 ETc &middot; NASH BARGAINING &middot;</div>
+      </div>
+
+      <div class="ff-slab-inner">
+        <div class="ff-slab-head">
+          <p class="ff-kicker ff-kicker-inv">Watch a cycle run</p>
+          <h2 class="ff-slab-title">Four quiet decisions before breakfast.</h2>
+          <p class="ff-slab-sub">Sunlight read. Safety checked. Water split fairly. Slip printed — automatically, without guesswork.</p>
+        </div>
+
+        <div class="ff-slab-stage">
+          <aside class="ff-orbit-chip chip-l1" data-chip-step="1" aria-hidden="true">
+            <small>20% Battery Floor</small>
+            <strong class="ok">Pass &middot; 82%</strong>
+          </aside>
+          <aside class="ff-orbit-chip chip-r1" data-chip-step="2" aria-hidden="true">
+            <small>Tail-End Plot</small>
+            <strong class="ok">Protected &middot; 55%</strong>
+          </aside>
+          <aside class="ff-orbit-chip chip-r2" data-chip-step="3" aria-hidden="true">
+            <small>Village Record</small>
+            <strong class="gold">Slip #204 Ready</strong>
+          </aside>
+
+          <div class="ff-slab-card" id="ff-slab-card" data-tilt="slab" data-slab-step="0">
+            <div class="ff-slab-prog" aria-hidden="true"><i id="ff-slab-prog-fill"></i></div>
+            <div class="ff-slab-topbar mono">
+              <span class="ff-slab-live"><i class="live-dot"></i> Canal Engine</span>
+              <span>Illustrative cycle</span>
+            </div>
+
+            <div class="ff-slab-viewport">
+              <div class="ff-slab-pane active" data-pane="0">
+                <div class="ff-sp-scan" aria-hidden="true"></div>
+                <div class="ff-sp-kicker mono">01 / READ FIELD &amp; SKY</div>
+                <h3>Morning soil &amp; rain check</h3>
+                <ul class="ff-sp-rows">
+                  <li><span>Upstream &middot; Rice (Paddy)</span><b class="mono">72% moisture</b></li>
+                  <li><span>Midstream &middot; Tomato</span><b class="mono">44% moisture</b></li>
+                  <li><span>Tail-End &middot; Groundnut</span><b class="mono">38% moisture</b></li>
+                  <li><span>5-Day Rain Outlook</span><b class="mono ok">Checked</b></li>
+                </ul>
+              </div>
+
+              <div class="ff-slab-pane" data-pane="1">
+                <div class="ff-sp-kicker mono">02 / CHECK SAFETY GUARD</div>
+                <h3>Power &amp; interlock check</h3>
+                <ul class="ff-sp-rows">
+                  <li><span>48V LiFePO4 Reserve</span><b class="mono ok">82% &gt; 20% floor</b></li>
+                  <li><span>Solar Window</span><b class="mono">10:00–15:30 PV</b></li>
+                  <li><span>Deep-Discharge Cutoff</span><b class="mono ok">PASS</b></li>
+                  <li><span>Pump Status</span><b class="mono ok">Armed &amp; ready</b></li>
+                </ul>
+              </div>
+
+              <div class="ff-slab-pane" data-pane="2">
+                <div class="ff-sp-kicker mono">03 / SPLIT FAIRLY</div>
+                <h3>Need-weighted Nash allocation</h3>
+                <div class="ff-sp-bars">
+                  <div><span>Upstream</span><div class="ff-sp-track"><i style="width:55%"></i></div><b class="mono">55%</b></div>
+                  <div><span>Midstream</span><div class="ff-sp-track"><i style="width:55%"></i></div><b class="mono">55%</b></div>
+                  <div><span>Tail-End</span><div class="ff-sp-track gold"><i style="width:55%"></i></div><b class="mono">55%</b></div>
+                </div>
+                <p class="ff-sp-verdict">Under 55% supply, zero plots drop to 0%.</p>
+              </div>
+
+              <div class="ff-slab-pane" data-pane="3">
+                <div class="ff-sp-kicker mono">04 / DELIVER &amp; PROVE</div>
+                <div class="ff-sp-receipt">
+                  <div class="ff-sr-top"><strong>FarmFlow Water Slip</strong><span class="mono">#204</span></div>
+                  <div class="ff-sr-row"><span>Plot</span><b>Rice Field (Tail-safe)</b></div>
+                  <div class="ff-sr-row"><span>Allocated</span><b class="mono">420 L &middot; Solar DC</b></div>
+                  <div class="ff-sr-row"><span>Audit Trail</span><b class="ok">Timestamped</b></div>
+                  <div class="ff-sr-stamp mono">DELIVERED FAIRLY</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ff-slab-controls" role="tablist" aria-label="Automated cycle phases">
+              <button type="button" class="ff-sc-tab active" role="tab" aria-selected="true" data-slab-btn="0" onclick="setSlabStep(0, true)">01 Read</button>
+              <button type="button" class="ff-sc-tab" role="tab" aria-selected="false" data-slab-btn="1" onclick="setSlabStep(1, true)">02 Check</button>
+              <button type="button" class="ff-sc-tab" role="tab" aria-selected="false" data-slab-btn="2" onclick="setSlabStep(2, true)">03 Split</button>
+              <button type="button" class="ff-sc-tab" role="tab" aria-selected="false" data-slab-btn="3" onclick="setSlabStep(3, true)">04 Slip</button>
+              <button type="button" class="ff-sc-play" id="ff-slab-play-btn" aria-label="Pause cycle walkthrough" onclick="toggleSlabPlay()">Pause</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="ff-section" id="the-story">
       <div class="ff-story-grid reveal">
@@ -533,6 +628,11 @@
     <section class="ff-manifesto" id="ff-manifesto" aria-label="FarmFlow Promise">
       <div class="ff-manifesto-inner">
         <p class="ff-kicker ff-manifesto-kicker">The FarmFlow pledge</p>
+        <div class="ff-kinetic-trio" aria-hidden="true">
+          <span class="ff-kt-word" style="--i:0">Sun.</span>
+          <span class="ff-kt-word" style="--i:1">Soil.</span>
+          <span class="ff-kt-word kt-accent" style="--i:2">Share.</span>
+        </div>
         <p class="ff-manifesto-line">The morning sun pays the power bill.</p>
         <p class="ff-manifesto-line">The math keeps the village at peace.</p>
         <p class="ff-manifesto-line accent">Every acre gets its honest chance.</p>
@@ -1141,6 +1241,16 @@
         <span>Photography: Wikimedia Commons (CC BY-SA 4.0) &middot; SMMIMAGES, Frank Schulenburg, iMahesh, Prabuddha Raj, Sustainable Intentions.</span>
       </div>
     </footer>
+    <nav class="ff-chapter-rail" id="ff-chapter-rail" aria-label="Landing page chapters">
+      <a href="#main-landing-content" data-rail-sec="main-landing-content"><em>I</em><span>Overview</span></a>
+      <a href="#ff-auto-slab" data-rail-sec="ff-auto-slab"><em>II</em><span>Cycle</span></a>
+      <a href="#the-story" data-rail-sec="the-story"><em>III</em><span>Problem</span></a>
+      <a href="#architecture" data-rail-sec="architecture"><em>IV</em><span>Microgrid</span></a>
+      <a href="#crop-science" data-rail-sec="crop-science"><em>V</em><span>Crops</span></a>
+      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>VI</em><span>Scarcity</span></a>
+      <a href="#how-it-works" data-rail-sec="how-it-works"><em>VII</em><span>Schedule</span></a>
+      <a href="#who-its-for" data-rail-sec="who-its-for"><em>VIII</em><span>Portals</span></a>
+    </nav>
     <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
       <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
@@ -2047,6 +2157,6 @@
     </div>
   </div>
   <script src="/app.js?v=33"></script>
-  <script src="/experience.js?v=34"></script>
+  <script src="/experience.js?v=36"></script>
 </body>
 </html>
