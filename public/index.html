@@ -14,8 +14,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link rel="stylesheet" href="/styles.css?v=29"/>
-  <link rel="stylesheet" href="/experience.css?v=30"/>
+  <link rel="stylesheet" href="/styles.css?v=31"/>
+  <link rel="stylesheet" href="/experience.css?v=36"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -75,7 +75,10 @@
           </button>
           <span class="ff-nav-sep" aria-hidden="true"></span>
           <a href="#auth-card" class="ff-nav-signin" onclick="focusLoginCard(event)">Sign in</a>
-          <button type="button" class="btn btn-primary ff-nav-cta" onclick="focusLoginCard(null, 'farmer')">Open Demo</button>
+          <button type="button" class="btn btn-primary ff-nav-cta ff-solix-cta" onclick="focusLoginCard(null, 'farmer')">
+            <span>Open Demo</span>
+            <span class="ff-cta-badge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg></span>
+          </button>
           <button
             type="button"
             class="ff-hamburger"
@@ -109,60 +112,105 @@
       </div>
     </header>
 
-    <section class="ff-hero ff-hero-cinematic" id="main-landing-content">
-      <div class="ff-hero-bg" aria-hidden="true">
-        <img
-          src="/images/canal-water-sunset.jpg?v=29"
-          alt=""
-          class="ff-hero-bg-img"
-          id="ff-hero-parallax-img"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div class="ff-hero-scrim"></div>
-        <div class="ff-hero-sunbloom"></div>
-      </div>
-      <div class="ff-hero-inner ff-hero-cin-inner">
-        <div class="ff-hero-copy ff-hero-cin-copy">
-          <p class="ff-hero-eyebrow"><span class="live-dot" aria-hidden="true"></span> Solar canal irrigation platform</p>
-          <h1 class="ff-hero-title ff-hero-editorial ff-hero-cin-title">
-            <span class="ff-line-mask"><span>Water every field</span></span>
-            <span class="ff-line-mask"><span><em>fairly</em>, by <em>sunlight</em></span></span>
-          </h1>
-          <p class="ff-hero-lead ff-hero-cin-lead">
-            FarmFlow coordinates solar pumping windows, root-zone soil intelligence, and equitable Nash-bargaining canal distribution across neighboring plots — without diesel generators or guesswork.
-          </p>
-          <div class="ff-hero-ctas">
-            <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe ff-hero-primary" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
-            <a href="#architecture" class="btn ff-btn-lg ff-magnetic ff-hero-ghost">Explore architecture</a>
-          </div>
-          <dl class="ff-hero-meta ff-hero-cin-meta">
-            <div><dt>Microgrid</dt><dd>4 kW PV &middot; 48V LiFePO4</dd></div>
-            <div><dt>Allocation</dt><dd>Need-weighted fair sharing</dd></div>
-            <div><dt>Portals</dt><dd>Farmer &amp; Coordinator</dd></div>
-          </dl>
+    <section class="ff-hero ff-hero-cinematic ff-hero-farma" id="main-landing-content">
+      <div class="ff-farma-frame">
+        <div class="ff-hero-bg" aria-hidden="true">
+          <img
+            src="/images/canal-water-sunset.jpg?v=31"
+            alt="Irrigated green rice fields and balanced water channels under clear skies"
+            class="ff-hero-bg-img"
+            id="ff-hero-parallax-img"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <div class="ff-hero-scrim ff-farma-scrim"></div>
+          <div class="ff-hero-sunbloom"></div>
         </div>
 
-        <aside class="ff-hero-hud" aria-label="Live station readout">
-          <div class="ff-hud-head">
-            <span class="ff-hud-live"><i class="live-dot" aria-hidden="true"></i> Station readout</span>
+        <aside class="ff-hero-hud ff-farma-olive-card" aria-label="Live station readout">
+          <div class="ff-olive-top">
+            <div class="ff-olive-avatars" aria-hidden="true">
+              <span data-ico-only="sun"></span>
+              <span data-ico-only="droplets"></span>
+              <span data-ico-only="battery"></span>
+            </div>
             <span class="ff-hud-sky"><span id="hero-sky-ico" data-ico-only="sun"></span><strong id="hero-sky-label">Loading…</strong></span>
           </div>
-          <div class="ff-hud-metric">
-            <div>
-              <span class="ff-hud-lbl">Battery reserve</span>
-              <div class="ff-hud-big mono" id="hero-soc-val">--%</div>
-            </div>
-            <div class="ff-hud-sub" id="hero-soc-note">Checking reserve</div>
+          <div class="ff-olive-metric">
+            <div class="ff-hud-big mono" id="hero-soc-val">--%</div>
+            <div class="ff-olive-caption">Battery reserve<br/><span id="hero-soc-note">Checking reserve</span></div>
           </div>
-          <div class="ff-hud-bar" aria-hidden="true"><div id="hero-soc-bar" style="width:0%"></div></div>
-          <div class="ff-hud-foot">
+          <div class="ff-hud-bar ff-olive-bar" aria-hidden="true"><div id="hero-soc-bar" style="width:0%"></div></div>
+          <div class="ff-olive-foot">
             <span id="hero-sky-sub">Station weather</span>
-            <a href="#live-microgrid">Live telemetry &darr;</a>
+            <a href="#live-microgrid" class="ff-olive-circle" aria-label="Jump to live station telemetry">&darr;</a>
           </div>
         </aside>
+
+        <div class="ff-farma-bottom">
+          <div class="ff-farma-head-col">
+            <p class="ff-hero-eyebrow ff-farma-eyebrow"><span class="live-dot" aria-hidden="true"></span> Solar canal irrigation</p>
+            <h1 class="ff-hero-title ff-hero-editorial ff-hero-cin-title ff-farma-title">
+              <span class="ff-line-mask"><span>Smart Solar Power</span></span>
+              <span class="ff-line-mask"><span>Fairer Water Sharing</span></span>
+              <span class="ff-line-mask"><span><em>Less</em> Diesel Waste</span></span>
+            </h1>
+          </div>
+          <div class="ff-farma-cta-col">
+            <p class="ff-hero-lead ff-farma-lead">
+              FarmFlow combines 48V solar pumping, root-zone soil telemetry, and need-weighted Nash bargaining so every neighboring plot receives its fair share — from one clear platform.
+            </p>
+            <div class="ff-hero-ctas ff-farma-ctas">
+              <button type="button" class="btn ff-btn-lg ff-magnetic ff-btn-wipe ff-pill-white ff-solix-cta" onclick="focusLoginCard(null, 'farmer', true)">
+                <span>Open Farmer Portal</span>
+                <span class="ff-cta-badge ff-cta-badge-dark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg></span>
+              </button>
+              <a href="#architecture" class="btn ff-btn-lg ff-magnetic ff-pill-outline">Explore architecture</a>
+            </div>
+          </div>
+        </div>
+
+        <dl class="ff-solix-notch" aria-label="Microgrid hardware specifications">
+          <div>
+            <dd class="mono">48V</dd>
+            <dt>LiFePO4 backup bus</dt>
+          </div>
+          <div>
+            <dd class="mono">12 kWh</dd>
+            <dt>Protected battery bank</dt>
+          </div>
+          <div>
+            <dd class="mono">5 HP</dd>
+            <dt>Solar DC canal pump</dt>
+          </div>
+        </dl>
       </div>
-      <div class="ff-hero-scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </section>
+
+    <section class="ff-farma-pillars" aria-label="Core platform pillars">
+      <div class="ff-pillars-inner">
+        <div class="ff-pillar-col">
+          <div class="ff-pillar-head">
+            <h3>Real-Time Solar<br/>&amp; Soil Insights</h3>
+            <span class="ff-pillar-ico" data-ico-only="sun"></span>
+          </div>
+          <p>4 kW PV generation, 48V reserve &amp; root-zone moisture tracked continuously</p>
+        </div>
+        <div class="ff-pillar-col">
+          <div class="ff-pillar-head">
+            <h3>Fair-Share Canal<br/>Allocation</h3>
+            <span class="ff-pillar-ico" data-ico-only="scale"></span>
+          </div>
+          <p>Need-weighted Nash bargaining keeps tail-end plots watered during scarcity</p>
+        </div>
+        <div class="ff-pillar-col">
+          <div class="ff-pillar-head">
+            <h3>5-Day Weather<br/>&amp; Voice Briefs</h3>
+            <span class="ff-pillar-ico" data-ico-only="cloud-rain"></span>
+          </div>
+          <p>Rainfall-adjusted ETc schedules plus spoken daily reports in plain language</p>
+        </div>
+      </div>
     </section>
 
     <section class="ff-telemetry-bar" id="live-microgrid" aria-label="Live station readings">
@@ -229,7 +277,6 @@
     </div>
 
     <section class="ff-section" id="the-story">
-      <div class="ff-chapter-rule mono"><span>01 / The problem</span><span>Why coordination matters</span></div>
       <div class="ff-story-grid reveal">
         <figure class="ff-story-figure">
           <div class="ff-story-frame ff-img-clip">
@@ -274,9 +321,16 @@
       </div>
     </section>
 
+    <div class="ff-contour-bridge ff-contour-to-forest" aria-hidden="true">
+      <svg viewBox="0 0 1440 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="ff-cb-line" d="M0 30 Q360 2 720 34 T1440 20" fill="none" stroke="rgba(35,72,32,0.16)" stroke-width="1.2"/>
+        <path class="ff-cb-line" d="M0 44 Q380 14 760 46 T1440 32" fill="none" stroke="rgba(123,161,58,0.28)" stroke-width="1.2"/>
+        <path class="ff-cb-fill" d="M0 42 C240 6, 520 58, 860 26 C1120 2, 1300 32, 1440 18 L1440 64 L0 64 Z"/>
+      </svg>
+    </div>
+
     <section class="ff-band-dark" id="architecture">
       <div class="ff-band-inner">
-        <div class="ff-chapter-rule ff-rule-inv mono"><span>02 / System architecture</span><span>48V DC &middot; 100mm PVC</span></div>
         <div class="ff-sec-head ff-sec-head-left reveal">
           <p class="ff-kicker ff-kicker-left ff-kicker-inv">System architecture</p>
           <h2 class="ff-h2 ff-h2-inv">Engineered from sunlight to every lateral valve</h2>
@@ -375,8 +429,24 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="crop-science">
-      <div class="ff-chapter-rule mono"><span>03 / Crop science</span><span>Interactive FAO-56 model</span></div>
+    <div class="ff-formula-bridge" aria-label="Core hydraulic and energy specifications">
+      <div class="ff-contour-bridge ff-contour-from-forest" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="ff-cb-top" d="M0 0 L1440 0 L1440 14 C1220 44, 940 8, 660 28 C380 48, 160 12, 0 30 Z"/>
+        </svg>
+      </div>
+      <div class="ff-fb-strip-inner mono">
+        <span class="ff-spec-chip"><i data-ico-only="sun"></i><b>ETc = ET₀ × Kc</b><small>FAO-56 demand</small></span>
+        <span class="ff-spec-sep" aria-hidden="true"></span>
+        <span class="ff-spec-chip"><i data-ico-only="scale"></i><b>∏(Uᵢ − dᵢ)ʷ</b><small>Nash fairness</small></span>
+        <span class="ff-spec-sep" aria-hidden="true"></span>
+        <span class="ff-spec-chip"><i data-ico-only="shield"></i><b>20% SoC floor</b><small>LiFePO4 guard</small></span>
+        <span class="ff-spec-sep" aria-hidden="true"></span>
+        <span class="ff-spec-chip"><i data-ico-only="droplets"></i><b>100mm PVC</b><small>Pressurized line</small></span>
+      </div>
+    </div>
+
+    <section class="ff-section" id="crop-science">
       <div class="ff-sec-head ff-sec-head-left reveal">
         <p class="ff-kicker ff-kicker-left">Root-zone intelligence</p>
         <h2 class="ff-h2">See how water need evolves as a crop matures</h2>
@@ -425,8 +495,19 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="fairness-demo">
-      <div class="ff-chapter-rule mono"><span>04 / Fair allocation</span><span>Nash bargaining simulator</span></div>
+    <div class="ff-canal-bridge" aria-label="Interactive fairness simulator transition">
+      <div class="ff-canal-bridge-inner">
+        <span class="ff-cb-stat"><i data-ico-only="check-circle"></i>Zero plots left at 0%</span>
+        <div class="ff-cb-flow" aria-hidden="true"><span class="ff-cb-pulse"></span></div>
+        <button type="button" class="ff-cb-jump" onclick="document.getElementById('fairness-slider')?.focus({preventScroll:true});document.getElementById('fairness-demo')?.scrollIntoView({behavior:'smooth',block:'start'})">
+          Try scarcity slider <span aria-hidden="true">&darr;</span>
+        </button>
+        <div class="ff-cb-flow" aria-hidden="true"><span class="ff-cb-pulse ff-pulse-delay"></span></div>
+        <span class="ff-cb-stat"><i data-ico-only="droplets"></i>Tail-end share protected</span>
+      </div>
+    </div>
+
+    <section class="ff-section" id="fairness-demo">
       <div class="ff-sec-head ff-sec-head-left">
         <p class="ff-kicker ff-kicker-left">Interactive allocation model</p>
         <h2 class="ff-h2">Compare first-come pumping with fair-share allocation</h2>
@@ -482,8 +563,33 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="how-it-works">
-      <div class="ff-chapter-rule mono"><span>05 / Daily cycle</span><span>Sunrise to evening record</span></div>
+    <div class="ff-day-bridge" aria-label="Daily irrigation schedule jump bar">
+      <div class="ff-day-bridge-inner">
+        <div class="ff-day-track" aria-hidden="true"></div>
+        <button type="button" class="ff-day-node active" data-db-idx="0" onclick="selectTimelineStep(0);document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth',block:'center'})">
+          <span class="ff-dn-dot"></span>
+          <span class="ff-dn-time mono">06:00</span>
+          <span class="ff-dn-lbl">Assess fields</span>
+        </button>
+        <button type="button" class="ff-day-node" data-db-idx="1" onclick="selectTimelineStep(1);document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth',block:'center'})">
+          <span class="ff-dn-dot"></span>
+          <span class="ff-dn-time mono">09:30</span>
+          <span class="ff-dn-lbl">Allocate supply</span>
+        </button>
+        <button type="button" class="ff-day-node" data-db-idx="2" onclick="selectTimelineStep(2);document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth',block:'center'})">
+          <span class="ff-dn-dot"></span>
+          <span class="ff-dn-time mono">11:30</span>
+          <span class="ff-dn-lbl">Pump on solar</span>
+        </button>
+        <button type="button" class="ff-day-node" data-db-idx="3" onclick="selectTimelineStep(3);document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth',block:'center'})">
+          <span class="ff-dn-dot"></span>
+          <span class="ff-dn-time mono">17:00</span>
+          <span class="ff-dn-lbl">Log &amp; report</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="ff-section" id="how-it-works">
       <div class="ff-sec-head ff-sec-head-left">
         <p class="ff-kicker ff-kicker-left">Daily operating cycle</p>
         <h2 class="ff-h2">From morning sensor check to evening delivery record</h2>
@@ -538,8 +644,44 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="who-its-for">
-      <div class="ff-chapter-rule mono"><span>06 / Dual interfaces</span><span>Farmer &amp; Coordinator</span></div>
+    <section class="ff-farma-audiences" aria-label="Built for every role along the canal">
+      <img src="/images/canal-aerial-network.jpg?v=31" alt="" class="ff-aud-bg" loading="eager" decoding="async"/>
+      <div class="ff-aud-scrim" aria-hidden="true"></div>
+      <div class="ff-aud-grid">
+        <div class="ff-aud-col">
+          <span class="ff-aud-mark" data-ico-only="sprout"></span>
+          <h3>For<br/>Smallholders</h3>
+          <p>Plain-language soil status, rain alerts, and one-tap water requests without charts or jargon.</p>
+        </div>
+        <div class="ff-aud-col">
+          <span class="ff-aud-mark" data-ico-only="droplets"></span>
+          <h3>For Shared<br/>Canals</h3>
+          <p>Need-weighted turns balance upstream draw so tail-end fields stay irrigated during dry weeks.</p>
+        </div>
+        <div class="ff-aud-col">
+          <span class="ff-aud-mark" data-ico-only="sliders"></span>
+          <h3>For<br/>Coordinators</h3>
+          <p>Live 48V microgrid telemetry, interactive valve topology, and 20% battery reserve protection.</p>
+        </div>
+        <div class="ff-aud-col">
+          <span class="ff-aud-mark" data-ico-only="file-text"></span>
+          <h3>For<br/>Cooperatives</h3>
+          <p>Timestamped audit logs, printable delivery slips, and multi-epoch scarcity simulation reports.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="ff-portal-bridge-wrap">
+      <div class="ff-portal-bridge">
+        <span><i data-ico-only="sun"></i> <b>1</b> shared solar pump</span>
+        <i class="ff-pb-div" aria-hidden="true"></i>
+        <span><i data-ico-only="droplets"></i> <b>3</b> protected canal zones</span>
+        <i class="ff-pb-div" aria-hidden="true"></i>
+        <span><i data-ico-only="users"></i> <b>2</b> tailored portals</span>
+      </div>
+    </div>
+
+    <section class="ff-section" id="who-its-for">
       <div class="ff-sec-head ff-sec-head-left">
         <p class="ff-kicker ff-kicker-left">Two tailored interfaces</p>
         <h2 class="ff-h2">One system designed for two distinct audiences</h2>
@@ -641,8 +783,8 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="benefits">
-      <div class="ff-chapter-rule mono"><span>07 / Capabilities</span><span>Day-to-day operations</span></div>
+    <section class="ff-band-sage" id="benefits">
+      <div class="ff-section ff-section-in-band">
       <div class="ff-sec-head ff-sec-head-left">
         <p class="ff-kicker ff-kicker-left">Capabilities</p>
         <h2 class="ff-h2">Built for day-to-day irrigation operations</h2>
@@ -717,24 +859,26 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="ff-section ff-figures-wrap reveal" id="at-a-glance">
-      <dl class="ff-figures">
-        <div><dt>Supported crops</dt><dd id="ff-crop-count" data-count-to="13">13</dd><span>FAO-56 Kc profiles</span></div>
-        <div><dt>PV array capacity</dt><dd data-count-to="4" data-count-suffix=" kW">4 kW</dd><span>48V LiFePO4 backup</span></div>
-        <div><dt>Weather horizon</dt><dd data-count-to="5" data-count-suffix=" days">5 days</dd><span>Live GPS forecast</span></div>
-        <div><dt>Diesel design spec</dt><dd data-count-to="0" data-count-suffix=" L">0 L</dd><span>Solar-powered pump</span></div>
-      </dl>
-      <div class="ff-trust-row">
-        <span><i data-ico-only="check"></i> Sample farms included</span>
-        <span><i data-ico-only="check"></i> No setup required</span>
-        <span><i data-ico-only="check"></i> Keyboard &amp; mobile ready</span>
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="faq">
-      <div class="ff-chapter-rule mono"><span>08 / Common questions</span><span>Operations FAQ</span></div>
+    <section class="ff-band-kpi reveal" id="at-a-glance">
+      <div class="ff-band-kpi-inner">
+        <dl class="ff-figures ff-figures-forest">
+          <div><dt>Supported crops</dt><dd id="ff-crop-count" data-count-to="13">13</dd><span>FAO-56 Kc profiles</span></div>
+          <div><dt>PV array capacity</dt><dd data-count-to="4" data-count-suffix=" kW">4 kW</dd><span>48V LiFePO4 backup</span></div>
+          <div><dt>Weather horizon</dt><dd data-count-to="5" data-count-suffix=" days">5 days</dd><span>Live GPS forecast</span></div>
+          <div><dt>Diesel design spec</dt><dd data-count-to="0" data-count-suffix=" L">0 L</dd><span>Solar-powered pump</span></div>
+        </dl>
+        <div class="ff-trust-row ff-trust-forest">
+          <span><i data-ico-only="check"></i> Sample farms included</span>
+          <span><i data-ico-only="check"></i> No setup required</span>
+          <span><i data-ico-only="check"></i> Keyboard &amp; mobile ready</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ff-section" id="faq">
       <div class="ff-faq-grid">
         <div class="ff-faq-head">
           <p class="ff-kicker ff-kicker-left">FAQ</p>
@@ -766,8 +910,8 @@
       </div>
     </section>
 
-    <section class="ff-section ff-feedback-wrap" id="ff-feedback-strip">
-      <div class="ff-feedback-bar">
+    <section class="ff-band-feedback" id="ff-feedback-strip">
+      <div class="ff-feedback-bar ff-fb-seamless">
         <div class="ff-fb-copy">
           <strong>Was this walkthrough clear?</strong>
           <span>Saved locally in your browser to note how the demo felt.</span>
@@ -782,7 +926,6 @@
     </section>
 
     <section class="ff-section ff-signin-section" id="auth-card">
-      <div class="ff-chapter-rule mono"><span>09 / Access portal</span><span>Pre-loaded demo credentials</span></div>
       <div class="ff-signin-shell">
         <div class="ff-signin-pitch">
           <p class="ff-kicker ff-kicker-left">Access portal</p>
@@ -878,8 +1021,14 @@
         <h2 class="ff-closing-display">Built for the fields that <em>feed us</em></h2>
         <p class="ff-closing-sub">Open either pre-loaded portal immediately — inspect live solar telemetry, fair-share scheduling, and field-ready simplicity.</p>
         <div class="ff-closing-ctas">
-          <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
-          <button type="button" class="btn btn-instrument ff-btn-lg ff-magnetic" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Portal</button>
+          <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe ff-solix-cta" onclick="focusLoginCard(null, 'farmer', true)">
+            <span>Open Farmer Portal</span>
+            <span class="ff-cta-badge ff-cta-badge-dark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg></span>
+          </button>
+          <button type="button" class="btn btn-instrument ff-btn-lg ff-magnetic ff-solix-cta ff-solix-cta-inv" onclick="focusLoginCard(null, 'admin', true)">
+            <span>Open Coordinator Portal</span>
+            <span class="ff-cta-badge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg></span>
+          </button>
         </div>
       </div>
     </section>
@@ -1831,7 +1980,7 @@
       </div>
     </div>
   </div>
-  <script src="/app.js?v=30"></script>
-  <script src="/experience.js?v=30"></script>
+  <script src="/app.js?v=31"></script>
+  <script src="/experience.js?v=33"></script>
 </body>
 </html>

@@ -1039,3 +1039,1520 @@
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   FARMA-INSPIRED SUNLIT LANDING LANGUAGE — v31
+   Pale sage-cream canvas · Pasture forest green · Vivid meadow-olive card
+   ========================================================================== */
+
+#login-page {
+  background: #f1f6e6;
+}
+
+[data-theme="dark"] #login-page {
+  background: #0d130e;
+}
+
+#login-page .ff-nav {
+  background: #f1f6e6;
+  border-bottom-color: rgba(35, 72, 32, 0.1);
+}
+
+#login-page .ff-nav.scrolled {
+  background: rgba(241, 246, 230, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom-color: rgba(35, 72, 32, 0.14);
+}
+
+[data-theme="dark"] #login-page .ff-nav {
+  background: #0d130e;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] #login-page .ff-nav.scrolled {
+  background: rgba(13, 19, 14, 0.94);
+}
+
+#login-page .ff-nav-cta {
+  background: #234820;
+  color: #f4f7ec;
+  border-radius: 9999px;
+  padding: 9px 20px;
+}
+
+#login-page .ff-nav-cta:hover {
+  background: #1b3818;
+}
+
+[data-theme="dark"] #login-page .ff-nav-cta {
+  background: #8ab341;
+  color: #0e1909;
+}
+
+/* Framed Sunlit Panoramic Hero */
+.ff-hero.ff-hero-farma {
+  background: #f1f6e6;
+  min-height: auto;
+  padding: 16px 24px 0;
+  border-bottom: none;
+  color: #f4f7ec;
+}
+
+[data-theme="dark"] .ff-hero.ff-hero-farma {
+  background: #0d130e;
+}
+
+.ff-farma-frame {
+  position: relative;
+  max-width: 1360px;
+  width: 100%;
+  min-height: min(calc(100vh - 98px), 740px);
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 40px 40px;
+  box-shadow: 0 24px 60px rgba(24, 46, 20, 0.16);
+}
+
+.ff-hero-scrim.ff-farma-scrim {
+  background:
+    linear-gradient(180deg, rgba(16, 30, 14, 0.10) 0%, rgba(16, 30, 14, 0.08) 42%, rgba(16, 30, 14, 0.72) 82%, rgba(14, 24, 12, 0.88) 100%),
+    linear-gradient(90deg, rgba(16, 30, 14, 0.36) 0%, transparent 55%);
+}
+
+/* Upper-right floating meadow-olive stat card */
+.ff-hero-hud.ff-farma-olive-card {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  width: 274px;
+  background: rgba(124, 162, 58, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  padding: 18px 20px;
+  color: #f9fbf4;
+  box-shadow: 0 20px 42px rgba(20, 38, 12, 0.26);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.ff-olive-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ff-olive-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ff-olive-avatars span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid #f4f7ec;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.72rem;
+}
+
+.ff-olive-avatars span+span {
+  margin-left: -7px;
+  background: #234820;
+}
+
+.ff-olive-avatars span:last-child {
+  background: #e9f2d4;
+  color: #234820;
+}
+
+.ff-farma-olive-card .ff-hud-sky {
+  font-size: 0.76rem;
+  color: #f9fbf4;
+}
+
+.ff-farma-olive-card .ff-hud-sky .ico {
+  color: #ffffff;
+}
+
+.ff-olive-metric {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ff-farma-olive-card .ff-hud-big {
+  font-size: 2.6rem;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.ff-olive-caption {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: rgba(249, 251, 244, 0.92);
+  text-align: right;
+}
+
+.ff-olive-bar {
+  background: rgba(255, 255, 255, 0.28);
+  margin-bottom: 12px;
+}
+
+.ff-olive-bar>div {
+  background: #ffffff;
+}
+
+.ff-olive-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.73rem;
+  color: rgba(249, 251, 244, 0.92);
+}
+
+.ff-olive-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f4f7ec;
+  color: #234820;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ease), background-color 160ms var(--ease);
+}
+
+.ff-olive-circle:hover {
+  transform: translateY(2px);
+  background: #ffffff;
+}
+
+/* Bottom hero headline (left) + copy & pill CTAs (right) */
+.ff-farma-bottom {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.8fr);
+  gap: 36px;
+  align-items: end;
+}
+
+.ff-farma-eyebrow {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #f4f7ec;
+  margin-bottom: 14px;
+}
+
+.ff-farma-title {
+  font-size: clamp(2.85rem, 5.4vw, 4.65rem) !important;
+  line-height: 1.02 !important;
+  margin-bottom: 0 !important;
+}
+
+.ff-farma-title em {
+  color: #d7f39d !important;
+}
+
+.ff-farma-cta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.ff-farma-lead {
+  font-size: 0.95rem !important;
+  line-height: 1.58 !important;
+  color: rgba(244, 247, 236, 0.9) !important;
+  margin-bottom: 0 !important;
+}
+
+.ff-farma-ctas {
+  margin-bottom: 0 !important;
+}
+
+.ff-pill-white {
+  background: #f6f8f0 !important;
+  color: #1c3a19 !important;
+  border: 1px solid #f6f8f0 !important;
+  border-radius: 9999px !important;
+  padding: 12px 24px !important;
+  font-weight: 600 !important;
+}
+
+.ff-pill-white:hover {
+  background: #ffffff !important;
+}
+
+.ff-pill-outline {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f6f8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.44) !important;
+  border-radius: 9999px !important;
+  padding: 12px 24px !important;
+  backdrop-filter: blur(8px);
+}
+
+.ff-pill-outline:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Signature 3-Column Open Pillar Strip */
+.ff-farma-pillars {
+  background: #f1f6e6;
+  padding: 44px 28px 46px;
+}
+
+[data-theme="dark"] .ff-farma-pillars {
+  background: #0d130e;
+}
+
+.ff-pillars-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ff-pillar-col {
+  padding: 8px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ff-pillar-col:first-child {
+  padding-left: 0;
+}
+
+.ff-pillar-col:last-child {
+  padding-right: 0;
+}
+
+.ff-pillar-col+.ff-pillar-col {
+  border-left: 1px solid rgba(35, 72, 32, 0.18);
+}
+
+[data-theme="dark"] .ff-pillar-col+.ff-pillar-col {
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+
+.ff-pillar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ff-pillar-head h3 {
+  font-size: 1.38rem;
+  font-weight: 500;
+  line-height: 1.18;
+  color: #1d361a;
+}
+
+[data-theme="dark"] .ff-pillar-head h3 {
+  color: #eef3e8;
+}
+
+.ff-pillar-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #7ba13a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.12rem;
+  flex-shrink: 0;
+}
+
+.ff-pillar-col p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #465742;
+  max-width: 260px;
+}
+
+[data-theme="dark"] .ff-pillar-col p {
+  color: #aeb8a7;
+}
+
+/* Warm Pasture Forest-Green Band replacing stark obsidian black */
+#login-page .ff-band-dark {
+  background: #234820;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+#login-page .ff-band-dark .ff-kicker-inv,
+#login-page .ff-closing-cinematic .ff-kicker-inv {
+  color: #c6ea96 !important;
+}
+
+#login-page .ff-arch-dark {
+  background: #1a3718 !important;
+  border-color: rgba(215, 243, 157, 0.18) !important;
+}
+
+#login-page .ff-telemetry-bar {
+  background: #1f3f1d;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+#login-page .ff-marquee {
+  background: #e6eed6;
+  border-bottom-color: rgba(35, 72, 32, 0.12);
+}
+
+[data-theme="dark"] #login-page .ff-marquee {
+  background: #141c15;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+#login-page .ff-manifesto {
+  background: #234820;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+#login-page .ff-manifesto-line.accent {
+  color: #d7f39d;
+}
+
+#login-page .ff-manifesto-kicker {
+  color: #d7f39d;
+}
+
+#login-page .ff-closing-cinematic {
+  background: #1d3c1b;
+}
+
+#login-page .ff-closing-display em {
+  color: #d7f39d;
+}
+
+#login-page .ff-footer {
+  background: #e8f0d8;
+  border-top: 1px solid rgba(35, 72, 32, 0.14);
+}
+
+[data-theme="dark"] #login-page .ff-footer {
+  background: #0b100c;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Full-Bleed 4-Column Aerial Roles Band */
+.ff-farma-audiences {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #1b3818;
+}
+
+.ff-aud-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ff-aud-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(22, 44, 18, 0.18) 0%, rgba(22, 44, 18, 0.56) 46%, rgba(20, 42, 16, 0.92) 100%);
+}
+
+.ff-aud-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ff-aud-col {
+  padding: 52px 28px 40px;
+  color: #f4f7ec;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: background-color 220ms var(--ease);
+}
+
+.ff-aud-col:first-child {
+  border-left: none;
+}
+
+.ff-aud-col:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ff-aud-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(215, 243, 157, 0.16);
+  border: 1px solid rgba(215, 243, 157, 0.36);
+  color: #d7f39d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.ff-aud-col h3 {
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.16;
+  color: #ffffff;
+}
+
+.ff-aud-col p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: rgba(244, 247, 236, 0.84);
+}
+
+/* Stepped Diagonal Daily Schedule Cards inside 05 / Daily cycle */
+#how-it-works .ff-timeline-arc-card {
+  background: #eaf1db;
+  border-color: rgba(35, 72, 32, 0.14);
+}
+
+[data-theme="dark"] #how-it-works .ff-timeline-arc-card {
+  background: #141c15;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+#how-it-works .ff-tl-step.active {
+  background: #ffffff;
+  border-color: #7ba13a;
+  box-shadow: 0 8px 20px rgba(35, 72, 32, 0.08);
+}
+
+[data-theme="dark"] #how-it-works .ff-tl-step.active {
+  background: #1e291e;
+  border-color: #8ab341;
+}
+
+#how-it-works .ff-tl-detail {
+  background: #ffffff;
+  border-color: rgba(35, 72, 32, 0.12);
+}
+
+[data-theme="dark"] #how-it-works .ff-tl-detail {
+  background: #182119;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 960px) {
+  .ff-farma-frame {
+    min-height: auto;
+    padding: 28px 24px 30px;
+    gap: 32px;
+  }
+
+  .ff-hero-hud.ff-farma-olive-card {
+    align-self: flex-start;
+  }
+
+  .ff-farma-bottom,
+  .ff-pillars-inner,
+  .ff-aud-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ff-pillar-col {
+    padding: 20px 0 !important;
+  }
+
+  .ff-pillar-col+.ff-pillar-col {
+    border-left: none;
+    border-top: 1px solid rgba(35, 72, 32, 0.16);
+  }
+
+  .ff-aud-col {
+    padding: 28px 24px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-hero.ff-hero-farma {
+    padding: 12px 14px 0;
+  }
+
+  .ff-farma-frame {
+    border-radius: 16px;
+    padding: 22px 20px 26px;
+  }
+
+  .ff-hero-hud.ff-farma-olive-card {
+    width: 100%;
+  }
+
+  .ff-farma-title {
+    font-size: clamp(2.2rem, 10.5vw, 3rem) !important;
+  }
+}
+
+
+/* ==========================================================================
+   CHAPTER TRANSITIONS & SEAMLESS RHYTHM — v33
+   Removes double-lined chapter gaps; introduces agricultural-native bridges
+   ========================================================================== */
+
+/* Tighten default vertical section spacing inside landing page */
+#login-page .ff-section {
+  padding: 46px 28px;
+}
+
+#login-page #the-story {
+  padding-top: 44px;
+  padding-bottom: 24px;
+}
+
+#login-page #architecture {
+  border-top: none;
+  border-bottom: none;
+  padding-top: 32px;
+  padding-bottom: 42px;
+}
+
+#login-page #crop-science {
+  padding-top: 44px;
+  padding-bottom: 44px;
+}
+
+#login-page #ff-manifesto {
+  border-top: 3px solid #7ba13a;
+  border-bottom: none;
+}
+
+#login-page #fairness-demo {
+  padding-top: 44px;
+  padding-bottom: 34px;
+}
+
+#login-page #how-it-works {
+  padding-top: 32px;
+  padding-bottom: 44px;
+}
+
+#login-page #who-its-for {
+  padding-top: 28px;
+  padding-bottom: 48px;
+}
+
+#login-page #faq {
+  padding-top: 52px;
+  padding-bottom: 44px;
+}
+
+#login-page #auth-card {
+  border-top: none;
+  padding-top: 50px;
+  padding-bottom: 58px;
+}
+
+#login-page .ff-sec-head-left {
+  margin-bottom: 26px;
+}
+
+/* 1. Terraced Contour SVG Transitions (#the-story -> #architecture -> #crop-science) */
+.ff-contour-bridge {
+  width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ff-contour-bridge svg {
+  display: block;
+  width: 100%;
+  height: 58px;
+}
+
+.ff-contour-to-forest {
+  background: #f1f6e6;
+}
+
+[data-theme="dark"] .ff-contour-to-forest {
+  background: #0d130e;
+}
+
+.ff-contour-to-forest .ff-cb-fill {
+  fill: #234820;
+}
+
+[data-theme="dark"] .ff-contour-to-forest .ff-cb-line {
+  stroke: rgba(198, 234, 150, 0.22);
+}
+
+.ff-formula-bridge {
+  background: #e6eed6;
+  border-bottom: 1px solid rgba(35, 72, 32, 0.12);
+}
+
+[data-theme="dark"] .ff-formula-bridge {
+  background: #141d15;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.ff-contour-from-forest svg {
+  height: 44px;
+}
+
+.ff-contour-from-forest .ff-cb-top {
+  fill: #234820;
+}
+
+.ff-fb-strip-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 28px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.ff-spec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #1c3a19;
+  font-size: 0.78rem;
+}
+
+[data-theme="dark"] .ff-spec-chip {
+  color: #e4edda;
+}
+
+.ff-spec-chip .ico {
+  width: 15px;
+  height: 15px;
+  color: #5b8225;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .ff-spec-chip .ico {
+  color: #a9d96b;
+}
+
+.ff-spec-chip b {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ff-spec-chip small {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: #4f6349;
+}
+
+[data-theme="dark"] .ff-spec-chip small {
+  color: #9ab094;
+}
+
+.ff-spec-sep {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(35, 72, 32, 0.28);
+}
+
+[data-theme="dark"] .ff-spec-sep {
+  background: rgba(215, 243, 157, 0.3);
+}
+
+/* 2. Animated Canal Ripple Strip (#ff-manifesto -> #fairness-demo) */
+.ff-canal-bridge {
+  background: #e6eed6;
+  border-bottom: 1px solid rgba(35, 72, 32, 0.12);
+}
+
+[data-theme="dark"] .ff-canal-bridge {
+  background: #141d15;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.ff-canal-bridge-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 28px;
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.ff-cb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1f3f1d;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .ff-cb-stat {
+  color: #dbe8cc;
+}
+
+.ff-cb-stat .ico {
+  width: 15px;
+  height: 15px;
+  color: #5b8225;
+}
+
+[data-theme="dark"] .ff-cb-stat .ico {
+  color: #a9d96b;
+}
+
+.ff-cb-flow {
+  position: relative;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(35, 72, 32, 0.28) 0 8px, transparent 8px 16px);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+[data-theme="dark"] .ff-cb-flow {
+  background: repeating-linear-gradient(90deg, rgba(198, 234, 150, 0.26) 0 8px, transparent 8px 16px);
+}
+
+.ff-cb-pulse {
+  position: absolute;
+  top: -1px;
+  left: -18%;
+  width: 24%;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #5b8225, #69a9c7, transparent);
+  animation: canalPulseTravel 3.4s linear infinite;
+}
+
+.ff-cb-pulse.ff-pulse-delay {
+  animation-delay: 1.7s;
+}
+
+@keyframes canalPulseTravel {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(580%);
+  }
+}
+
+.ff-cb-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1px solid rgba(35, 72, 32, 0.26);
+  background: #f6f9ef;
+  color: #1f3f1d;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.ff-cb-jump:hover {
+  background: #234820;
+  border-color: #234820;
+  color: #f4f7ec;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .ff-cb-jump {
+  background: #1f2b20;
+  border-color: rgba(198, 234, 150, 0.34);
+  color: #d7f39d;
+}
+
+[data-theme="dark"] .ff-cb-jump:hover {
+  background: #8ab341;
+  border-color: #8ab341;
+  color: #0e1909;
+}
+
+/* 3. Interactive Sunlit Day-Node Bridge (#fairness-demo -> #how-it-works) */
+.ff-day-bridge {
+  padding: 4px 28px 6px;
+}
+
+.ff-day-bridge-inner {
+  position: relative;
+  max-width: 1124px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  background: #e6eed6;
+  border: 1px solid rgba(35, 72, 32, 0.14);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+[data-theme="dark"] .ff-day-bridge-inner {
+  background: #141d15;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ff-day-track {
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  top: 29px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(123, 161, 58, 0.35), rgba(212, 154, 69, 0.72), rgba(78, 168, 133, 0.45));
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ff-day-node {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border: none;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: #465742;
+  transition: transform 180ms var(--ease), color 160ms var(--ease);
+}
+
+.ff-day-node:hover {
+  transform: translateY(-2px);
+  color: #1d361a;
+}
+
+[data-theme="dark"] .ff-day-node {
+  color: #9db098;
+}
+
+[data-theme="dark"] .ff-day-node:hover {
+  color: #edf4e4;
+}
+
+.ff-dn-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f6f9ef;
+  border: 2px solid rgba(35, 72, 32, 0.32);
+  box-shadow: 0 0 0 4px #e6eed6;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+[data-theme="dark"] .ff-dn-dot {
+  background: #1a241b;
+  border-color: rgba(198, 234, 150, 0.34);
+  box-shadow: 0 0 0 4px #141d15;
+}
+
+.ff-day-node.active .ff-dn-dot {
+  background: #d49a45;
+  border-color: #234820;
+  transform: scale(1.12);
+}
+
+[data-theme="dark"] .ff-day-node.active .ff-dn-dot {
+  background: #d49a45;
+  border-color: #f6f9ef;
+}
+
+.ff-dn-time {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #1d361a;
+}
+
+[data-theme="dark"] .ff-dn-time {
+  color: #d7f39d;
+}
+
+.ff-dn-lbl {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* 4. Floating Overlapping Pill Bridge (.ff-farma-audiences -> #who-its-for) */
+.ff-portal-bridge-wrap {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  margin-top: -26px;
+  margin-bottom: 6px;
+}
+
+.ff-portal-bridge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  background: #f6f9ef;
+  border: 1px solid rgba(35, 72, 32, 0.16);
+  box-shadow: 0 14px 34px rgba(20, 42, 16, 0.14);
+  color: #1f3f1d;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .ff-portal-bridge {
+  background: #172118;
+  border-color: rgba(198, 234, 150, 0.24);
+  color: #eef4e7;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+.ff-portal-bridge span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.ff-portal-bridge .ico {
+  width: 15px;
+  height: 15px;
+  color: #6b9132;
+}
+
+[data-theme="dark"] .ff-portal-bridge .ico {
+  color: #a9d96b;
+}
+
+.ff-portal-bridge b {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: #1d361a;
+}
+
+[data-theme="dark"] .ff-portal-bridge b {
+  color: #d7f39d;
+}
+
+.ff-pb-div {
+  width: 1px;
+  height: 16px;
+  background: rgba(35, 72, 32, 0.2);
+}
+
+[data-theme="dark"] .ff-pb-div {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* 5. Full-Bleed Soft Sage Band (#benefits) */
+.ff-band-sage {
+  width: 100%;
+  background: #e6eed6;
+  border-top: 1px solid rgba(35, 72, 32, 0.1);
+}
+
+[data-theme="dark"] .ff-band-sage {
+  background: #131c14;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+#login-page .ff-band-sage .ff-section-in-band {
+  padding: 50px 28px 54px;
+}
+
+#benefits .ff-bento-grid .ff-bento-tile.wide:last-child {
+  grid-column: 1 / -1;
+}
+
+/* 6. Bold Pasture Forest-Green Impact KPI Band (#at-a-glance) */
+.ff-band-kpi {
+  width: 100%;
+  background: #234820;
+  color: #f4f7ec;
+  padding: 46px 28px 40px;
+}
+
+.ff-band-kpi-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.ff-figures.ff-figures-forest {
+  border-top-color: rgba(215, 243, 157, 0.22);
+  border-bottom-color: rgba(215, 243, 157, 0.22);
+}
+
+.ff-figures.ff-figures-forest>div {
+  padding: 26px 24px 26px 0;
+}
+
+.ff-figures.ff-figures-forest>div+div {
+  padding-left: 24px;
+  border-left-color: rgba(215, 243, 157, 0.22);
+}
+
+.ff-figures.ff-figures-forest dt {
+  color: rgba(244, 247, 236, 0.8);
+}
+
+.ff-figures.ff-figures-forest dd {
+  color: #d7f39d;
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+}
+
+.ff-figures.ff-figures-forest span {
+  color: rgba(244, 247, 236, 0.7);
+}
+
+.ff-trust-forest {
+  justify-content: flex-start;
+  margin-top: 20px;
+  color: rgba(244, 247, 236, 0.88);
+}
+
+.ff-trust-forest span {
+  color: rgba(244, 247, 236, 0.88);
+}
+
+.ff-trust-forest .ico {
+  color: #d7f39d;
+}
+
+/* 7. Seamless Soft-Sage Feedback Connector (#ff-feedback-strip) */
+.ff-band-feedback {
+  width: 100%;
+  background: #e6eed6;
+  border-top: 1px solid rgba(35, 72, 32, 0.12);
+  border-bottom: 1px solid rgba(35, 72, 32, 0.12);
+  padding: 18px 28px;
+}
+
+[data-theme="dark"] .ff-band-feedback {
+  background: #141d15;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.ff-feedback-bar.ff-fb-seamless {
+  max-width: 1124px;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0;
+}
+
+/* Responsive transition adjustments */
+@media (max-width: 960px) {
+  .ff-fb-strip-inner {
+    justify-content: flex-start;
+    gap: 10px 18px;
+  }
+
+  .ff-spec-sep {
+    display: none;
+  }
+
+  .ff-canal-bridge-inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .ff-cb-flow {
+    display: none;
+  }
+
+  .ff-day-bridge-inner {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 12px;
+  }
+
+  .ff-day-track {
+    display: none;
+  }
+
+  .ff-figures.ff-figures-forest {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ff-figures.ff-figures-forest>div:nth-child(3) {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #login-page .ff-section {
+    padding: 36px 20px;
+  }
+
+  .ff-contour-bridge svg {
+    height: 36px;
+  }
+
+  .ff-contour-from-forest svg {
+    height: 30px;
+  }
+
+  .ff-fb-strip-inner {
+    padding: 12px 20px 16px;
+    gap: 8px 14px;
+  }
+
+  .ff-portal-bridge {
+    border-radius: 16px;
+    padding: 12px 16px;
+    gap: 8px 14px;
+    font-size: 0.78rem;
+  }
+
+  .ff-pb-div {
+    display: none;
+  }
+
+  .ff-day-bridge {
+    padding: 4px 16px;
+  }
+
+  .ff-band-kpi {
+    padding: 34px 20px 30px;
+  }
+
+  .ff-figures.ff-figures-forest>div {
+    padding: 18px 12px 18px 0;
+  }
+
+  .ff-figures.ff-figures-forest>div+div {
+    padding-left: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-cb-pulse {
+    animation: none !important;
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   WOLFPIXEL / SOLIX REFINEMENTS — v35
+   Inverted-corner hero stat dock · Circular arrow pills · Capsule kickers
+   Dark-pine left scrim (#0b1609) · Subtle radial dot-grid backdrop
+   ========================================================================== */
+
+#login-page {
+  --ff-canvas-bg: #f1f6e6;
+}
+
+[data-theme="dark"] #login-page {
+  --ff-canvas-bg: #0d130e;
+}
+
+/* Deep pine left-edge scrim (#0b1609) letting right-side sunlit paddies glow */
+.ff-hero-scrim.ff-farma-scrim {
+  background:
+    linear-gradient(102deg, rgba(11, 22, 9, 0.86) 0%, rgba(11, 22, 9, 0.56) 36%, rgba(11, 22, 9, 0.14) 68%, rgba(11, 22, 9, 0.08) 100%),
+    linear-gradient(180deg, rgba(11, 22, 9, 0.22) 0%, transparent 26%, transparent 62%, rgba(11, 22, 9, 0.58) 100%);
+}
+
+/* Keep hero bottom stack comfortably above the inverted-corner stat dock */
+.ff-farma-frame {
+  padding: 34px 40px 0;
+  min-height: min(calc(100vh - 96px), 760px);
+  box-shadow: none;
+}
+
+.ff-farma-bottom {
+  padding-bottom: 128px;
+}
+
+/* Signature Solix Inverted-Corner Stat Notch carved from bottom-left of hero */
+.ff-solix-notch {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(112px, auto));
+  gap: 28px;
+  background: var(--ff-canvas-bg);
+  border-top-right-radius: 28px;
+  padding: 20px 34px 12px 6px;
+  margin: 0;
+}
+
+/* Smooth concave fillets linking notch edge seamlessly back into photo */
+.ff-solix-notch::before,
+.ff-solix-notch::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  background: radial-gradient(circle at 100% 0, transparent 25.5px, var(--ff-canvas-bg) 26px);
+}
+
+.ff-solix-notch::before {
+  left: 0;
+  top: -26px;
+}
+
+.ff-solix-notch::after {
+  right: -26px;
+  bottom: 0;
+}
+
+.ff-solix-notch>div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ff-solix-notch dd {
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: #0b1609;
+  margin: 0;
+}
+
+[data-theme="dark"] .ff-solix-notch dd {
+  color: #f3f7ec;
+}
+
+.ff-solix-notch dt {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #526b58;
+  max-width: 112px;
+}
+
+[data-theme="dark"] .ff-solix-notch dt {
+  color: #9eb39e;
+}
+
+/* Tactile Pill Buttons with Embedded Circular Arrow Badge */
+.ff-solix-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9999px !important;
+  padding: 5px 5px 5px 20px !important;
+}
+
+#login-page .ff-nav-cta.ff-solix-cta {
+  padding: 4px 4px 4px 16px !important;
+  gap: 8px;
+}
+
+.ff-cta-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f4f7ec;
+  color: #0b1609;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 220ms var(--ease), background-color 180ms var(--ease);
+}
+
+.ff-cta-badge svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 220ms var(--ease);
+}
+
+#login-page .ff-nav-cta .ff-cta-badge {
+  width: 26px;
+  height: 26px;
+}
+
+.ff-cta-badge-dark {
+  background: #0b1609;
+  color: #f4f7ec;
+}
+
+[data-theme="dark"] #login-page .ff-nav-cta .ff-cta-badge {
+  background: #0e1909;
+  color: #d7f39d;
+}
+
+.ff-solix-cta:hover .ff-cta-badge svg {
+  transform: translate(1.5px, -1.5px);
+}
+
+.ff-solix-cta:hover .ff-cta-badge {
+  transform: scale(1.06);
+}
+
+.ff-solix-cta-inv {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  color: #f6f8f0 !important;
+}
+
+.ff-solix-cta-inv:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Outlined Capsule Section Kickers (inspired by Solix pill tags) */
+#login-page .ff-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #2e510f;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(46, 81, 15, 0.22);
+  margin-bottom: 14px;
+}
+
+[data-theme="dark"] #login-page .ff-kicker {
+  color: #c6ea96;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(198, 234, 150, 0.26);
+}
+
+#login-page .ff-band-dark .ff-kicker-inv,
+#login-page .ff-manifesto .ff-manifesto-kicker,
+#login-page .ff-closing-cinematic .ff-kicker-inv,
+#login-page .ff-manager-scada .ff-kicker-inv {
+  color: #d7f39d !important;
+  background: rgba(215, 243, 157, 0.1);
+  border-color: rgba(215, 243, 157, 0.34);
+}
+
+/* Soft dotted field-grid texture behind #the-story (echoing Solix dotted map) */
+#login-page #the-story {
+  position: relative;
+  background-image: radial-gradient(rgba(46, 81, 15, 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: top center;
+}
+
+[data-theme="dark"] #login-page #the-story {
+  background-image: radial-gradient(rgba(198, 234, 150, 0.09) 1px, transparent 1px);
+}
+
+/* Harmonized deep-forest accent inside pills & nav scrolled state */
+#login-page .ff-nav-signin {
+  padding: 6px 12px;
+  border-radius: 9999px;
+}
+
+#login-page .ff-nav-signin:hover {
+  background: rgba(46, 81, 15, 0.08);
+}
+
+[data-theme="dark"] #login-page .ff-nav-signin:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 960px) {
+  #login-page .ff-nav-cta.ff-solix-cta {
+    display: none;
+  }
+
+  .ff-farma-frame {
+    padding: 26px 24px 0;
+  }
+
+  .ff-farma-bottom {
+    padding-bottom: 24px;
+  }
+
+  .ff-solix-notch {
+    position: relative;
+    z-index: 2;
+    margin: 0 -24px;
+    border-top-right-radius: 0;
+    border-top: 1px solid rgba(46, 81, 15, 0.14);
+    padding: 18px 24px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  [data-theme="dark"] .ff-solix-notch {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .ff-solix-notch::before,
+  .ff-solix-notch::after {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-farma-frame {
+    padding: 22px 20px 0;
+  }
+
+  .ff-solix-notch {
+    margin: 0 -20px;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+
+  .ff-solix-notch dd {
+    font-size: 1.3rem;
+  }
+
+  .ff-solix-notch dt {
+    font-size: 0.68rem;
+  }
+}

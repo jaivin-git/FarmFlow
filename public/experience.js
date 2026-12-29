@@ -30,12 +30,11 @@
     if (!hero) return;
 
     const tl = window.gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.ff-hero-eyebrow', { y: 12, autoAlpha: 0, duration: 0.5 })
-      .from('.ff-hero-cin-title .ff-line-mask > span', { y: 22, autoAlpha: 0, duration: 0.65, stagger: 0.09 }, '-=0.28')
-      .from('.ff-hero-cin-lead', { y: 14, autoAlpha: 0, duration: 0.5 }, '-=0.35')
-      .from('.ff-hero-ctas > *', { y: 12, autoAlpha: 0, duration: 0.45, stagger: 0.08 }, '-=0.3')
-      .from('.ff-hero-cin-meta > div', { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.06 }, '-=0.28')
-      .from('.ff-hero-hud', { y: 24, autoAlpha: 0, scale: 0.97, duration: 0.65 }, '-=0.45');
+    tl.from('.ff-hero-eyebrow', { y: 12, autoAlpha: 0, duration: 0.45 })
+      .from('.ff-hero-cin-title .ff-line-mask > span', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.08 }, '-=0.25')
+      .from('.ff-hero-lead', { y: 12, autoAlpha: 0, duration: 0.45 }, '-=0.3')
+      .from('.ff-hero-ctas > *', { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.08 }, '-=0.28')
+      .from('.ff-hero-hud', { y: 22, autoAlpha: 0, scale: 0.96, duration: 0.6 }, '-=0.45');
   }
 
   /* ---------- 2. ScrollTrigger Parallax & Editorial Reveals ---------- */
@@ -206,14 +205,22 @@
     });
   }
 
+  function syncDayBridge(idx) {
+    document.querySelectorAll('.ff-day-node[data-db-idx]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.dbIdx) === Number(idx));
+    });
+  }
+
   function wrapTimelineSelector() {
     if (typeof window.selectTimelineStep !== 'function') return;
     const orig = window.selectTimelineStep;
     window.selectTimelineStep = function (idx) {
       orig(idx);
       moveSolarArcTo(idx, false);
+      syncDayBridge(idx);
     };
     moveSolarArcTo(0, true);
+    syncDayBridge(0);
   }
 
   /* ---------- 4. Sparkline Draw-In & Soil Needle Sweep ---------- */
