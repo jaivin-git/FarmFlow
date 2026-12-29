@@ -3,13 +3,13 @@
   "battery_soc_pct": 82,
   "battery_voltage": 51.9,
   "panel_capacity_watts": 4000,
-  "weather": "Rainy",
-  "solar_irradiance_wm2": 95,
-  "solar_generation_watts": 400,
+  "weather": "Overcast",
+  "solar_irradiance_wm2": 230,
+  "solar_generation_watts": 1000,
   "pump_power_draw_watts": 0,
   "battery_health_pct": 98,
   "pump_interlock_safe": true,
-  "last_updated": "2026-12-27T15:17:23.665Z",
-  "net_battery_flow_watts": 400,
-  "runtime_hours": 5.4
+  "last_updated": "2026-12-29T10:04:41.380Z",
+  "net_battery_flow_watts": 1000,
+  "runtime_hours": 2.2
 }

@@ -125,19 +125,24 @@ function isDarkMode() {
   return document.documentElement.getAttribute('data-theme') === 'dark';
 }
 
+function readCssToken(name, fallback) {
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 function chartPalette() {
   const dark = isDarkMode();
   return {
-    text: dark ? '#f3f1ec' : '#141917',
-    muted: dark ? '#919e98' : '#59635d',
-    grid: dark ? 'rgba(255,255,255,0.07)' : 'rgba(20,25,23,0.07)',
-    surface: dark ? '#131917' : '#ffffff',
-    green: dark ? '#38c698' : '#0f5243',
-    greenBright: dark ? '#45cf9f' : '#0f6b4b',
-    sky: dark ? '#4db8ee' : '#0b6291',
-    gold: dark ? '#f5b942' : '#9a4e06',
-    danger: dark ? '#f57a73' : '#c42b2b',
-    neutral: dark ? '#4c5753' : '#9aa39e'
+    text: readCssToken('--text', dark ? '#eceee9' : '#151816'),
+    muted: readCssToken('--text-muted', dark ? '#8e9791' : '#5d645f'),
+    grid: readCssToken('--chart-grid', dark ? 'rgba(236,238,233,0.08)' : 'rgba(21,24,22,0.08)'),
+    surface: readCssToken('--surface', dark ? '#181b19' : '#ffffff'),
+    green: readCssToken('--primary', dark ? '#4ea885' : '#164e3e'),
+    greenBright: readCssToken('--primary-light', dark ? '#7ed0b0' : '#1f614e'),
+    sky: readCssToken('--sky', dark ? '#69a9c7' : '#1a5c7a'),
+    gold: readCssToken('--gold', dark ? '#d49a45' : '#8c5308'),
+    danger: readCssToken('--danger', dark ? '#df6f6b' : '#a62d2d'),
+    neutral: readCssToken('--border-strong', dark ? '#3d4540' : '#c2c2b9')
   };
 }
 
@@ -561,7 +566,7 @@ function initLandingMenuBar() {
     if (progFill) progFill.style.transform = `scaleX(${Math.min(1, Math.max(0, y / maxScroll)).toFixed(4)})`;
     const showBack = y > 540;
     if (backTop && showBack !== lastBackVis) { lastBackVis = showBack; backTop.classList.toggle('visible', showBack); }
-    if (!reducedMotion && document.getElementById('login-page')?.classList.contains('active')) {
+    if (!reducedMotion && !window.ScrollTrigger && document.getElementById('login-page')?.classList.contains('active')) {
       if (heroImg && y < 900) {
         heroImg.style.transform = `scale(1.04) translate3d(0, ${(y * 0.038).toFixed(1)}px, 0)`;
       }
@@ -627,7 +632,6 @@ function initLandingCounters() {
 function initLandingNavScroll() {
   initPreloader();
   initLandingMenuBar();
-  initManifestoScroll();
   initCardSpotlight();
   initMagneticButtons();
   updateCropScienceStage(65);
@@ -844,7 +848,8 @@ function initManifestoScroll() {
 }
 
 function initCardSpotlight() {
-  if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || (window.matchMedia && window.matchMedia('(hover: none)').matches)) return;
   let pending = null;
   let spTick = false;
   document.addEventListener('pointermove', e => {
@@ -961,7 +966,7 @@ function renderSimBars(containerId, allocations) {
     if (pct === 0) {
       barClass = 'dry';
       pctClass = 'dry';
-      statusLabel = 'Completely dry!';
+      statusLabel = 'No water delivered';
     } else if (pct < 35) {
       barClass = 'low';
       pctClass = 'low';
@@ -1040,7 +1045,7 @@ function updateFairnessDemo(rawVal) {
     if (supplyPct >= 95) {
       insight.textContent = 'When the canal is full, every neighbor gets all the water their crops need — under both systems.';
     } else if (fcfsDryCount >= 2) {
-      insight.textContent = `At ${supplyPct}% water, first-come leaves ${fcfsDryCount} farms completely dry! FarmFlow shares every drop so all three crops survive.`;
+      insight.textContent = `At ${supplyPct}% water, first-come leaves ${fcfsDryCount} farms completely dry. FarmFlow shares every drop so all three plots stay irrigated.`;
     } else if (fcfsDryCount === 1) {
       insight.textContent = `At ${supplyPct}% water, the old way leaves Dev's far-end field at 0%. FarmFlow keeps all three farms safely watered.`;
     } else {
@@ -1137,7 +1142,7 @@ async function farmerLogin() {
   btn.textContent = 'Signing in…';
   const res = await api('/api/auth/farmer/login', 'POST', { farmerId: id, password: pw });
   btn.disabled = false;
-  btn.textContent = 'Open Farmer Mode';
+  btn.textContent = 'Open Farmer Portal';
   if (res.ok) {
     showFarmer(res.name);
   } else {
@@ -1183,7 +1188,7 @@ async function adminLogin() {
   btn.textContent = 'Signing in…';
   const res = await api('/api/auth/admin/login', 'POST', { username, password });
   btn.disabled = false;
-  btn.textContent = isSetup ? 'Create Admin Account' : 'Open Edge Coordinator';
+  btn.textContent = isSetup ? 'Create Admin Account' : 'Open Coordinator Portal';
   if (res.ok) {
     showAdmin(res.username || username);
   } else {
@@ -1230,12 +1235,12 @@ function syncModeButtons() {
 async function switchInterfaceMode(mode) {
   if (mode !== 'farmer' && mode !== 'coordinator') return;
 
-  // Strict role separation: Farmers cannot access Edge Coordinator view
+  // Strict role separation: Farmers cannot access Coordinator Portal
   if (authRole !== 'admin') {
     interfaceMode = 'farmer';
     syncModeButtons();
     showPage('farmer-page');
-    toast('Edge Coordinator access is restricted to coordinator accounts.', 'warning');
+    toast('Coordinator Portal access is restricted to coordinator accounts.', 'warning');
     return;
   }
 
@@ -1247,14 +1252,14 @@ async function switchInterfaceMode(mode) {
   if (mode === 'coordinator') {
     showPage('admin-page');
     loadDashboard();
-    toast('Switched to Edge Coordinator', 'info');
+    toast('Switched to Coordinator Portal', 'info');
   } else {
     const fName = document.getElementById('admin-username-display')?.textContent || 'Coordinator';
     document.getElementById('farmer-username-display').textContent = fName;
     document.getElementById('farmer-avatar').textContent = initials(fName);
     showPage('farmer-page');
     await loadFarmerPortal();
-    toast('Previewing Farmer Mode', 'info');
+    toast('Previewing Farmer Portal', 'info');
   }
 }
 
@@ -1397,7 +1402,7 @@ function renderSolarTelemetry(tel) {
   const fill = document.getElementById('battery-fill');
   if (fill) {
     fill.style.width = Math.min(100, Math.max(6, soc)) + '%';
-    fill.style.background = soc >= 60 ? '#4ea885' : (soc >= 25 ? '#d49a45' : '#df6f6b');
+    fill.style.background = soc >= 60 ? 'var(--primary)' : (soc >= 25 ? 'var(--gold)' : 'var(--danger)');
   }
 
   const vEl = document.getElementById('battery-voltage-val');
@@ -1431,7 +1436,7 @@ function renderSolarTelemetry(tel) {
       if (runSub) runSub.textContent = 'Ready for 5HP pump cycle';
     } else {
       lockEl.textContent = 'Interlock Active';
-      lockEl.style.color = '#d49a45';
+      lockEl.style.color = '#e5b869';
       if (runSub) runSub.textContent = 'Battery below 20% reserve';
     }
   }
@@ -1451,31 +1456,40 @@ function renderMicrogridFlow(tel) {
   const soc = Number(tel.battery_soc_pct ?? 85);
   const flow = Number(tel.net_battery_flow_watts ?? 0);
   const safe = !!tel.pump_interlock_safe;
-  const pvColor = watts >= 1200 ? '#d49a45' : (watts > 200 ? '#b08b55' : '#6c7570');
+  const pvColor = watts >= 1200 ? '#e5b869' : (watts > 200 ? '#d49a45' : '#6b7570');
   const batColor = soc >= 50 ? '#4ea885' : (soc >= 25 ? '#d49a45' : '#df6f6b');
   const pumpColor = safe ? '#69a9c7' : '#df6f6b';
+  const pvDur = watts >= 2000 ? '1.3s' : (watts >= 600 ? '2.1s' : '3.6s');
   const flowLabel = flow > 50 ? `+${(flow / 1000).toFixed(2)} kW charge` : (flow < -50 ? `${(flow / 1000).toFixed(2)} kW draw` : 'float standby');
   host.innerHTML = `
-    <div class="mg-flow-label mono">48V DC BUS &middot; ${esc(tel.weather || 'Sunny')} &middot; ${esc(flowLabel)}</div>
-    <svg viewBox="0 0 760 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Power flow from solar array through MPPT to battery and pump">
-      <line x1="158" y1="37" x2="218" y2="37" stroke="${pvColor}" stroke-width="2" stroke-dasharray="${watts > 100 ? '5 4' : 'none'}"/>
-      <line x1="364" y1="37" x2="424" y2="37" stroke="${batColor}" stroke-width="2"/>
-      <line x1="572" y1="37" x2="622" y2="37" stroke="${pumpColor}" stroke-width="2" stroke-dasharray="${safe ? 'none' : '4 4'}"/>
-      <polygon points="218,37 211,33 211,41" fill="${pvColor}"/>
-      <polygon points="424,37 417,33 417,41" fill="${batColor}"/>
-      <polygon points="622,37 615,33 615,41" fill="${pumpColor}"/>
-      <rect x="8" y="13" width="150" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${pvColor}" stroke-width="1.2"/>
-      <text x="20" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">PV Array</text>
-      <text x="20" y="49" fill="${pvColor}" font-family="JetBrains Mono, monospace" font-size="10">${watts.toLocaleString()} W</text>
-      <rect x="218" y="13" width="146" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-      <text x="230" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">MPPT Controller</text>
-      <text x="230" y="49" fill="#98a19b" font-family="JetBrains Mono, monospace" font-size="10">${tel.solar_irradiance_wm2 ?? 0} W/m²</text>
-      <rect x="424" y="13" width="148" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${batColor}" stroke-width="1.2"/>
-      <text x="436" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">48V LiFePO4</text>
-      <text x="436" y="49" fill="${batColor}" font-family="JetBrains Mono, monospace" font-size="10">${soc.toFixed(0)}% &middot; ${tel.battery_voltage ?? '--'} V</text>
-      <rect x="622" y="13" width="130" height="48" rx="6" fill="rgba(255,255,255,0.04)" stroke="${pumpColor}" stroke-width="1.2"/>
-      <text x="634" y="33" fill="#eef0ec" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">5HP Pump</text>
-      <text x="634" y="49" fill="${pumpColor}" font-family="JetBrains Mono, monospace" font-size="10">${safe ? 'INTERLOCK OK' : 'LOCKED <20%'}</text>
+    <div class="mg-flow-label mono">48V DC single-line bus &middot; ${esc(tel.weather || 'Sunny')} &middot; ${esc(flowLabel)}</div>
+    <svg viewBox="0 0 760 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Live power flow from solar array through MPPT to battery and pump">
+      <defs>
+        <path id="sc-pv-mppt" d="M158 40H218"/>
+        <path id="sc-mppt-bat" d="${flow < -50 ? 'M424 40H364' : 'M364 40H424'}"/>
+        <path id="sc-bat-pump" d="M572 40H622"/>
+      </defs>
+      <line x1="158" y1="40" x2="218" y2="40" stroke="${pvColor}" stroke-width="2" stroke-dasharray="${watts > 100 ? '5 4' : 'none'}" opacity="0.65"/>
+      <line x1="364" y1="40" x2="424" y2="40" stroke="${batColor}" stroke-width="2" opacity="0.65"/>
+      <line x1="572" y1="40" x2="622" y2="40" stroke="${pumpColor}" stroke-width="2" stroke-dasharray="${safe ? 'none' : '4 4'}" opacity="0.65"/>
+      ${watts > 80 ? `<circle r="3.6" fill="${pvColor}"><animateMotion dur="${pvDur}" repeatCount="indefinite"><mpath href="#sc-pv-mppt"/></animateMotion></circle>` : ''}
+      ${Math.abs(flow) > 40 ? `<circle r="3.6" fill="${batColor}"><animateMotion dur="1.7s" repeatCount="indefinite"><mpath href="#sc-mppt-bat"/></animateMotion></circle>` : ''}
+      ${safe ? `<circle r="3.6" fill="${pumpColor}"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#sc-bat-pump"/></animateMotion></circle>` : ''}
+      <polygon points="218,40 211,36 211,44" fill="${pvColor}"/>
+      <polygon points="424,40 417,36 417,44" fill="${batColor}"/>
+      <polygon points="622,40 615,36 615,44" fill="${pumpColor}"/>
+      <rect x="8" y="14" width="150" height="52" rx="8" fill="#131a17" stroke="${pvColor}" stroke-width="1.25"/>
+      <text x="20" y="36" fill="#eef2ee" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">PV Array</text>
+      <text x="20" y="53" fill="${pvColor}" font-family="JetBrains Mono, monospace" font-size="10.5">${watts.toLocaleString()} W</text>
+      <rect x="218" y="14" width="146" height="52" rx="8" fill="#131a17" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
+      <text x="230" y="36" fill="#eef2ee" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">MPPT Controller</text>
+      <text x="230" y="53" fill="#9aa8a0" font-family="JetBrains Mono, monospace" font-size="10.5">${tel.solar_irradiance_wm2 ?? 0} W/m²</text>
+      <rect x="424" y="14" width="148" height="52" rx="8" fill="#131a17" stroke="${batColor}" stroke-width="1.25"/>
+      <text x="436" y="36" fill="#eef2ee" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">48V LiFePO4</text>
+      <text x="436" y="53" fill="${batColor}" font-family="JetBrains Mono, monospace" font-size="10.5">${soc.toFixed(0)}% &middot; ${tel.battery_voltage ?? '--'} V</text>
+      <rect x="622" y="14" width="130" height="52" rx="8" fill="#131a17" stroke="${pumpColor}" stroke-width="1.25"/>
+      <text x="634" y="36" fill="#eef2ee" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">5HP Pump</text>
+      <text x="634" y="53" fill="${pumpColor}" font-family="JetBrains Mono, monospace" font-size="10.5">${safe ? 'Interlock OK' : 'Locked <20%'}</text>
     </svg>`;
 }
 
@@ -1532,27 +1546,29 @@ async function loadDashboard() {
   const sparkSvg = sparkPts
     ? `<svg class="kpi-spark" viewBox="0 0 72 26" aria-hidden="true"><polyline points="${sparkPts}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     : '';
+  const lastCycle = (data.recent_history || [])[0];
+  const lastSatText = lastCycle && lastCycle.avg_satisfaction != null ? `Latest avg satisfaction ${Number(lastCycle.avg_satisfaction).toFixed(0)}%` : 'No cycles run yet';
 
   document.getElementById('dashboard-stats').innerHTML = `
     <div class="kpi-cell">
-      <div class="kpi-top"><span class="stat-label">Active Farmers</span><span class="kpi-tag">Directory</span></div>
+      <div class="kpi-top"><span class="stat-label">Active farmers</span><span class="kpi-tag">Directory</span></div>
       <div class="stat-value">${data.active || 0}</div>
-      <div class="stat-sub">${data.total_farmers || 0} registered &middot; ${data.total_area_acres || 0} ac</div>
+      <div class="stat-sub">${data.total_farmers || 0} registered &middot; ${data.total_area_acres || 0} acres</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-top"><span class="stat-label">Pending Requests</span><span class="kpi-tag ${pending > 0 ? 'warn' : 'ok'}">${pending > 0 ? 'Action needed' : 'Clear'}</span></div>
+      <div class="kpi-top"><span class="stat-label">Pending requests</span><span class="kpi-tag ${pending > 0 ? 'warn' : 'ok'}">${pending > 0 ? 'Action needed' : 'Clear'}</span></div>
       <div class="stat-value" style="color:${pending > 0 ? 'var(--gold)' : 'var(--text)'}">${pending}</div>
       <div class="stat-sub">${pending > 0 ? 'Awaiting approval &amp; dispatch' : 'Queue up to date'}</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-top"><span class="stat-label">Est. Daily Demand</span><span class="kpi-tag sky">ETc</span></div>
+      <div class="kpi-top"><span class="stat-label">Est. daily demand</span><span class="kpi-tag sky">ETc</span></div>
       <div class="stat-value">${Number(data.est_daily_need_litres || 0).toLocaleString()}<span class="stat-unit">L/day</span></div>
       <div class="stat-sub">${(Number(data.est_daily_need_litres || 0) === 0 && data.solar_telemetry?.weather === 'Rainy') ? 'Rainfall covers today\'s ETc' : 'FAO-56 Penman-Monteith'}</div>
     </div>
     <div class="kpi-cell">
-      <div class="kpi-top"><span class="stat-label">Cycles Recorded</span>${sparkSvg}</div>
+      <div class="kpi-top"><span class="stat-label">Cycles recorded</span>${sparkSvg || '<span class="kpi-tag">History</span>'}</div>
       <div class="stat-value">${data.irrigation_runs || 0}</div>
-      <div class="stat-sub">${Number(data.total_allocated_all_time || 0).toLocaleString()} L total allocated</div>
+      <div class="stat-sub">${Number(data.total_allocated_all_time || 0).toLocaleString()} L total &middot; ${lastSatText}</div>
     </div>`;
 
   renderCropChart(data.crop_distribution || {});
@@ -1626,22 +1642,23 @@ function renderAdminDigitalTwin(farmers, solar) {
 
   if (!valveList) return;
   if (!farmers || !farmers.length) {
-    valveList.innerHTML = `<div class="dt-valve-chip"><span style="opacity:.7">No active field valves registered</span></div>`;
+    valveList.innerHTML = `<span style="font-size:0.74rem;color:var(--instrument-muted)">No active field valves registered</span>`;
+    renderCanalTopologySvg([], pumpSafe);
     return;
   }
 
+  if (!selectedCanalValveId || !farmers.some(f => f.id === selectedCanalValveId)) {
+    selectedCanalValveId = farmers[0].id;
+  }
+
   valveList.innerHTML = farmers.map(f => {
-    const hydrated = f.last_soil_moisture != null && f.last_soil_moisture >= 55;
-    const critical = f.last_soil_moisture != null && f.last_soil_moisture < 35;
-    const badgeClass = critical ? 'badge-red' : (hydrated ? 'badge-sky' : 'badge-neutral');
-    const badgeText = critical ? 'Dry • Priority' : (hydrated ? 'Satisfied' : 'Standby');
+    const mo = f.last_soil_moisture != null ? Number(f.last_soil_moisture) : null;
+    const dotCol = mo == null ? '#9aa39d' : (mo < 35 ? '#df6f6b' : (mo < 55 ? '#d49a45' : '#4ea885'));
+    const isSel = f.id === selectedCanalValveId;
     return `
-      <button type="button" class="dt-valve-chip ${hydrated ? 'active' : ''}" data-valve-id="${esc(f.id)}" onclick="selectCanalValve('${esc(f.id)}')">
-        <div style="min-width:0;text-align:left">
-          <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Valve-${esc(f.id)} <span style="font-weight:400;opacity:.72">(${esc(f.name)})</span></div>
-          <div style="font-size:0.71rem;color:var(--instrument-muted)">${esc(f.crop)} &middot; ${f.area_acres} ac</div>
-        </div>
-        <span class="badge ${badgeClass}">${badgeText}</span>
+      <button type="button" class="dt-valve-pill${isSel ? ' active' : ''}" data-valve-id="${esc(f.id)}" aria-pressed="${isSel}" onclick="selectCanalValve('${esc(f.id)}')">
+        <span class="dt-valve-pill-dot" style="background:${dotCol}" aria-hidden="true"></span>
+        <span class="mono">${esc(f.id)}</span>
       </button>`;
   }).join('');
 
@@ -1677,12 +1694,12 @@ function renderCanalTopologySvg(farmers, pumpSafe) {
     const col = mo == null ? '#98a19b' : (mo < 35 ? '#df6f6b' : (mo < 55 ? '#d49a45' : '#4ea885'));
     const isSel = f.id === selectedCanalValveId;
     return `
-      <g class="topo-node${isSel ? ' sel' : ''}" onclick="selectCanalValve('${esc(f.id)}')" style="cursor:pointer">
+      <g class="topo-node${isSel ? ' sel' : ''}" role="button" tabindex="0" aria-label="Valve ${esc(f.id)}, ${esc(f.name)}, ${esc(f.crop)}, soil moisture ${mo != null ? mo + '%' : 'unavailable'}" aria-pressed="${isSel}" onclick="selectCanalValve('${esc(f.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCanalValve('${esc(f.id)}');}" style="cursor:pointer">
         <line x1="${x}" y1="100" x2="${x}" y2="${stemEnd}" stroke="${col}" stroke-width="${isSel ? 2.5 : 1.5}" opacity="0.85"/>
         <circle cx="${x}" cy="100" r="${isSel ? 6 : 4.5}" fill="${col}"/>
-        <rect x="${x - 54}" y="${nodeY}" width="108" height="44" rx="6" fill="${isSel ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)'}" stroke="${isSel ? col : 'rgba(255,255,255,0.15)'}" stroke-width="${isSel ? 1.8 : 1}"/>
-        <text x="${x}" y="${nodeY + 18}" text-anchor="middle" fill="#eef0ec" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${esc(f.id)}</text>
-        <text x="${x}" y="${nodeY + 34}" text-anchor="middle" fill="${col}" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">${mo != null ? mo + '% · ' : ''}${esc((f.crop || '').slice(0, 10))}</text>
+        <rect x="${x - 62}" y="${nodeY}" width="124" height="44" rx="6" fill="${isSel ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)'}" stroke="${isSel ? col : 'rgba(255,255,255,0.15)'}" stroke-width="${isSel ? 1.8 : 1}"/>
+        <text x="${x}" y="${nodeY + 18}" text-anchor="middle" fill="#eef0ec" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">${esc(f.id)}</text>
+        <text x="${x}" y="${nodeY + 34}" text-anchor="middle" fill="${col}" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">${mo != null ? Math.round(mo) + '% · ' : ''}${esc((f.crop || '').split('(')[0].trim().slice(0, 14))}</text>
       </g>`;
   }).join('');
 
@@ -1702,6 +1719,11 @@ function renderCanalTopologySvg(farmers, pumpSafe) {
 function selectCanalValve(id) {
   selectedCanalValveId = id;
   const pumpSafe = lastSolarTelemetry ? !!lastSolarTelemetry.pump_interlock_safe : true;
+  document.querySelectorAll('#admin-dt-valves .dt-valve-pill').forEach(btn => {
+    const active = btn.dataset.valveId === id;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
   renderCanalTopologySvg(farmersData, pumpSafe);
 }
 
@@ -1725,15 +1747,15 @@ function updateCanalInspector(f) {
 
 function pulseCanalFlow() {
   const pipe = document.getElementById('dt-pipe-anim');
-  const valves = document.querySelectorAll('#admin-dt-valves .dt-valve-chip');
+  const valves = document.querySelectorAll('#admin-dt-valves .dt-valve-pill');
   if (pipe) {
     pipe.classList.remove('idle');
     pipe.classList.add('fast');
-    setTimeout(() => pipe.classList.remove('fast'), 3800);
+    setTimeout(() => pipe.classList.remove('fast'), 3200);
   }
   valves.forEach((v, i) => {
-    setTimeout(() => v.classList.add('pulse'), i * 180);
-    setTimeout(() => v.classList.remove('pulse'), 3600);
+    setTimeout(() => v.classList.add('pulse'), i * 140);
+    setTimeout(() => v.classList.remove('pulse'), 3000);
   });
   playNotificationChime();
   toast('Hydraulic test pulse sent through main canal manifold', 'info');
@@ -1756,9 +1778,8 @@ function renderCropChart(dist) {
   const labels = Object.keys(dist || {});
   const values = Object.values(dist || {});
   const total = values.reduce((a, b) => a + b, 0);
-  const colors = isDarkMode()
-    ? ['#4ea885', '#69a9c7', '#d49a45', '#9e8ec4', '#5cb592', '#df6f6b', '#98b454']
-    : ['#164e3e', '#1a5c7a', '#8c5308', '#68508e', '#1b7260', '#a62d2d', '#5d7c1e'];
+  const p = chartPalette();
+  const colors = [p.green, p.sky, p.gold, isDarkMode() ? '#9e8ec4' : '#68508e', readCssToken('--success', p.greenBright), p.danger, p.neutral];
 
   const badge = document.getElementById('crop-total-badge');
   if (badge) badge.textContent = `${total} Plot${total === 1 ? '' : 's'}`;
@@ -1885,18 +1906,18 @@ function renderSatisfactionChart(history) {
             {
               label: 'Avg Satisfaction (%)',
               data: satisfaction,
-              borderColor: isDarkMode() ? '#4ea885' : '#164e3e',
+              borderColor: p.green,
               backgroundColor: areaBg,
               fill: true,
               tension: 0.34,
-              borderWidth: 2.2,
-              pointRadius: 4,
-              pointHoverRadius: 6
+              borderWidth: 2,
+              pointRadius: 3.5,
+              pointHoverRadius: 5
             },
             {
               label: 'Jain Fairness (%)',
               data: fairness,
-              borderColor: isDarkMode() ? '#69a9c7' : '#1a5c7a',
+              borderColor: p.sky,
               backgroundColor: 'transparent',
               borderDash: [5, 4],
               tension: 0.34,
@@ -2839,7 +2860,7 @@ async function loadFarmerPortal() {
   if (!simpleHost) return;
 
   try {
-    // Admin previewing Farmer Mode pulls live data from /api/dashboard (no auth bypass)
+    // Admin previewing Farmer Portal pulls live data from /api/dashboard (no auth bypass)
     if (authRole === 'admin') {
       const dash = await api('/api/dashboard');
       if (!dash || dash.error) {
@@ -2851,10 +2872,10 @@ async function loadFarmerPortal() {
       if (!farmersData.length) {
         simpleHost.innerHTML = `
           <div class="farmer-simple-context">
-            <span><strong>Edge Coordinator Preview:</strong> No active farmers yet.</span>
-            <button class="btn btn-primary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Edge Coordinator</button>
+            <span><strong>Coordinator Preview:</strong> No active farmers yet.</span>
+            <button class="btn btn-primary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Coordinator Portal</button>
           </div>
-          <div class="card empty-state"><strong>Add a farmer first</strong><span>Switch to Edge Coordinator to register a farmer.</span></div>`;
+          <div class="card empty-state"><strong>Add a farmer first</strong><span>Switch to Coordinator Portal to register a farmer.</span></div>`;
         return;
       }
       const chosen = farmersData.find(x => x.id === previewFarmerId) || farmersData[0];
@@ -2900,7 +2921,7 @@ async function loadFarmerPortal() {
   }
 }
 
-// ==================== 1. FARMER MODE (SIMPLE, WARM, JARGON-FREE) ====================
+// ==================== 1. FARMER PORTAL (SIMPLE, WARM, JARGON-FREE) ====================
 function renderSimpleFarmerUI(f, isAdminPreview = false) {
   const container = document.getElementById('farmer-data-container');
   if (!container) return;
@@ -2927,56 +2948,47 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
   const previewBar = isAdminPreview ? `
     <div class="farmer-simple-context">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="badge badge-gold">Previewing Farmer Mode</span>
-        <label for="preview-farmer-select" style="font-weight:600;margin:0">Viewing farm:</label>
+        <span class="badge badge-gold">Previewing Farmer Portal</span>
+        <label for="preview-farmer-select" style="font-weight:500;margin:0">Viewing farm:</label>
         <select class="form-control" id="preview-farmer-select" onchange="selectPreviewFarmer(this.value)">
           ${farmersData.map(x => `<option value="${esc(x.id)}" ${x.id === f.id ? 'selected' : ''}>${esc(x.name)} — ${esc(x.crop)} (${esc(x.id)})</option>`).join('')}
         </select>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Edge Coordinator</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="switchInterfaceMode('coordinator')">Back to Coordinator Portal</button>
     </div>` : '';
 
-  // Time-of-day friendly greeting + editorial morning banner
-  const hr = new Date().getHours();
-  const greetWord = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
+  // Contextual status headline (no greeting filler)
   let heroTone = 'good';
-  let heroPill = 'Looking good';
-  let heroTitle = `${greetWord}, ${f.name} — your crops are healthy.`;
-  let heroDesc = `Soil has ${moisture}% water. The solar pump is ${isPumpReady ? 'ready whenever you need it' : 'charging in the sun'}.`;
+  let heroPill = 'Healthy';
+  let heroTitle = `${f.name}'s ${f.crop} — soil moisture is healthy`;
+  let heroDesc = `Root-zone water is ${moisture}%. Solar pump is ${isPumpReady ? 'ready for scheduled turns' : 'charging in sunlight'}.`;
   let heroCta = `<button class="btn btn-primary btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
 
   if (moisture < 35) {
     heroTone = 'urgent';
     heroPill = 'Needs water now';
-    heroTitle = `${greetWord}, ${f.name} — your soil is very dry (${moisture}%).`;
-    heroDesc = 'Your plants need water right away. Tap the button to ask for a turn now.';
+    heroTitle = `${f.name}'s ${f.crop} — soil is very dry (${moisture}%)`;
+    heroDesc = 'Plants need irrigation soon. Submit an urgent request to queue the next valve turn.';
     heroCta = `<button class="btn btn-danger btn-farmer-lg" onclick="openWaterRequestModal(true)">${ico('zap')} Ask for Water Now</button>`;
   } else if (hasPendingReq) {
     heroTone = 'info';
-    heroPill = 'Request waiting';
-    heroTitle = `${greetWord}, ${f.name} — your water turn is queued.`;
-    heroDesc = 'We received your request. Water will reach your field during the next fair turn.';
+    heroPill = 'Request queued';
+    heroTitle = `${f.name}'s ${f.crop} — water turn is queued`;
+    heroDesc = 'Your request has been logged. Water will open during the next scheduled fair turn.';
     heroCta = `<button class="btn btn-instrument btn-farmer-lg" onclick="setFarmerTab('history')">${ico('clock')} Check My Request</button>`;
   } else if (moisture < 55) {
     heroTone = 'warn';
     heroPill = 'Getting dry';
-    heroTitle = `${greetWord}, ${f.name} — soil is getting dry (${moisture}%).`;
-    heroDesc = 'It is a good time to plan a watering for your crop today.';
+    heroTitle = `${f.name}'s ${f.crop} — soil is getting dry (${moisture}%)`;
+    heroDesc = 'Plan a watering turn today before moisture drops further.';
     heroCta = `<button class="btn btn-gold btn-farmer-lg" onclick="openWaterRequestModal(false)">${ico('droplets')} Ask for Water</button>`;
   } else if (recentFulfilled && moisture >= 55) {
-    heroDesc = `Your latest watering is complete. Soil moisture is healthy at ${moisture}%.`;
+    heroDesc = `Latest watering is complete. Soil moisture is healthy at ${moisture}%.`;
   }
 
-  // Big touch-friendly quick action buttons
+  // Three distinct quick actions (no duplicate CTA next to the hero button)
   const quickActions = `
     <div class="farmer-quick-actions">
-      <button type="button" class="fqa-card primary-action" onclick="openWaterRequestModal(false)">
-        <div class="fqa-ico">${ico('droplets')}</div>
-        <div>
-          <div class="fqa-title">Ask for Water</div>
-          <div class="fqa-sub">Send a request in one tap</div>
-        </div>
-      </button>
       <button type="button" class="fqa-card" onclick="openRegisterPlotModal()">
         <div class="fqa-ico gold">${ico('plus')}</div>
         <div>
@@ -2984,8 +2996,15 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
           <div class="fqa-sub">Save another crop you grow</div>
         </div>
       </button>
+      <button type="button" class="fqa-card" onclick="setFarmerTab('weather')">
+        <div class="fqa-ico sky">${ico('cloud-sun')}</div>
+        <div>
+          <div class="fqa-title">5-Day Weather</div>
+          <div class="fqa-sub">Check rain chance &amp; sky</div>
+        </div>
+      </button>
       <button type="button" class="fqa-card" id="voice-advisory-btn" onclick="speakFieldAdvisory()">
-        <div class="fqa-ico sky">${ico('volume-2')}</div>
+        <div class="fqa-ico">${ico('volume-2')}</div>
         <div>
           <div class="fqa-title">Listen to Update</div>
           <div class="fqa-sub">Hear today's farm report</div>
@@ -3002,58 +3021,69 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
   const batSegColor = batteryPct >= 50 ? 'var(--primary)' : (batteryPct >= 25 ? 'var(--gold)' : 'var(--danger)');
 
   const visualSnapshot = `
-    <div class="farmer-visual-grid">
-      <div class="fv-card ff-spotlight">
+    <div class="fc-bento-top">
+      <div class="fv-card fc-soil-hero ff-spotlight">
         <div class="fv-top">
-          <span class="fv-label">Soil Water Level</span>
+          <div>
+            <span class="fv-label">Root-Zone Soil Moisture</span>
+            <div class="fc-card-sub">Live probe reading across active root zone</div>
+          </div>
           <span class="badge ${soilBadgeCls}">${soilWord}</span>
         </div>
-        <div class="soil-gauge-wrap">
-          <svg viewBox="0 0 180 100" class="soil-gauge-svg" role="img" aria-label="Soil moisture gauge at ${moisture} percent">
-            <path d="M18 86 A72 72 0 0 1 62 20" stroke="#df6f6b" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
-            <path d="M68 18 A72 72 0 0 1 112 18" stroke="#d49a45" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
-            <path d="M118 20 A72 72 0 0 1 162 86" stroke="#4ea885" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.92"/>
-            <g transform="rotate(${needleDeg.toFixed(1)} 90 86)">
-              <line x1="90" y1="86" x2="90" y2="28" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="90" cy="86" r="6" fill="var(--text)"/>
-            </g>
-          </svg>
-          <div class="fv-big" style="color:${soilColor};text-align:center">${moisture}%</div>
-        </div>
-        <div class="fv-hint">${moisture >= 55 ? 'Your plants have plenty of water.' : 'Water your field soon so plants stay fresh.'}</div>
-      </div>
-
-      <div class="fv-card ff-spotlight">
-        <div class="fv-top">
-          <span class="fv-label">Solar Pump Battery</span>
-          <span class="badge ${isPumpReady ? 'badge-green' : 'badge-amber'}">${isPumpReady ? 'Ready' : 'Charging'}</span>
-        </div>
-        <div class="bat-meter-visual">
-          <div class="fv-big">${batteryPct}%</div>
-          <div class="bat-segs" aria-hidden="true">
-            ${Array.from({ length: 10 }, (_, i) => `<i style="${i < segCount ? `background:${batSegColor};border-color:${batSegColor}` : ''}"></i>`).join('')}
+        <div class="fc-soil-body">
+          <div class="soil-gauge-wrap">
+            <svg viewBox="0 0 180 100" class="soil-gauge-svg fc-gauge-lg" role="img" aria-label="Soil moisture gauge at ${moisture} percent">
+              <path d="M18 86 A72 72 0 0 1 62 20" stroke="var(--danger)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
+              <path d="M68 18 A72 72 0 0 1 112 18" stroke="var(--gold)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.88"/>
+              <path d="M118 20 A72 72 0 0 1 162 86" stroke="var(--success)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.92"/>
+              <g class="soil-needle" data-target-deg="${needleDeg.toFixed(1)}" transform="rotate(${needleDeg.toFixed(1)} 90 86)">
+                <line x1="90" y1="86" x2="90" y2="26" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="90" cy="86" r="6.5" fill="var(--text)"/>
+              </g>
+            </svg>
+            <div class="fv-big fc-soil-num" style="color:${soilColor}">${moisture}%</div>
           </div>
-          <div class="bat-window mono">Best sun: 10:00 AM – 3:30 PM</div>
-        </div>
-        <div class="fv-hint">${isPumpReady ? 'Sunlight power is ready for watering.' : 'Waiting for sunlight to recharge battery.'}</div>
-      </div>
-
-      <div class="fv-card ff-spotlight">
-        <div class="fv-top">
-          <span class="fv-label">Water Needed Today</span>
-          <span class="badge badge-sky">For Your Crop</span>
-        </div>
-        <div class="water-drop-row">
-          <svg class="water-drop-art" viewBox="0 0 64 76" fill="none" aria-hidden="true">
-            <path d="M32 6C32 6 8 34 8 50a24 24 0 0 0 48 0C56 34 32 6 32 6Z" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2.5"/>
-            <path d="M22 48c0 6 4 11 10 12" stroke="var(--sky)" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
-          </svg>
-          <div>
-            <div class="fv-big">${dailyNeed.toLocaleString()} <span style="font-size:1rem;font-weight:600;color:var(--text-muted)">L</span></div>
-            <div class="bat-window">${esc(f.crop)} &middot; ${f.area_acres} acres</div>
+          <div class="fc-soil-scale">
+            <div class="fc-zone"><i style="background:var(--danger)"></i><span><strong>Too dry</strong> &middot; Below 30%</span></div>
+            <div class="fc-zone"><i style="background:var(--gold)"></i><span><strong>Watch</strong> &middot; 30–54%</span></div>
+            <div class="fc-zone"><i style="background:var(--success)"></i><span><strong>Ideal</strong> &middot; 55–80%</span></div>
+            <p class="fv-hint" style="margin-top:8px">${moisture >= 55 ? 'Your plants have steady moisture. Check again tomorrow morning.' : 'Water your field soon so young roots stay hydrated.'}</p>
           </div>
         </div>
-        <div class="fv-hint">${(dailyNeed === 0 && sol.weather === 'Rainy') ? 'Rain is watering your crop today — no pumping needed.' : `Suggested amount for today's weather (${simpleWeatherWord(sol.weather)}).`}</div>
+      </div>
+
+      <div class="fc-bento-stack">
+        <div class="fv-card ff-spotlight">
+          <div class="fv-top">
+            <span class="fv-label">Solar Pump Battery</span>
+            <span class="badge ${isPumpReady ? 'badge-green' : 'badge-amber'}">${isPumpReady ? 'Ready' : 'Charging'}</span>
+          </div>
+          <div class="bat-meter-visual">
+            <div class="fv-big">${batteryPct}%</div>
+            <div class="bat-segs" aria-hidden="true">
+              ${Array.from({ length: 10 }, (_, i) => `<i style="${i < segCount ? `background:${batSegColor};border-color:${batSegColor}` : ''}"></i>`).join('')}
+            </div>
+            <div class="bat-window mono">Peak sun: 10:00 AM – 3:30 PM</div>
+          </div>
+        </div>
+
+        <div class="fv-card ff-spotlight">
+          <div class="fv-top">
+            <span class="fv-label">Water Needed Today</span>
+            <span class="badge badge-sky">For Your Crop</span>
+          </div>
+          <div class="water-drop-row">
+            <svg class="water-drop-art" viewBox="0 0 64 76" fill="none" aria-hidden="true">
+              <path d="M32 6C32 6 8 34 8 50a24 24 0 0 0 48 0C56 34 32 6 32 6Z" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="2.4"/>
+              <path d="M22 48c0 6 4 11 10 12" stroke="var(--sky)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            </svg>
+            <div>
+              <div class="fv-big">${dailyNeed.toLocaleString()} <span style="font-size:0.95rem;font-weight:500;color:var(--text-muted)">L</span></div>
+              <div class="bat-window">${esc(f.crop)} &middot; ${f.area_acres} acres</div>
+            </div>
+          </div>
+          <div class="fv-hint">${(dailyNeed === 0 && sol.weather === 'Rainy') ? 'Rainfall covers today — no pumping needed.' : `Suggested for today's sky (${simpleWeatherWord(sol.weather)}).`}</div>
+        </div>
       </div>
     </div>`;
 
@@ -3090,7 +3120,7 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
           <div style="font-size:1.08rem;font-weight:800;color:var(--text)">Water Pipe to Your Farm</div>
           <div style="font-size:0.86rem;color:var(--text-muted);margin-top:2px">See if water can reach your field tap right now.</div>
         </div>
-        <button type="button" class="btn btn-secondary btn-farmer-lg" onclick="testFarmerValvePulse(this)">${ico('play')} Test My Tap</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="testFarmerValvePulse(this)">${ico('play')} Test My Tap</button>
       </div>
       <div class="farmer-pipe-steps">
         <div class="fp-box ${isPumpReady ? 'ready' : ''}">
@@ -3141,7 +3171,7 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
         </div>
         <div class="timeline-step ${pct >= 100 ? 'completed' : (pct >= 80 ? 'active' : '')}">
           <div class="timeline-dot"><svg viewBox="0 0 24 24" class="stage-svg"><path d="M5 19L19 5M14 5h5v5M7 13l4 4"/><circle cx="16.5" cy="7.5" r="1.2"/></svg></div>
-          <div class="timeline-label">Harvest!</div>
+          <div class="timeline-label">Harvest</div>
         </div>
       </div>
     </div>`;
@@ -3356,10 +3386,18 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
       <div class="farmer-history-list">${histCards}</div>
     </div>`;
 
+  const skyKey = String(sol.weather || 'Sunny').toLowerCase().replace(/\s+/g, '-');
+  const heroWeatherPills = `
+    <div class="fhb-sky-pills" role="group" aria-label="Update field sky condition">
+      ${[['Sunny', 'Sunny'], ['Partly Cloudy', 'Clouds'], ['Overcast', 'Overcast'], ['Rainy', 'Rainy']].map(([val, lbl]) => `
+        <button type="button" class="fhb-sky-btn ${sol.weather === val ? 'active' : ''}" onclick="setWeather('${val}')">${ico(weatherIconName(val))}<span>${lbl}</span></button>`).join('')}
+    </div>`;
+
   container.innerHTML = `
     ${previewBar}
-    <div class="farmer-hero-banner ${heroTone}">
+    <div class="farmer-hero-banner farmer-hero-atmos ${heroTone}" data-weather-sky="${esc(skyKey)}">
       <div class="fhb-overlay"></div>
+      <div class="fhb-atmos" aria-hidden="true"></div>
       <div class="fhb-content">
         <span class="fhb-pill">${esc(heroPill)}</span>
         <h2 class="fhb-title">${esc(heroTitle)}</h2>
@@ -3367,13 +3405,16 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
         <div class="fhb-meta">
           <span>Soil ${moisture}%</span>
           <span>Pump ${isPumpReady ? batteryPct + '% ready' : batteryPct + '% charging'}</span>
-          <span>${esc(f.crop)} · Day ${age}</span>
+          <span>${esc(f.crop)} &middot; Day ${age}</span>
         </div>
       </div>
-      <div class="fhb-cta">${heroCta}</div>
+      <div class="fhb-right">
+        <div class="fhb-cta">${heroCta}</div>
+        ${heroWeatherPills}
+      </div>
     </div>
 
-    <nav class="farmer-subnav" aria-label="Farmer Menu">
+    <nav class="farmer-subnav fc-subnav" aria-label="Farmer Menu">
       <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'overview' ? 'active' : ''}" data-tab="overview" onclick="setFarmerTab('overview')">${ico('layout-dashboard')} <span>Home</span></button>
       <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'plots' ? 'active' : ''}" data-tab="plots" onclick="setFarmerTab('plots')">${ico('layers')} <span>My Fields</span></button>
       <button type="button" class="farmer-subnav-btn ${currentFarmerTab === 'weather' ? 'active' : ''}" data-tab="weather" onclick="setFarmerTab('weather')">${ico('cloud-sun')} <span>Weather</span></button>
@@ -3381,12 +3422,13 @@ function renderSimpleFarmerUI(f, isAdminPreview = false) {
     </nav>
 
     <div class="farmer-tab-pane ${currentFarmerTab === 'overview' ? 'active' : ''}" id="ftab-overview">
-      ${quickActions}
       ${visualSnapshot}
+      ${quickActions}
       ${parcelStrip}
-      ${weatherChips}
-      ${pipeCard}
-      ${cropGrowthCard}
+      <div class="fc-bento-bottom">
+        ${pipeCard}
+        ${cropGrowthCard}
+      </div>
     </div>
 
     <div class="farmer-tab-pane ${currentFarmerTab === 'plots' ? 'active' : ''}" id="ftab-plots">
@@ -3435,7 +3477,7 @@ async function submitWaterRequest() {
   closeModal('water-request-modal');
   if (res.ok) {
     playNotificationChime();
-    toast('Water request sent. Edge coordinator notified.');
+    toast('Water request sent. Coordinator notified.');
     loadFarmerPortal();
     loadNotifications();
   } else {
@@ -3455,12 +3497,12 @@ function buildSlipHTML({ heading, refLabel, refValue, fields, footerNote }) {
     <div class="slip-document">
       <div class="slip-doc-head">
         <div>
-          <div style="font-size:0.68rem;letter-spacing:.1em;text-transform:uppercase;color:#e5b869;font-weight:700">FarmFlow</div>
-          <div style="font-size:1.1rem;font-weight:800;margin-top:2px">${esc(heading)}</div>
+          <div style="font-size:0.72rem;letter-spacing:.02em;color:#e5b869;font-weight:500">FarmFlow</div>
+          <div style="font-size:1.08rem;font-weight:600;margin-top:2px">${esc(heading)}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:0.68rem;opacity:.72">${esc(refLabel)}</div>
-          <div class="mono" style="font-size:0.86rem;font-weight:700;color:#7ed0b0">${esc(refValue)}</div>
+          <div style="font-size:0.7rem;opacity:.76">${esc(refLabel)}</div>
+          <div class="mono" style="font-size:0.86rem;font-weight:600;color:#7ed0b0">${esc(refValue)}</div>
         </div>
       </div>
       <div class="slip-doc-body">
@@ -3784,26 +3826,26 @@ function getCmdKItems() {
       { group: 'Engine', icon: 'activity', label: 'Scarcity Simulation', sub: 'Dry season', run: () => showSection('simulation') },
       { group: 'System', icon: 'sliders', label: 'Configuration', sub: 'Parameters', run: () => showSection('config') },
       { group: 'System', icon: 'file-text', label: 'Audit Trail', sub: 'History', run: () => showSection('audit') },
-      { group: 'System', icon: 'key', label: 'Admin Account', sub: 'Security', run: () => showSection('credentials') },
+      { group: 'System', icon: 'key', label: 'Coordinator Account', sub: 'Security', run: () => showSection('credentials') },
       { group: 'Actions', icon: 'plus', label: 'Register New Farmer', sub: 'Modal', run: () => { showSection('farmers'); openAddFarmer(); } },
       { group: 'Actions', icon: 'download', label: 'Export Farmers CSV', sub: 'Download', run: () => exportFarmersCSV() },
-      { group: 'Actions', icon: 'info', label: 'Quick Coordinator Tour', sub: 'Walkthrough', run: () => openQuickTour('admin') },
-      { group: 'Actions', icon: 'sprout', label: 'Preview Farmer Mode', sub: 'Switch view', run: () => switchInterfaceMode('farmer') },
+      { group: 'Actions', icon: 'info', label: 'Coordinator Portal Tour', sub: 'Walkthrough', run: () => openQuickTour('admin') },
+      { group: 'Actions', icon: 'sprout', label: 'Preview Farmer Portal', sub: 'Switch view', run: () => switchInterfaceMode('farmer') },
       themeAction,
       { group: 'Session', icon: 'ban', label: 'Sign Out', sub: 'Logout', run: () => logout() }
     ];
   }
   if (onFarmer) {
     return [
-      { group: 'My Farm', icon: 'sprout', label: 'My Farm Overview', sub: 'Today', run: () => switchFarmerTab('overview') },
-      { group: 'My Farm', icon: 'layers', label: 'My Fields & Crops', sub: 'Plots', run: () => switchFarmerTab('crops') },
-      { group: 'My Farm', icon: 'cloud-sun', label: '5-Day Weather & Rain', sub: 'Forecast', run: () => switchFarmerTab('weather') },
-      { group: 'My Farm', icon: 'clock', label: 'Watering History', sub: 'Receipts', run: () => switchFarmerTab('history') },
+      { group: 'My Farm', icon: 'sprout', label: 'My Farm Overview', sub: 'Today', run: () => setFarmerTab('overview') },
+      { group: 'My Farm', icon: 'layers', label: 'My Fields & Crops', sub: 'Plots', run: () => setFarmerTab('plots') },
+      { group: 'My Farm', icon: 'cloud-sun', label: '5-Day Weather & Rain', sub: 'Forecast', run: () => setFarmerTab('weather') },
+      { group: 'My Farm', icon: 'clock', label: 'Watering History', sub: 'Receipts', run: () => setFarmerTab('history') },
       { group: 'Quick Actions', icon: 'droplets', label: 'Ask for Water', sub: 'Request', run: () => openWaterRequestModal(false) },
       { group: 'Quick Actions', icon: 'volume-2', label: 'Listen to Daily Update', sub: 'Audio', run: () => speakFieldAdvisory() },
-      { group: 'Quick Actions', icon: 'info', label: 'Quick Farmer Tour', sub: 'Walkthrough', run: () => openQuickTour('farmer') },
+      { group: 'Quick Actions', icon: 'info', label: 'Farmer Portal Tour', sub: 'Walkthrough', run: () => openQuickTour('farmer') },
       { group: 'Quick Actions', icon: 'bell', label: 'Open Alerts', sub: 'Inbox', run: () => toggleNotifDrawer() },
-      ...(authRole === 'admin' ? [{ group: 'Switch', icon: 'sliders', label: 'Return to Water Manager', sub: 'Admin', run: () => switchInterfaceMode('coordinator') }] : []),
+      ...(authRole === 'admin' ? [{ group: 'Switch', icon: 'sliders', label: 'Return to Coordinator Portal', sub: 'Coordinator', run: () => switchInterfaceMode('coordinator') }] : []),
       themeAction,
       { group: 'Session', icon: 'ban', label: 'Sign Out', sub: 'Logout', run: () => logout() }
     ];
@@ -3812,12 +3854,12 @@ function getCmdKItems() {
     { group: 'Sections', icon: 'sprout', label: 'Overview', sub: 'Problem & solution', run: () => location.hash = 'the-story' },
     { group: 'Sections', icon: 'scale', label: 'Allocation Simulator', sub: 'Interactive', run: () => location.hash = 'fairness-demo' },
     { group: 'Sections', icon: 'sun', label: 'Daily Schedule', sub: '4-stage cycle', run: () => location.hash = 'how-it-works' },
-    { group: 'Sections', icon: 'users', label: 'Farmer Mode', sub: 'Interface preview', run: () => { switchShowcaseTab('farmers'); location.hash = 'who-its-for'; } },
-    { group: 'Sections', icon: 'sliders', label: 'Technical Mode', sub: 'Interface preview', run: () => { switchShowcaseTab('managers'); location.hash = 'who-its-for'; } },
+    { group: 'Sections', icon: 'users', label: 'Farmer Portal', sub: 'Interface preview', run: () => { switchShowcaseTab('farmers'); location.hash = 'who-its-for'; } },
+    { group: 'Sections', icon: 'sliders', label: 'Coordinator Portal', sub: 'Interface preview', run: () => { switchShowcaseTab('managers'); location.hash = 'who-its-for'; } },
     { group: 'Sections', icon: 'layers', label: 'Crop Library', sub: 'Kc profiles', run: () => { switchShowcaseTab('crops'); location.hash = 'who-its-for'; } },
     { group: 'Sections', icon: 'info', label: 'FAQ', sub: 'Common questions', run: () => location.hash = 'faq' },
-    { group: 'Demo Access', icon: 'sprout', label: 'Open Farmer Demo', sub: 'Auto-fill', run: () => focusLoginCard(null, 'farmer', true) },
-    { group: 'Demo Access', icon: 'sliders', label: 'Open Coordinator Demo', sub: 'Auto-fill', run: () => focusLoginCard(null, 'admin', true) },
+    { group: 'Demo Access', icon: 'sprout', label: 'Open Farmer Portal', sub: 'Auto-fill', run: () => focusLoginCard(null, 'farmer', true) },
+    { group: 'Demo Access', icon: 'sliders', label: 'Open Coordinator Portal', sub: 'Auto-fill', run: () => focusLoginCard(null, 'admin', true) },
     themeAction
   ];
 }
@@ -3950,7 +3992,7 @@ const TOUR_STEPS = {
   admin: [
     { title: 'Monitor solar & canal health', body: 'Use the Operator Checklist and live microgrid card to verify battery voltage, solar output, and the 20% pump interlock before scheduling.' },
     { title: 'Run & benchmark fair allocation', body: 'Follow the guided steppers in Run Allocation, Compare Strategies, and Scarcity Simulation to balance equity across every plot.' },
-    { title: 'Navigate fast with Ctrl+K', body: 'Press Ctrl+K from anywhere to jump between tools, export CSVs, register farmers, or switch into Preview Farmer Mode.' }
+    { title: 'Navigate fast with Ctrl+K', body: 'Press Ctrl+K from anywhere to jump between tools, export CSVs, register farmers, or switch into Preview Farmer Portal.' }
   ]
 };
 let qtRole = 'farmer';

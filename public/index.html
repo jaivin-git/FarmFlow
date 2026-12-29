@@ -14,7 +14,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link rel="stylesheet" href="/styles.css?v=25"/>
+  <link rel="stylesheet" href="/styles.css?v=29"/>
+  <link rel="stylesheet" href="/experience.css?v=30"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -23,6 +24,8 @@
       document.head.appendChild(s);
     }
   </script>
+  <script src="/vendor/gsap.min.js"></script>
+  <script src="/vendor/ScrollTrigger.min.js"></script>
 </head>
 <body>
   <a href="#main-landing-content" class="ff-skip-link">Skip to main content</a>
@@ -100,57 +103,66 @@
           <a href="#faq" onclick="toggleMobileLandingMenu(false)">Questions</a>
         </div>
         <div class="ff-md-actions">
-          <button type="button" class="btn btn-primary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'farmer', true)">Farmer Demo</button>
-          <button type="button" class="btn btn-secondary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'admin', true)">Technical Demo</button>
+          <button type="button" class="btn btn-primary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'farmer', true)">Farmer Portal</button>
+          <button type="button" class="btn btn-secondary" onclick="toggleMobileLandingMenu(false); focusLoginCard(null, 'admin', true)">Coordinator Portal</button>
         </div>
       </div>
     </header>
 
-    <section class="ff-hero" id="main-landing-content">
-      <div class="ff-hero-index mono" aria-hidden="true">
-        <span>00 &middot; SOLAR CANAL PLATFORM</span>
-        <span>4.0 KW PV &middot; 48V LIFEPO4</span>
-        <span>COOPERATIVE ENGINE V3</span>
+    <section class="ff-hero ff-hero-cinematic" id="main-landing-content">
+      <div class="ff-hero-bg" aria-hidden="true">
+        <img
+          src="/images/canal-water-sunset.jpg?v=29"
+          alt=""
+          class="ff-hero-bg-img"
+          id="ff-hero-parallax-img"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class="ff-hero-scrim"></div>
+        <div class="ff-hero-sunbloom"></div>
       </div>
-      <div class="ff-hero-inner">
-        <div class="ff-hero-copy">
-          <p class="ff-kicker ff-kicker-left">Solar Canal Irrigation</p>
-          <h1 class="ff-hero-title ff-hero-editorial">
+      <div class="ff-hero-inner ff-hero-cin-inner">
+        <div class="ff-hero-copy ff-hero-cin-copy">
+          <p class="ff-hero-eyebrow"><span class="live-dot" aria-hidden="true"></span> Solar canal irrigation platform</p>
+          <h1 class="ff-hero-title ff-hero-editorial ff-hero-cin-title">
             <span class="ff-line-mask"><span>Water every field</span></span>
-            <span class="ff-line-mask"><span><em>fairly</em>, by <em>sunlight</em>.</span></span>
+            <span class="ff-line-mask"><span><em>fairly</em>, by <em>sunlight</em></span></span>
           </h1>
-          <p class="ff-hero-lead">
-            FarmFlow coordinates pumping schedules, soil moisture tracking, and equitable canal distribution across neighboring plots — without diesel generators or guesswork.
+          <p class="ff-hero-lead ff-hero-cin-lead">
+            FarmFlow coordinates solar pumping windows, root-zone soil intelligence, and equitable Nash-bargaining canal distribution across neighboring plots — without diesel generators or guesswork.
           </p>
           <div class="ff-hero-ctas">
-            <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Demo <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
-            <a href="#crop-science" class="btn btn-secondary ff-btn-lg ff-magnetic">Explore crop science</a>
+            <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe ff-hero-primary" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
+            <a href="#architecture" class="btn ff-btn-lg ff-magnetic ff-hero-ghost">Explore architecture</a>
           </div>
-          <dl class="ff-hero-meta">
-            <div><dt>Power</dt><dd>4 kW solar &amp; battery reserve</dd></div>
+          <dl class="ff-hero-meta ff-hero-cin-meta">
+            <div><dt>Microgrid</dt><dd>4 kW PV &middot; 48V LiFePO4</dd></div>
             <div><dt>Allocation</dt><dd>Need-weighted fair sharing</dd></div>
-            <div><dt>Interfaces</dt><dd>Farmer &amp; Technical portals</dd></div>
+            <div><dt>Portals</dt><dd>Farmer &amp; Coordinator</dd></div>
           </dl>
         </div>
 
-        <figure class="ff-hero-figure">
-          <div class="ff-hero-photo-frame ff-aperture-reveal">
-            <img
-              src="/images/hero-solar-farm.jpg?v=25"
-              alt="Real solar panel array mounted beside flooded rice paddies feeding an irrigation pipeline"
-              class="ff-hero-photo"
-              id="ff-hero-parallax-img"
-              loading="eager"
-              fetchpriority="high"
-            />
+        <aside class="ff-hero-hud" aria-label="Live station readout">
+          <div class="ff-hud-head">
+            <span class="ff-hud-live"><i class="live-dot" aria-hidden="true"></i> Station readout</span>
+            <span class="ff-hud-sky"><span id="hero-sky-ico" data-ico-only="sun"></span><strong id="hero-sky-label">Loading…</strong></span>
           </div>
-          <figcaption class="ff-hero-caption">
-            <span class="ff-cap-sky"><span id="hero-sky-ico" data-ico-only="sun"></span><strong id="hero-sky-label">Loading…</strong> &middot; <span id="hero-sky-sub">Station weather</span></span>
-            <span class="ff-cap-bat">Battery <strong class="mono" id="hero-soc-val">--%</strong> &middot; <span id="hero-soc-note">Checking reserve</span></span>
-            <div class="ff-cap-bar" aria-hidden="true"><div id="hero-soc-bar" style="width:0%"></div></div>
-          </figcaption>
-        </figure>
+          <div class="ff-hud-metric">
+            <div>
+              <span class="ff-hud-lbl">Battery reserve</span>
+              <div class="ff-hud-big mono" id="hero-soc-val">--%</div>
+            </div>
+            <div class="ff-hud-sub" id="hero-soc-note">Checking reserve</div>
+          </div>
+          <div class="ff-hud-bar" aria-hidden="true"><div id="hero-soc-bar" style="width:0%"></div></div>
+          <div class="ff-hud-foot">
+            <span id="hero-sky-sub">Station weather</span>
+            <a href="#live-microgrid">Live telemetry &darr;</a>
+          </div>
+        </aside>
       </div>
+      <div class="ff-hero-scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
     </section>
 
     <section class="ff-telemetry-bar" id="live-microgrid" aria-label="Live station readings">
@@ -189,52 +201,52 @@
 
     <div class="ff-marquee" aria-label="FarmFlow highlights">
       <div class="ff-marquee-track">
-        <span><i data-ico-only="sun"></i> Free Sunlight Power</span>
+        <span><i data-ico-only="sun"></i> Solar-first pumping</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span><i data-ico-only="droplets"></i> Fair Water Allocation</span>
+        <span><i data-ico-only="droplets"></i> Fair water allocation</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span><i data-ico-only="check-circle"></i> Zero Diesel Bills</span>
+        <span><i data-ico-only="check-circle"></i> Diesel-free station spec</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span><i data-ico-only="cloud-rain"></i> 5-Day Rain Forecasts</span>
+        <span><i data-ico-only="cloud-rain"></i> 5-day rain forecasts</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span><i data-ico-only="volume-2"></i> Spoken Daily Briefings</span>
+        <span><i data-ico-only="volume-2"></i> Spoken daily briefings</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span><i data-ico-only="shield"></i> 20% Battery Interlock</span>
+        <span><i data-ico-only="shield"></i> 20% battery interlock</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="sun"></i> Free Sunlight Power</span>
+        <span aria-hidden="true"><i data-ico-only="sun"></i> Solar-first pumping</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="droplets"></i> Fair Water Allocation</span>
+        <span aria-hidden="true"><i data-ico-only="droplets"></i> Fair water allocation</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="check-circle"></i> Zero Diesel Bills</span>
+        <span aria-hidden="true"><i data-ico-only="check-circle"></i> Diesel-free station spec</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="cloud-rain"></i> 5-Day Rain Forecasts</span>
+        <span aria-hidden="true"><i data-ico-only="cloud-rain"></i> 5-day rain forecasts</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="volume-2"></i> Spoken Daily Briefings</span>
+        <span aria-hidden="true"><i data-ico-only="volume-2"></i> Spoken daily briefings</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
-        <span aria-hidden="true"><i data-ico-only="shield"></i> 20% Battery Interlock</span>
+        <span aria-hidden="true"><i data-ico-only="shield"></i> 20% battery interlock</span>
         <i class="ff-mq-dot" aria-hidden="true"></i>
       </div>
     </div>
 
     <section class="ff-section" id="the-story">
-      <div class="ff-chapter-rule mono"><span>01 / THE PROBLEM</span><span>WHY COORDINATION MATTERS</span></div>
+      <div class="ff-chapter-rule mono"><span>01 / The problem</span><span>Why coordination matters</span></div>
       <div class="ff-story-grid reveal">
         <figure class="ff-story-figure">
           <div class="ff-story-frame ff-img-clip">
             <img
-              src="/images/canal-water-sunset.jpg?v=25"
-              alt="Long green irrigated rice fields and water channels extending toward distant hills"
+              src="/images/canal-aerial-network.jpg?v=29"
+              alt="Drone view of an irrigation canal near Kovvali, Eluru dividing neighboring paddy fields and water tanks"
               class="ff-story-photo"
               id="ff-story-parallax-img"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>
-          <figcaption>Balanced distribution ensures water reaches downstream plots even during low-flow weeks.</figcaption>
+          <figcaption>Shared canal near Kovvali, Eluru — balanced distribution helps water reach tail-end plots during low-flow weeks.</figcaption>
         </figure>
         <div class="ff-story-copy">
-          <p class="ff-kicker ff-kicker-left">The Problem</p>
-          <h2 class="ff-h2">Shared canals break down when allocation is first-come, first-served.</h2>
+          <p class="ff-kicker ff-kicker-left">The problem</p>
+          <h2 class="ff-h2">Shared canals break down when allocation is first-come, first-served</h2>
           <p class="ff-body">
             Plots closest to the pump draw their full requirement first. When dry weather reduces flow, downstream fields go unwatered while diesel costs climb and decisions stay undocumented.
           </p>
@@ -262,108 +274,112 @@
       </div>
     </section>
 
-    <section class="ff-section ff-section-rule" id="architecture">
-      <div class="ff-chapter-rule mono"><span>02 / SYSTEM ARCHITECTURE</span><span>48V DC &middot; 100MM PVC</span></div>
-      <div class="ff-sec-head ff-sec-head-left reveal">
-        <p class="ff-kicker ff-kicker-left">System Architecture</p>
-        <h2 class="ff-h2">Engineered from sunlight to every lateral valve.</h2>
-        <p class="ff-body">A single DC solar microgrid powers pumping, battery protection, and cooperative valve sequencing across neighboring farm parcels.</p>
-      </div>
-      <div class="ff-arch-layout reveal">
-        <div class="ff-arch-diagram-card">
-          <div class="ff-arch-diagram-head">
-            <span class="mono">SYS-DIAGRAM · 48V DC / 100MM PVC</span>
-            <span class="badge badge-green">Live Specification</span>
-          </div>
-          <svg class="ff-arch-svg" viewBox="0 0 760 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FarmFlow system architecture connecting solar panels, battery storage, DC pump, mainline canal, and three farm valves">
-            <!-- Architectural background grid -->
-            <path d="M0 72H760M0 144H760M0 216H760M152 0V290M304 0V290M456 0V290M608 0V290" stroke="var(--border-subtle)" stroke-width="1"/>
-            <!-- Power flow lines -->
-            <path d="M168 78H232" stroke="var(--gold-bright)" stroke-width="2.5" stroke-dasharray="6 4"/>
-            <path d="M368 78H432" stroke="var(--primary)" stroke-width="2.5"/>
-            <path d="M500 112V162" stroke="var(--sky)" stroke-width="3"/>
-            <!-- Canal mainline -->
-            <path d="M108 188H652" stroke="var(--sky)" stroke-width="6" stroke-linecap="round" opacity="0.24"/>
-            <path d="M108 188H652" stroke="var(--sky)" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 6"/>
-            <!-- Valve branch stems -->
-            <path d="M196 188V218M380 188V218M564 188V218" stroke="var(--sky)" stroke-width="2"/>
-            <!-- Arrow heads -->
-            <polygon points="232,78 224,73 224,83" fill="var(--gold-bright)"/>
-            <polygon points="432,78 424,73 424,83" fill="var(--primary)"/>
-            <polygon points="500,162 495,154 505,154" fill="var(--sky)"/>
-            <!-- Node 1: Solar PV -->
-            <rect x="32" y="42" width="136" height="72" rx="8" fill="var(--surface)" stroke="var(--gold-border)" stroke-width="1.5"/>
-            <rect x="44" y="54" width="24" height="18" rx="3" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="1.2"/>
-            <path d="M56 54V72M44 63H68" stroke="var(--gold)" stroke-width="1"/>
-            <text x="76" y="66" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">PV Array</text>
-            <text x="44" y="92" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10.5">4.0 kW peak</text>
-            <text x="44" y="106" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">10:00–15:30 window</text>
-            <!-- Node 2: Battery Bank -->
-            <rect x="232" y="42" width="136" height="72" rx="8" fill="var(--surface)" stroke="var(--primary-border)" stroke-width="1.5"/>
-            <rect x="244" y="54" width="24" height="16" rx="3" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.2"/>
-            <rect x="268" y="59" width="3" height="6" rx="1" fill="var(--primary)"/>
-            <rect x="247" y="57" width="14" height="10" rx="1" fill="var(--primary)"/>
-            <text x="278" y="66" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">LiFePO4</text>
-            <text x="244" y="92" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10.5">48V · 12 kWh</text>
-            <text x="244" y="106" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">20% cutoff guard</text>
-            <!-- Node 3: Pump & Controller -->
-            <rect x="432" y="42" width="150" height="72" rx="8" fill="var(--surface)" stroke="var(--sky-border)" stroke-width="1.5"/>
-            <circle cx="456" cy="63" r="10" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.3"/>
-            <circle cx="456" cy="63" r="3" fill="var(--sky)"/>
-            <text x="474" y="66" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">5HP DC Pump</text>
-            <text x="444" y="92" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10.5">1.85 bar · 18m</text>
-            <text x="444" y="106" fill="var(--text-muted)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">Nash valve scheduler</text>
-            <!-- Mainline Label -->
-            <rect x="292" y="160" width="176" height="22" rx="4" fill="var(--instrument-bg)"/>
-            <text x="380" y="175" text-anchor="middle" fill="#eef0ec" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">100mm PVC MAINLINE</text>
-            <!-- Valve Box 1 -->
-            <rect x="116" y="218" width="160" height="54" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3"/>
-            <circle cx="132" cy="238" r="5" fill="var(--primary)"/>
-            <text x="144" y="242" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Upstream Zone</text>
-            <text x="128" y="259" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">Head · Priority-capped</text>
-            <!-- Valve Box 2 -->
-            <rect x="300" y="218" width="160" height="54" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3"/>
-            <circle cx="316" cy="238" r="5" fill="var(--sky)"/>
-            <text x="328" y="242" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Midstream Zone</text>
-            <text x="312" y="259" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">Mid · ETc weighted</text>
-            <!-- Valve Box 3 -->
-            <rect x="484" y="218" width="160" height="54" rx="7" fill="var(--surface)" stroke="var(--primary-border)" stroke-width="1.5"/>
-            <circle cx="500" cy="238" r="5" fill="var(--gold-bright)"/>
-            <text x="512" y="242" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Tail-End Zone</text>
-            <text x="496" y="259" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">Far · Protected share</text>
-            <!-- Software layer indicator -->
-            <rect x="614" y="42" width="114" height="72" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
-            <text x="671" y="66" text-anchor="middle" fill="var(--text)" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">FAO-56 ETc</text>
-            <text x="671" y="84" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">5-day weather</text>
-            <text x="671" y="100" text-anchor="middle" fill="var(--primary)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">Nash Bargaining</text>
-            <path d="M582 78H614" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="3 3"/>
-          </svg>
-          <div class="ff-arch-legend">
-            <span><i style="background:var(--gold-bright)"></i>Solar DC feed</span>
-            <span><i style="background:var(--primary)"></i>Battery backup bus</span>
-            <span><i style="background:var(--sky)"></i>Pressurized canal flow</span>
-          </div>
+    <section class="ff-band-dark" id="architecture">
+      <div class="ff-band-inner">
+        <div class="ff-chapter-rule ff-rule-inv mono"><span>02 / System architecture</span><span>48V DC &middot; 100mm PVC</span></div>
+        <div class="ff-sec-head ff-sec-head-left reveal">
+          <p class="ff-kicker ff-kicker-left ff-kicker-inv">System architecture</p>
+          <h2 class="ff-h2 ff-h2-inv">Engineered from sunlight to every lateral valve</h2>
+          <p class="ff-body ff-body-inv">A single DC solar microgrid powers pumping, battery protection, and cooperative valve sequencing across neighboring farm parcels.</p>
         </div>
-        <figure class="ff-arch-aerial">
-          <div class="ff-story-frame">
-            <img
-              src="/images/canal-aerial-network.jpg?v=25"
-              alt="Drone view of a real irrigation canal near Kovvali, Eluru dividing neighboring paddy fields and water tanks"
-              class="ff-story-photo"
-              loading="lazy"
-              decoding="async"
-            />
+        <div class="ff-arch-layout reveal">
+          <div class="ff-arch-diagram-card ff-arch-dark">
+            <div class="ff-arch-diagram-head">
+              <span class="mono">48V DC / 100mm PVC single-line schematic</span>
+              <span class="badge badge-green">Live flow spec</span>
+            </div>
+            <svg class="ff-arch-svg ff-arch-svg-live" viewBox="0 0 760 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FarmFlow system architecture connecting solar panels, battery storage, DC pump, mainline canal, and three farm valves">
+              <defs>
+                <path id="arch-pv-path" d="M168 78H232"/>
+                <path id="arch-bat-path" d="M368 78H432"/>
+                <path id="arch-pump-path" d="M500 112V188"/>
+                <path id="arch-canal-l" d="M500 188H196V218"/>
+                <path id="arch-canal-m" d="M500 188H380V218"/>
+                <path id="arch-canal-r" d="M500 188H564V218"/>
+              </defs>
+              <path d="M0 72H760M0 144H760M0 216H760M152 0V290M304 0V290M456 0V290M608 0V290" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <!-- Power flow base lines -->
+              <path d="M168 78H232" stroke="#d49a45" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <path d="M368 78H432" stroke="#4ea885" stroke-width="2.5"/>
+              <path d="M500 112V188" stroke="#69a9c7" stroke-width="3"/>
+              <!-- Pressurized canal mainline -->
+              <path d="M108 188H652" stroke="#69a9c7" stroke-width="8" stroke-linecap="round" opacity="0.16"/>
+              <path d="M108 188H652" stroke="#69a9c7" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 6"/>
+              <path d="M196 188V218M380 188V218M564 188V218" stroke="#69a9c7" stroke-width="2"/>
+              <!-- Animated energy & water pulses -->
+              <circle r="4" fill="#f0c36e"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#arch-pv-path"/></animateMotion></circle>
+              <circle r="4" fill="#7ed0b0"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#arch-bat-path"/></animateMotion></circle>
+              <circle r="4" fill="#8fc4dd"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#arch-pump-path"/></animateMotion></circle>
+              <circle r="3.5" fill="#8fc4dd"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#arch-canal-l"/></animateMotion></circle>
+              <circle r="3.5" fill="#8fc4dd"><animateMotion dur="2.1s" repeatCount="indefinite" begin="0.5s"><mpath href="#arch-canal-m"/></animateMotion></circle>
+              <circle r="3.5" fill="#f0c36e"><animateMotion dur="1.7s" repeatCount="indefinite" begin="0.9s"><mpath href="#arch-canal-r"/></animateMotion></circle>
+              <!-- Nodes -->
+              <rect x="32" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(212,154,69,0.55)" stroke-width="1.4"/>
+              <rect x="44" y="54" width="24" height="18" rx="3" fill="rgba(212,154,69,0.16)" stroke="#d49a45" stroke-width="1.2"/>
+              <path d="M56 54V72M44 63H68" stroke="#d49a45" stroke-width="1"/>
+              <text x="76" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">PV Array</text>
+              <text x="44" y="92" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="10.5">4.0 kW peak</text>
+              <text x="44" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">10:00–15:30 window</text>
+              <rect x="232" y="42" width="136" height="72" rx="8" fill="#171f1b" stroke="rgba(78,168,133,0.55)" stroke-width="1.4"/>
+              <rect x="244" y="54" width="24" height="16" rx="3" fill="rgba(78,168,133,0.16)" stroke="#4ea885" stroke-width="1.2"/>
+              <rect x="268" y="59" width="3" height="6" rx="1" fill="#4ea885"/>
+              <rect x="247" y="57" width="14" height="10" rx="1" fill="#4ea885"/>
+              <text x="278" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">LiFePO4</text>
+              <text x="244" y="92" fill="#7ed0b0" font-family="JetBrains Mono, monospace" font-size="10.5">48V · 12 kWh</text>
+              <text x="244" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">20% cutoff guard</text>
+              <rect x="432" y="42" width="150" height="72" rx="8" fill="#171f1b" stroke="rgba(105,169,199,0.55)" stroke-width="1.4"/>
+              <circle cx="456" cy="63" r="10" fill="rgba(105,169,199,0.16)" stroke="#69a9c7" stroke-width="1.3"/>
+              <circle cx="456" cy="63" r="3" fill="#8fc4dd"/>
+              <text x="474" y="66" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">5HP DC Pump</text>
+              <text x="444" y="92" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="10.5">1.85 bar · 18m</text>
+              <text x="444" y="106" fill="#9aa39d" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">Nash valve scheduler</text>
+              <rect x="292" y="160" width="176" height="22" rx="4" fill="#0c1210" stroke="rgba(105,169,199,0.35)"/>
+              <text x="380" y="175" text-anchor="middle" fill="#cde3ed" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="500">100mm PVC MAINLINE</text>
+              <rect x="116" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+              <circle cx="132" cy="238" r="5" fill="#4ea885"/>
+              <text x="144" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Upstream Zone</text>
+              <text x="128" y="259" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">Head · Priority-capped</text>
+              <rect x="300" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+              <circle cx="316" cy="238" r="5" fill="#69a9c7"/>
+              <text x="328" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Midstream Zone</text>
+              <text x="312" y="259" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">Mid · ETc weighted</text>
+              <rect x="484" y="218" width="160" height="54" rx="7" fill="#171f1b" stroke="rgba(212,154,69,0.5)" stroke-width="1.4"/>
+              <circle cx="500" cy="238" r="5" fill="#d49a45"/>
+              <text x="512" y="242" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600">Tail-End Zone</text>
+              <text x="496" y="259" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="9.5">Far · Protected share</text>
+              <rect x="614" y="42" width="114" height="72" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="671" y="66" text-anchor="middle" fill="#f2f4f0" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">FAO-56 ETc</text>
+              <text x="671" y="84" text-anchor="middle" fill="#9aa39d" font-family="JetBrains Mono, monospace" font-size="9.5">5-day weather</text>
+              <text x="671" y="100" text-anchor="middle" fill="#7ed0b0" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">Nash Bargaining</text>
+              <path d="M582 78H614" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            </svg>
+            <div class="ff-arch-legend ff-arch-legend-inv">
+              <span><i style="background:#d49a45"></i>Solar DC feed</span>
+              <span><i style="background:#4ea885"></i>Battery backup bus</span>
+              <span><i style="background:#69a9c7"></i>Pressurized canal flow</span>
+            </div>
           </div>
-          <figcaption>Real irrigation canal near Kovvali, Eluru — FarmFlow balances flow across near and far plots along a shared channel.</figcaption>
-        </figure>
+          <figure class="ff-arch-aerial">
+            <div class="ff-story-frame ff-arch-photo-frame">
+              <img
+                src="/images/hero-solar-farm.jpg?v=29"
+                alt="Solar panel array mounted beside irrigated paddy fields feeding an orange canal pipeline"
+                class="ff-story-photo ff-solar-photo-crop"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="ff-cap-inv">Field-mounted solar PV array feeding a pressurized irrigation line beside flooded rice paddies.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="ff-section ff-section-rule" id="crop-science">
-      <div class="ff-chapter-rule mono"><span>03 / CROP SCIENCE</span><span>INTERACTIVE FAO-56 MODEL</span></div>
+      <div class="ff-chapter-rule mono"><span>03 / Crop science</span><span>Interactive FAO-56 model</span></div>
       <div class="ff-sec-head ff-sec-head-left reveal">
-        <p class="ff-kicker ff-kicker-left">Root-Zone Intelligence</p>
-        <h2 class="ff-h2">See how water need evolves as a crop matures.</h2>
+        <p class="ff-kicker ff-kicker-left">Root-zone intelligence</p>
+        <h2 class="ff-h2">See how water need evolves as a crop matures</h2>
         <p class="ff-body">Drag the growth timeline below to observe how root depth, canopy area, and the crop coefficient (Kc) reshape daily irrigation demand.</p>
       </div>
       <div class="ff-science-stage reveal">
@@ -401,20 +417,19 @@
     </section>
 
     <section class="ff-manifesto" id="ff-manifesto" aria-label="FarmFlow Promise">
-      <div class="ff-manifesto-bgword" aria-hidden="true">SUNLIGHT &middot; FAIR WATER &middot; CALMER SEASONS &middot; </div>
       <div class="ff-manifesto-inner">
-        <p class="ff-kicker ff-manifesto-kicker">A Simple Promise</p>
-        <p class="ff-manifesto-line" data-mf-line="0">Every field deserves free sunlight.</p>
-        <p class="ff-manifesto-line" data-mf-line="1">Every neighbor deserves a fair turn.</p>
-        <p class="ff-manifesto-line accent" data-mf-line="2">Every harvest deserves calm.</p>
+        <p class="ff-kicker ff-manifesto-kicker">Operating principles</p>
+        <p class="ff-manifesto-line">Every field runs on daylight power.</p>
+        <p class="ff-manifesto-line">Every neighbor receives a fair, documented turn.</p>
+        <p class="ff-manifesto-line accent">Every season stays predictable.</p>
       </div>
     </section>
 
     <section class="ff-section ff-section-rule" id="fairness-demo">
-      <div class="ff-chapter-rule mono"><span>04 / FAIR ALLOCATION</span><span>NASH BARGAINING SIMULATOR</span></div>
+      <div class="ff-chapter-rule mono"><span>04 / Fair allocation</span><span>Nash bargaining simulator</span></div>
       <div class="ff-sec-head ff-sec-head-left">
-        <p class="ff-kicker ff-kicker-left">Interactive Allocation Model</p>
-        <h2 class="ff-h2">Compare first-come pumping with fair-share allocation.</h2>
+        <p class="ff-kicker ff-kicker-left">Interactive allocation model</p>
+        <h2 class="ff-h2">Compare first-come pumping with fair-share allocation</h2>
         <p class="ff-body">Three neighboring plots share a single canal. Lower the available supply to observe how each method responds under scarcity.</p>
       </div>
       <div class="ff-workbench">
@@ -468,13 +483,27 @@
     </section>
 
     <section class="ff-section ff-section-rule" id="how-it-works">
-      <div class="ff-chapter-rule mono"><span>05 / DAILY CYCLE</span><span>SUNRISE TO EVENING RECORD</span></div>
+      <div class="ff-chapter-rule mono"><span>05 / Daily cycle</span><span>Sunrise to evening record</span></div>
       <div class="ff-sec-head ff-sec-head-left">
-        <p class="ff-kicker ff-kicker-left">Daily Operating Cycle</p>
-        <h2 class="ff-h2">From morning sensor check to evening delivery record.</h2>
+        <p class="ff-kicker ff-kicker-left">Daily operating cycle</p>
+        <h2 class="ff-h2">From morning sensor check to evening delivery record</h2>
         <p class="ff-body">Select a stage to see how FarmFlow sequences weather checks, allocation math, and solar pumping.</p>
       </div>
-      <div class="ff-timeline">
+      <div class="ff-timeline ff-timeline-arc-card">
+        <div class="ff-solar-arc-wrap" aria-hidden="true">
+          <svg class="ff-solar-arc-svg" viewBox="0 0 800 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="102" x2="760" y2="102" stroke="var(--border)" stroke-width="1"/>
+            <path d="M40 102 Q400 -44 760 102" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <path id="ff-solar-arc-path" d="M40 102 Q400 -44 760 102" stroke="var(--gold-bright)" stroke-width="2.5" stroke-linecap="round"/>
+            <g id="ff-solar-arc-sun" transform="translate(120 72)">
+              <circle r="15" fill="var(--gold-bright)" opacity="0.22"/>
+              <circle r="7" fill="var(--gold-bright)" stroke="var(--surface)" stroke-width="2"/>
+            </g>
+            <text x="40" y="116" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">06:00</text>
+            <text x="382" y="116" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">12:00</text>
+            <text x="726" y="116" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">18:00</text>
+          </svg>
+        </div>
         <div class="ff-tl-rail-wrap" role="tablist" aria-label="Daily operating schedule">
           <div class="ff-tl-rail" aria-hidden="true"><div class="ff-tl-fill" id="ff-sun-rail-fill" style="width:12%"></div><div class="ff-tl-marker" id="ff-sun-orb" style="left:12%"></div></div>
           <button type="button" class="ff-tl-step active" role="tab" aria-selected="true" data-tl-idx="0" onclick="selectTimelineStep(0)">
@@ -510,64 +539,82 @@
     </section>
 
     <section class="ff-section ff-section-rule" id="who-its-for">
-      <div class="ff-chapter-rule mono"><span>06 / DUAL INTERFACES</span><span>FARMER &amp; COORDINATOR</span></div>
+      <div class="ff-chapter-rule mono"><span>06 / Dual interfaces</span><span>Farmer &amp; Coordinator</span></div>
       <div class="ff-sec-head ff-sec-head-left">
-        <p class="ff-kicker ff-kicker-left">Two Tailored Interfaces</p>
-        <h2 class="ff-h2">One system designed for two distinct audiences.</h2>
+        <p class="ff-kicker ff-kicker-left">Two tailored interfaces</p>
+        <h2 class="ff-h2">One system designed for two distinct audiences</h2>
         <p class="ff-body">Farmers get a calm, readable field portal. Coordinators get full telemetry, allocation controls, and analytical reporting.</p>
       </div>
       <div class="ff-underline-tabs" role="tablist" aria-label="Interface preview">
-        <button type="button" class="ff-spec-tab active" role="tab" aria-selected="true" data-stab="farmers" onclick="switchShowcaseTab('farmers')">Farmer Mode</button>
-        <button type="button" class="ff-spec-tab" role="tab" aria-selected="false" data-stab="managers" onclick="switchShowcaseTab('managers')">Technical Mode</button>
+        <button type="button" class="ff-spec-tab active" role="tab" aria-selected="true" data-stab="farmers" onclick="switchShowcaseTab('farmers')">Farmer Portal</button>
+        <button type="button" class="ff-spec-tab" role="tab" aria-selected="false" data-stab="managers" onclick="switchShowcaseTab('managers')">Coordinator Portal</button>
         <button type="button" class="ff-spec-tab" role="tab" aria-selected="false" data-stab="crops" onclick="switchShowcaseTab('crops')">Crop Library (<span id="ff-stab-crop-cnt">13</span>)</button>
       </div>
       <div class="ff-stab-panel active" id="ff-stab-farmers" role="tabpanel">
-        <div class="ff-split-panel">
-          <div class="ff-split-media ff-split-media-cap">
+        <div class="ff-showcase-grid">
+          <div class="ff-device-stage ff-device-farmer">
             <img
-              src="/images/farmer-phone-field.jpg?v=25"
+              src="/images/farmer-phone-field.jpg?v=29"
               alt="Community of farmers gathered beside an active solar water pumping station irrigating a shared field"
-              class="ff-farmer-photo"
+              class="ff-device-bg-photo"
               loading="lazy"
               decoding="async"
             />
-            <div class="ff-farmer-cap">
-              <span class="ff-fc-ico" data-ico-only="volume-2"></span>
-              <span><strong>Reads updates out loud</strong> &middot; Tap once to hear today's farm report</span>
+            <div class="ff-device-scrim"></div>
+            <div class="ff-mock-phone" aria-hidden="true">
+              <div class="ff-mp-notch"></div>
+              <div class="ff-mp-top"><span>Farmer Portal</span><span class="ff-mp-pill">Healthy</span></div>
+              <div class="ff-mp-gauge">
+                <svg viewBox="0 0 120 66"><path d="M12 58 A48 48 0 0 1 108 58" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M12 58 A48 48 0 0 1 88 22" stroke="#4ea885" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
+                <strong class="mono">72%</strong>
+                <small>Soil moisture</small>
+              </div>
+              <div class="ff-mp-row"><span>Rice Field</span><b class="mono">420 L/day</b></div>
+              <div class="ff-mp-row"><span>Solar Pump</span><b>Ready · 82%</b></div>
+              <div class="ff-mp-cta">Ask for Water</div>
             </div>
           </div>
-          <div class="ff-split-body">
-            <p class="ff-kicker ff-kicker-left">Farmer Mode</p>
-            <h3>Plain language, clear status, zero clutter.</h3>
-            <p>Designed around quick daily checks on a phone — large buttons, clear color states, and only the information a grower needs to act.</p>
+          <div class="ff-split-body ff-showcase-copy">
+            <p class="ff-kicker ff-kicker-left">Farmer Portal</p>
+            <h3>Plain language, tactile visuals, zero clutter</h3>
+            <p>Designed around quick daily checks on a phone — atmospheric weather cues, oversized touch targets, and spoken daily field briefings.</p>
             <ul class="ff-plain-list">
-              <li>Soil moisture shown as clear dry, moderate, or healthy states</li>
-              <li>One-tap normal or urgent water requests with status tracking</li>
-              <li>Local GPS weather and 5-day rain forecast</li>
+              <li>Soil moisture arc gauge with plain dry, moderate, or healthy states</li>
+              <li>One-tap water requests with 4-step live status tracking</li>
+              <li>Local GPS weather and 5-day rainfall probability curve</li>
               <li>Spoken daily field briefing for hands-free listening</li>
             </ul>
             <div class="ff-split-cta">
-              <button type="button" class="btn btn-primary" onclick="focusLoginCard(null, 'farmer', true)">Try Farmer Mode</button>
+              <button type="button" class="btn btn-primary ff-magnetic" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal</button>
             </div>
           </div>
         </div>
       </div>
       <div class="ff-stab-panel" id="ff-stab-managers" role="tabpanel">
-        <div class="ff-manager-panel">
+        <div class="ff-manager-panel ff-manager-scada">
           <div class="ff-manager-lead">
-            <p class="ff-kicker ff-kicker-left ff-kicker-inv">Technical / Coordinator Mode</p>
-            <h3>Operational control for shared canal networks.</h3>
-            <p>Monitor battery voltage, solar array output, solenoid valves, and farmer requests from a structured analytical workspace.</p>
+            <p class="ff-kicker ff-kicker-left ff-kicker-inv">Coordinator Portal</p>
+            <h3>Control-room precision for shared canal networks</h3>
+            <p>Operate the 48V solar microgrid, hydraulic valve topology, allocation strategies, and audit history from one dark-rail workspace.</p>
             <div class="ff-split-cta">
-              <button type="button" class="btn btn-gold" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Demo</button>
+              <button type="button" class="btn btn-gold ff-magnetic" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Portal</button>
             </div>
           </div>
-          <dl class="ff-manager-specs">
-            <div><dt>Hydraulic schematic</dt><dd>5HP pump head, line pressure, flow rate, and per-field valve status.</dd></div>
-            <div><dt>Strategy benchmarking</dt><dd>Compare Nash Bargaining against FCFS, Equal Split, and Need-Proportional.</dd></div>
-            <div><dt>Scarcity simulation</dt><dd>Multi-epoch drought stress tests with expandable per-epoch tables.</dd></div>
-            <div><dt>Records &amp; access</dt><dd>Role-based accounts, timestamped audit log, CSV exports, and farmer preview.</dd></div>
-          </dl>
+          <div class="ff-mock-scada" aria-hidden="true">
+            <div class="ff-ms-bar"><span class="live-dot"></span><strong>SCADA Bus &middot; 48V DC</strong><span class="mono">1.85 bar</span></div>
+            <div class="ff-ms-grid">
+              <div><small>PV output</small><strong class="mono">2,840 W</strong></div>
+              <div><small>Battery SoC</small><strong class="mono" style="color:#7ed0b0">82%</strong></div>
+              <div><small>Interlock</small><strong style="color:#7ed0b0">Safe</strong></div>
+              <div><small>Fairness</small><strong class="mono" style="color:#8fc4dd">0.94</strong></div>
+            </div>
+            <div class="ff-ms-pipe"><i class="ff-ms-flow"></i></div>
+            <div class="ff-ms-valves">
+              <span><i style="background:#4ea885"></i>V-101 · 72%</span>
+              <span><i style="background:#d49a45"></i>V-102 · 44%</span>
+              <span><i style="background:#4ea885"></i>V-103 · 68%</span>
+            </div>
+          </div>
         </div>
       </div>
       <div class="ff-stab-panel" id="ff-stab-crops" role="tabpanel">
@@ -595,9 +642,10 @@
     </section>
 
     <section class="ff-section ff-section-rule" id="benefits">
+      <div class="ff-chapter-rule mono"><span>07 / Capabilities</span><span>Day-to-day operations</span></div>
       <div class="ff-sec-head ff-sec-head-left">
         <p class="ff-kicker ff-kicker-left">Capabilities</p>
-        <h2 class="ff-h2">Built for day-to-day irrigation operations.</h2>
+        <h2 class="ff-h2">Built for day-to-day irrigation operations</h2>
       </div>
       <div class="ff-bento-grid">
         <div class="ff-bento-tile wide ff-spotlight">
@@ -676,7 +724,7 @@
         <div><dt>Supported crops</dt><dd id="ff-crop-count" data-count-to="13">13</dd><span>FAO-56 Kc profiles</span></div>
         <div><dt>PV array capacity</dt><dd data-count-to="4" data-count-suffix=" kW">4 kW</dd><span>48V LiFePO4 backup</span></div>
         <div><dt>Weather horizon</dt><dd data-count-to="5" data-count-suffix=" days">5 days</dd><span>Live GPS forecast</span></div>
-        <div><dt>Diesel required</dt><dd data-count-to="0" data-count-suffix=" L">0 L</dd><span>Solar-powered pump</span></div>
+        <div><dt>Diesel design spec</dt><dd data-count-to="0" data-count-suffix=" L">0 L</dd><span>Solar-powered pump</span></div>
       </dl>
       <div class="ff-trust-row">
         <span><i data-ico-only="check"></i> Sample farms included</span>
@@ -686,16 +734,17 @@
     </section>
 
     <section class="ff-section ff-section-rule" id="faq">
+      <div class="ff-chapter-rule mono"><span>08 / Common questions</span><span>Operations FAQ</span></div>
       <div class="ff-faq-grid">
         <div class="ff-faq-head">
           <p class="ff-kicker ff-kicker-left">FAQ</p>
-          <h2 class="ff-h2">Common questions.</h2>
+          <h2 class="ff-h2">Common questions</h2>
           <p class="ff-body">Direct answers about how FarmFlow operates in shared canal networks.</p>
         </div>
         <div class="ff-faq-list">
           <details class="ff-faq-item" open>
             <summary>Do farmers need technical training?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
-            <p>No. Farmer Mode uses plain status labels, large tap targets, a 5-day rain summary, and spoken audio briefings so growers can check their plot without reading charts.</p>
+            <p>No. Farmer Portal uses plain status labels, large tap targets, a 5-day rain summary, and spoken audio briefings so growers can check their plot without reading charts.</p>
           </details>
           <details class="ff-faq-item">
             <summary>What happens on cloudy or rainy days?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
@@ -711,7 +760,7 @@
           </details>
           <details class="ff-faq-item">
             <summary>How do I test both portals?<span class="ff-faq-chev" aria-hidden="true"></span></summary>
-            <p>Select either sample account in the sign-in section below to fill demo credentials and explore Farmer Mode or Technical / Coordinator Mode immediately.</p>
+            <p>Select either sample account in the sign-in section below to fill demo credentials and explore Farmer Portal or Coordinator Portal immediately.</p>
           </details>
         </div>
       </div>
@@ -733,22 +782,23 @@
     </section>
 
     <section class="ff-section ff-signin-section" id="auth-card">
+      <div class="ff-chapter-rule mono"><span>09 / Access portal</span><span>Pre-loaded demo credentials</span></div>
       <div class="ff-signin-shell">
         <div class="ff-signin-pitch">
-          <p class="ff-kicker ff-kicker-left">Access Portal</p>
-          <h2 class="ff-h2">Sign in to the live demo.</h2>
+          <p class="ff-kicker ff-kicker-left">Access portal</p>
+          <h2 class="ff-h2">Sign in to the live demo</h2>
           <p class="ff-body">Select a sample role to populate credentials, or enter an existing account on the right.</p>
           <div class="ff-demo-rows">
             <button type="button" class="ff-demo-row" onclick="selectDemoRole('farmer')">
               <span>
-                <strong>Farmer Mode</strong>
+                <strong>Farmer Portal</strong>
                 <small>Soil status, crop plots, weather &amp; water requests</small>
               </span>
               <span class="ff-demo-right"><code>JAI101 / jaivin</code><span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></span>
             </button>
             <button type="button" class="ff-demo-row" onclick="selectDemoRole('admin')">
               <span>
-                <strong>Technical / Coordinator Mode</strong>
+                <strong>Coordinator Portal</strong>
                 <small>Solar telemetry, digital twin, allocation &amp; audit trail</small>
               </span>
               <span class="ff-demo-right"><code>jaivin / jaivin</code><span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></span>
@@ -764,11 +814,11 @@
             <div class="role-tabs" role="tablist" aria-label="Account Role">
               <button type="button" class="role-tab active" role="tab" aria-selected="true" id="tab-farmer" onclick="switchRole('farmer')">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-                Farmer Mode
+                Farmer Portal
               </button>
               <button type="button" class="role-tab" role="tab" aria-selected="false" id="tab-admin" onclick="switchRole('admin')">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                Technical Mode
+                Coordinator Portal
               </button>
             </div>
             <div id="farmer-login-form">
@@ -786,7 +836,7 @@
                 <input class="form-control" id="farmer-pass-input" type="password" placeholder="Enter your password" autocomplete="current-password"/>
                 <button type="button" class="pw-toggle" onclick="togglePw('farmer-pass-input', this)" aria-label="Show password"></button>
               </div>
-              <button type="button" class="login-btn" id="farmer-login-btn" onclick="farmerLogin()">Open Farmer Mode</button>
+              <button type="button" class="login-btn" id="farmer-login-btn" onclick="farmerLogin()">Open Farmer Portal</button>
               <p class="login-footnote">Need help signing in? Contact your coordinator.</p>
             </div>
             <div id="admin-login-form" style="display:none">
@@ -811,21 +861,25 @@
                 <label for="admin-confirm-input">Confirm Password</label>
                 <input class="form-control" id="admin-confirm-input" type="password" placeholder="Re-enter password"/>
               </div>
-              <button type="button" class="login-btn" id="admin-login-btn" onclick="adminLogin()">Open Edge Coordinator</button>
+              <button type="button" class="login-btn" id="admin-login-btn" onclick="adminLogin()">Open Coordinator Portal</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="ff-closing-stage" aria-label="Get started with FarmFlow">
+    <section class="ff-closing-stage ff-closing-cinematic" aria-label="Get started with FarmFlow">
+      <div class="ff-closing-bg" aria-hidden="true">
+        <img src="/images/farmer-morning-banner.jpg?v=29" alt="" loading="lazy" decoding="async"/>
+        <div class="ff-closing-scrim"></div>
+      </div>
       <div class="ff-closing-inner reveal">
         <p class="ff-kicker ff-kicker-inv">Ready to explore</p>
-        <h2 class="ff-closing-display">Built for the fields that <em>feed us</em>.</h2>
+        <h2 class="ff-closing-display">Built for the fields that <em>feed us</em></h2>
         <p class="ff-closing-sub">Open either pre-loaded portal immediately — inspect live solar telemetry, fair-share scheduling, and field-ready simplicity.</p>
         <div class="ff-closing-ctas">
-          <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Mode <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
-          <button type="button" class="btn btn-instrument ff-btn-lg ff-magnetic" onclick="focusLoginCard(null, 'admin', true)">Open Technical Console</button>
+          <button type="button" class="btn btn-primary ff-btn-lg ff-magnetic ff-btn-wipe" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal <span class="ff-arrow-nudge" aria-hidden="true">&rarr;</span></button>
+          <button type="button" class="btn btn-instrument ff-btn-lg ff-magnetic" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Portal</button>
         </div>
       </div>
     </section>
@@ -854,15 +908,15 @@
         </div>
         <div class="ff-footer-col">
           <h4>Interfaces</h4>
-          <a href="#who-its-for" onclick="switchShowcaseTab('farmers')">Farmer Mode</a>
-          <a href="#who-its-for" onclick="switchShowcaseTab('managers')">Technical Mode</a>
+          <a href="#who-its-for" onclick="switchShowcaseTab('farmers')">Farmer Portal</a>
+          <a href="#who-its-for" onclick="switchShowcaseTab('managers')">Coordinator Portal</a>
           <a href="#who-its-for" onclick="switchShowcaseTab('crops')">Crop Library</a>
           <a href="#benefits">Capabilities</a>
         </div>
         <div class="ff-footer-col">
           <h4>Access</h4>
-          <a href="#auth-card" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Demo</a>
-          <a href="#auth-card" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Demo</a>
+          <a href="#auth-card" onclick="focusLoginCard(null, 'farmer', true)">Open Farmer Portal</a>
+          <a href="#auth-card" onclick="focusLoginCard(null, 'admin', true)">Open Coordinator Portal</a>
           <a href="#faq">Common Questions</a>
           <button type="button" class="ff-footer-linkbtn" onclick="openCmdK()">Quick Search (Ctrl+K)</button>
         </div>
@@ -890,7 +944,7 @@
             </svg>
           </div>
           <span>FarmFlow</span>
-          <span class="role-pill mode-badge-tech">Edge Coordinator</span>
+          <span class="role-pill mode-badge-tech">Coordinator Portal</span>
         </div>
       </div>
       <div class="navbar-right">
@@ -900,13 +954,13 @@
           <kbd>Ctrl K</kbd>
         </button>
         <div class="mode-switch" role="group" aria-label="Interface Mode">
-          <button type="button" class="mode-switch-btn" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Preview Farmer Mode">
+          <button type="button" class="mode-switch-btn" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Preview Farmer Portal">
             <span class="mode-ico-farmer"></span>
-            <span>Farmer<span class="mode-txt-full"> Mode</span></span>
+            <span>Farmer<span class="mode-txt-full"> Portal</span></span>
           </button>
-          <button type="button" class="mode-switch-btn active" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Edge Coordinator active">
+          <button type="button" class="mode-switch-btn active" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Coordinator Portal active">
             <span class="mode-ico-tech"></span>
-            <span>Edge Coordinator</span>
+            <span>Coordinator Portal</span>
           </button>
         </div>
         <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-admin" title="Toggle theme" aria-label="Toggle color theme">
@@ -959,10 +1013,10 @@
           <span class="sidebar-item-left" data-ico="file-text">Audit Trail</span>
         </button>
         <button type="button" class="sidebar-item" onclick="showSection('credentials')" id="nav-credentials">
-          <span class="sidebar-item-left" data-ico="key">Admin Account</span>
+          <span class="sidebar-item-left" data-ico="key">Coordinator Account</span>
         </button>
         <div class="sidebar-footer">
-          <strong style="color:rgba(226,245,233,0.85)">FarmFlow Engine v3</strong><br/>
+          <strong style="color:#e6eee9">FarmFlow v3</strong><br/>
           Need-Weighted Nash Bargaining<br/>
           FAO-56 Penman-Monteith ETc<br/>
           <button type="button" class="sb-cmdk-hint" onclick="openCmdK()"><span>Quick Jump</span><kbd>Ctrl K</kbd></button>
@@ -981,52 +1035,96 @@
             </div>
           </div>
           <div id="coord-workflow-bar" class="coord-workflow-bar" aria-label="Daily operator checklist"></div>
-          <div class="solar-telemetry-box" id="solar-telemetry-card">
-            <div class="st-header">
-              <div class="st-title-wrap">
-                <div class="st-emblem" data-ico-only="sun"></div>
-                <div>
-                  <div class="st-title">Solar PV &amp; Battery Microgrid</div>
-                  <div class="st-sub">Live array generation, 48V LiFePO4 reserve, and pump interlock safety guard</div>
-                </div>
-              </div>
-              <div class="weather-chip-group" id="weather-selector" role="group" aria-label="Simulate weather">
-                <button type="button" class="weather-btn active" data-weather="Sunny" onclick="setWeather('Sunny')">Sunny</button>
-                <button type="button" class="weather-btn" data-weather="Partly Cloudy" onclick="setWeather('Partly Cloudy')">Partly Cloudy</button>
-                <button type="button" class="weather-btn" data-weather="Overcast" onclick="setWeather('Overcast')">Overcast</button>
-                <button type="button" class="weather-btn" data-weather="Rainy" onclick="setWeather('Rainy')">Rainy</button>
-              </div>
-            </div>
-            <div class="st-grid">
-              <div class="st-cell">
-                <div class="battery-wrap">
-                  <div class="battery-icon-visual" aria-hidden="true">
-                    <div class="battery-level-fill" id="battery-fill" style="width:84%"></div>
-                  </div>
+          <section class="scada-deck" aria-label="Unified Solar Microgrid and Hydraulic Control Deck">
+            <div class="solar-telemetry-box scada-section" id="solar-telemetry-card">
+              <div class="st-header">
+                <div class="st-title-wrap">
+                  <div class="st-emblem" data-ico-only="sun"></div>
                   <div>
-                    <div class="battery-pct"><span id="battery-soc-val">--</span>%</div>
-                    <div class="battery-state" id="battery-state-text">Syncing telemetry…</div>
+                    <div class="st-title">Solar PV &amp; Battery Microgrid</div>
+                    <div class="st-sub">Live 48V LiFePO4 telemetry, irradiance, and pump interlock safety guard</div>
                   </div>
                 </div>
+                <div class="weather-chip-group" id="weather-selector" role="group" aria-label="Simulate weather">
+                  <button type="button" class="weather-btn active" data-weather="Sunny" onclick="setWeather('Sunny')">Sunny</button>
+                  <button type="button" class="weather-btn" data-weather="Partly Cloudy" onclick="setWeather('Partly Cloudy')">Partly Cloudy</button>
+                  <button type="button" class="weather-btn" data-weather="Overcast" onclick="setWeather('Overcast')">Overcast</button>
+                  <button type="button" class="weather-btn" data-weather="Rainy" onclick="setWeather('Rainy')">Rainy</button>
+                </div>
               </div>
-              <div class="st-cell">
-                <div class="st-cell-label">Battery Bank (48V)</div>
-                <div class="st-cell-val" id="battery-voltage-val">-- V</div>
-                <div class="st-cell-sub" id="battery-capacity-sub">12.0 kWh LiFePO4</div>
+              <div class="st-grid">
+                <div class="st-cell">
+                  <div class="battery-wrap">
+                    <div class="battery-icon-visual" aria-hidden="true">
+                      <div class="battery-level-fill" id="battery-fill" style="width:84%"></div>
+                    </div>
+                    <div>
+                      <div class="battery-pct"><span id="battery-soc-val">--</span>%</div>
+                      <div class="battery-state" id="battery-state-text">Syncing telemetry…</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="st-cell">
+                  <div class="st-cell-label">Battery Bank (48V)</div>
+                  <div class="st-cell-val" id="battery-voltage-val">-- V</div>
+                  <div class="st-cell-sub" id="battery-capacity-sub">12.0 kWh LiFePO4</div>
+                </div>
+                <div class="st-cell">
+                  <div class="st-cell-label">Solar PV Output</div>
+                  <div class="st-cell-val" id="solar-watts-val">-- W</div>
+                  <div class="st-cell-sub" id="solar-irradiance-sub">Irradiance: -- W/m²</div>
+                </div>
+                <div class="st-cell">
+                  <div class="st-cell-label">Pump Power Interlock</div>
+                  <div class="st-cell-val" id="solar-lock-status">Checking…</div>
+                  <div class="st-cell-sub" id="solar-runtime-sub">20% reserve threshold</div>
+                </div>
               </div>
-              <div class="st-cell">
-                <div class="st-cell-label">Solar PV Output</div>
-                <div class="st-cell-val" id="solar-watts-val">-- W</div>
-                <div class="st-cell-sub" id="solar-irradiance-sub">Irradiance: -- W/m²</div>
-              </div>
-              <div class="st-cell">
-                <div class="st-cell-label">Pump Power Interlock</div>
-                <div class="st-cell-val" id="solar-lock-status">Checking…</div>
-                <div class="st-cell-sub" id="solar-runtime-sub">20% reserve threshold</div>
-              </div>
+              <div class="mg-flow-wrap" id="microgrid-flow-svg" aria-label="Live 48V DC power flow schematic"></div>
             </div>
-            <div class="mg-flow-wrap" id="microgrid-flow-svg" aria-label="Live 48V DC power flow schematic"></div>
-          </div>
+            <div class="digital-twin-card scada-section" id="admin-digital-twin">
+              <div class="dt-header">
+                <div>
+                  <div class="dt-title">Spatial Canal &amp; Solenoid Valve Topology</div>
+                  <div class="dt-sub">Interactive hydraulic schematic — select any valve node along the 100mm mainline to inspect telemetry</div>
+                </div>
+                <div class="btn-row">
+                  <div class="dt-badge"><span class="live-dot"></span> Simulated twin</div>
+                  <button class="btn btn-instrument btn-sm" onclick="pulseCanalFlow()" data-ico-btn="play">Test Flow Pulse</button>
+                </div>
+              </div>
+              <div class="dt-stage">
+                <div class="dt-node">
+                  <div class="dt-pump-rotor active" id="admin-dt-rotor">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>
+                      <path d="M12 12c2.67-2 4-4 4-6a4 4 0 1 0-8 0c0 2 1.33 4 4 6Zm0 0c-2.67 2-4 4-4 6a4 4 0 0 0 8 0c0-2-1.33-4-4-6Z"/>
+                    </svg>
+                  </div>
+                  <div style="font-weight:600;font-size:0.9rem">Solar DC Pump (5HP)</div>
+                  <div style="font-size:0.75rem;color:#7ed0b0;margin-top:3px" id="admin-dt-pump-status">Impeller Ready</div>
+                  <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--instrument-muted);margin-top:6px" id="admin-dt-pressure">1.85 bar &bull; 18m head</div>
+                </div>
+                <div>
+                  <div class="dt-pipe-meta">
+                    <span>Main Canal Pipeline (100mm PVC)</span>
+                    <span class="mono" id="admin-dt-flow-rate">5.0 L/min</span>
+                  </div>
+                  <div class="dt-pipe">
+                    <div class="dt-pipe-flow" id="dt-pipe-anim"></div>
+                  </div>
+                  <div class="dt-pipe-meta muted">
+                    <span>Sump Inlet</span>
+                    <span>Loss: 0.12 bar</span>
+                    <span>Manifold</span>
+                  </div>
+                  <div class="dt-valve-pills" id="admin-dt-valves" role="group" aria-label="Select field valve"></div>
+                </div>
+              </div>
+              <div class="dt-topo-wrap" id="canal-topo-wrap"></div>
+              <div class="dt-inspector" id="dt-inspector"></div>
+            </div>
+          </section>
           <div class="kpi-ledger" id="dashboard-stats">
             <div class="kpi-cell"><div class="skeleton" style="height:64px"></div></div>
             <div class="kpi-cell"><div class="skeleton" style="height:64px"></div></div>
@@ -1058,50 +1156,6 @@
                 <canvas id="cropChart"></canvas>
               </div>
             </div>
-          </div>
-          <div class="digital-twin-card" id="admin-digital-twin">
-            <div class="dt-header">
-              <div>
-                <div class="dt-title">Spatial Canal &amp; Solenoid Valve Topology</div>
-                <div class="dt-sub">Interactive hydraulic schematic — select any valve node along the 100mm mainline to inspect telemetry</div>
-              </div>
-              <div class="btn-row">
-                <div class="dt-badge"><span class="live-dot"></span> Live Network</div>
-                <button class="btn btn-instrument btn-sm" onclick="pulseCanalFlow()" data-ico-btn="play">Test Flow Pulse</button>
-              </div>
-            </div>
-            <div class="dt-stage">
-              <div class="dt-node">
-                <div class="dt-pump-rotor active" id="admin-dt-rotor">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>
-                    <path d="M12 12c2.67-2 4-4 4-6a4 4 0 1 0-8 0c0 2 1.33 4 4 6Zm0 0c-2.67 2-4 4-4 6a4 4 0 0 0 8 0c0-2-1.33-4-4-6Z"/>
-                  </svg>
-                </div>
-                <div style="font-weight:700;font-size:0.9rem">Solar DC Pump (5HP)</div>
-                <div style="font-size:0.74rem;color:#7ed0b0;margin-top:3px" id="admin-dt-pump-status">Impeller Ready</div>
-                <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--instrument-muted);margin-top:6px" id="admin-dt-pressure">1.85 bar &bull; 18m head</div>
-              </div>
-              <div>
-                <div class="dt-pipe-meta">
-                  <span>Main Canal Pipeline (100mm PVC)</span>
-                  <span class="mono" id="admin-dt-flow-rate">5.0 L/min</span>
-                </div>
-                <div class="dt-pipe">
-                  <div class="dt-pipe-flow" id="dt-pipe-anim"></div>
-                </div>
-                <div class="dt-pipe-meta muted">
-                  <span>Sump Inlet</span>
-                  <span>Loss: 0.12 bar</span>
-                  <span>Manifold</span>
-                </div>
-              </div>
-              <div class="dt-valve-list" id="admin-dt-valves">
-                <div class="dt-valve-chip"><span style="opacity:.7">Loading field valves…</span></div>
-              </div>
-            </div>
-            <div class="dt-topo-wrap" id="canal-topo-wrap"></div>
-            <div class="dt-inspector" id="dt-inspector"></div>
           </div>
           <div class="card card-flush">
             <div class="card-header">
@@ -1446,7 +1500,7 @@
             </svg>
           </div>
           <span>FarmFlow</span>
-          <span class="role-pill mode-badge-farmer">Farmer Mode</span>
+          <span class="role-pill mode-badge-farmer">Farmer Portal</span>
         </div>
       </div>
       <div class="navbar-right">
@@ -1456,13 +1510,13 @@
           <kbd>Ctrl K</kbd>
         </button>
         <div class="mode-switch" id="farmer-coord-switch" role="group" aria-label="Interface Mode" style="display:none">
-          <button type="button" class="mode-switch-btn active" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Farmer Mode active">
+          <button type="button" class="mode-switch-btn active" data-mode="farmer" onclick="switchInterfaceMode('farmer')" title="Farmer Portal active">
             <span class="mode-ico-farmer"></span>
-            <span>Farmer<span class="mode-txt-full"> Mode</span></span>
+            <span>Farmer<span class="mode-txt-full"> Portal</span></span>
           </button>
-          <button type="button" class="mode-switch-btn" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Return to Edge Coordinator">
+          <button type="button" class="mode-switch-btn" data-mode="coordinator" onclick="switchInterfaceMode('coordinator')" title="Return to Coordinator Portal">
             <span class="mode-ico-tech"></span>
-            <span>Edge Coordinator</span>
+            <span>Coordinator Portal</span>
           </button>
         </div>
         <button class="icon-btn" onclick="toggleTheme(event)" id="theme-toggle-farmer" title="Toggle theme" aria-label="Toggle color theme">
@@ -1655,8 +1709,8 @@
           <input class="form-control mono" id="fm-age" type="number" min="0" max="3650" placeholder="e.g. 35" oninput="syncAdminDateFromAge()"/>
         </div>
         <div class="form-group">
-          <label>Growth Stage Preview</label>
-          <div id="fm-stage-preview" class="info-callout" style="padding:9px 12px;font-weight:600;color:var(--text)">Initial Stage</div>
+          <span class="form-label-static" id="fm-stage-label" style="display:block;font-size:0.8rem;font-weight:500;margin-bottom:6px;color:var(--text-secondary)">Growth Stage Preview</span>
+          <div id="fm-stage-preview" aria-labelledby="fm-stage-label" aria-live="polite" class="info-callout" style="padding:9px 12px;font-weight:500;color:var(--text)">Initial Stage</div>
         </div>
       </div>
       <div class="form-group pw-group">
@@ -1777,6 +1831,7 @@
       </div>
     </div>
   </div>
-  <script src="/app.js?v=25"></script>
+  <script src="/app.js?v=30"></script>
+  <script src="/experience.js?v=30"></script>
 </body>
 </html>

@@ -1,0 +1,1041 @@
+/* ==========================================================================
+   FARMFLOW EXPERIENCE LAYER — v29
+   Editorial Landing Cinema · Weather-Reactive Farmer Almanac · SCADA Deck
+   ========================================================================== */
+
+/* ---------- 1. CINEMATIC FULL-BLEED LANDING HERO ---------- */
+.ff-hero.ff-hero-cinematic {
+  position: relative;
+  min-height: min(calc(100vh - 148px), 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 58px 28px 56px;
+  overflow: hidden;
+  background: #0d1411;
+  color: #f4f6f2;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ff-hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ff-hero-bg-img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+  transform: scale(1.03) translate3d(0, -2%, 0);
+  will-change: transform;
+}
+
+.ff-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(98deg, rgba(10, 17, 13, 0.90) 0%, rgba(12, 20, 15, 0.72) 44%, rgba(12, 20, 15, 0.28) 100%),
+    linear-gradient(180deg, rgba(10, 17, 13, 0.34) 0%, transparent 28%, rgba(10, 17, 13, 0.56) 100%);
+}
+
+.ff-hero-sunbloom {
+  position: absolute;
+  top: -18%;
+  right: -8%;
+  width: 58vw;
+  height: 58vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 184, 105, 0.22) 0%, rgba(229, 184, 105, 0.06) 42%, transparent 70%);
+  animation: sunBloomDrift 12s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes sunBloomDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  to {
+    transform: translate3d(-24px, 18px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.ff-hero-cin-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr);
+  gap: 48px;
+  align-items: end;
+}
+
+.ff-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #cde3d7;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  margin-bottom: 22px;
+}
+
+.ff-hero-cin-title {
+  color: #f6f8f4 !important;
+  font-size: clamp(3.15rem, 6.2vw, 5.2rem);
+  line-height: 1.01;
+  letter-spacing: -0.024em;
+  margin-bottom: 22px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.24);
+}
+
+.ff-hero-cin-title em {
+  color: #8ee0be !important;
+  font-style: italic;
+}
+
+.ff-hero-cin-lead {
+  color: rgba(235, 242, 238, 0.88) !important;
+  font-size: 1.06rem;
+  line-height: 1.65;
+  max-width: 540px;
+  margin-bottom: 30px;
+}
+
+.ff-hero-primary {
+  background: #4ea885 !important;
+  color: #091712 !important;
+  border-color: #4ea885 !important;
+  font-weight: 600 !important;
+}
+
+.ff-hero-primary:hover {
+  background: #67c29f !important;
+  border-color: #67c29f !important;
+}
+
+.ff-hero-ghost {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f4f6f2 !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  backdrop-filter: blur(8px);
+}
+
+.ff-hero-ghost:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.ff-hero-cin-meta {
+  border-top-color: rgba(255, 255, 255, 0.18) !important;
+  max-width: 620px;
+}
+
+.ff-hero-cin-meta dt {
+  color: rgba(206, 222, 213, 0.72) !important;
+}
+
+.ff-hero-cin-meta dd {
+  color: #f4f6f2 !important;
+}
+
+/* Floating live telemetry glass widget */
+.ff-hero-hud {
+  background: rgba(14, 21, 17, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 20px 22px;
+  color: #eef2ee;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
+}
+
+.ff-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: #b7c6bd;
+  margin-bottom: 16px;
+}
+
+.ff-hud-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.ff-hud-sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4f6f2;
+}
+
+.ff-hud-sky .ico {
+  color: #e5b869;
+}
+
+.ff-hud-metric {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ff-hud-lbl {
+  display: block;
+  font-size: 0.74rem;
+  color: #a9b8af;
+  margin-bottom: 2px;
+}
+
+.ff-hud-big {
+  font-size: 2.35rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.ff-hud-sub {
+  font-size: 0.78rem;
+  color: #8ee0be;
+  text-align: right;
+  max-width: 145px;
+  line-height: 1.35;
+}
+
+.ff-hud-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.ff-hud-bar>div {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #4ea885 0%, #8ee0be 100%);
+  transition: width 640ms var(--ease);
+}
+
+.ff-hud-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.75rem;
+  color: #aebdb4;
+}
+
+.ff-hud-foot a {
+  color: #f4f6f2;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--t-fast);
+}
+
+.ff-hud-foot a:hover {
+  color: #8ee0be;
+}
+
+.ff-hero-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(235, 242, 238, 0.68);
+  pointer-events: none;
+}
+
+.ff-hero-scroll-cue i {
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(235, 242, 238, 0.72), transparent);
+  animation: scrollCueDrop 2.2s ease-in-out infinite;
+}
+
+@keyframes scrollCueDrop {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+/* ---------- 2. FULL-BLEED DARK ARCHITECTURE BAND ---------- */
+.ff-band-dark {
+  width: 100%;
+  background: #0d1310;
+  color: #eef2ee;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 84px 28px;
+}
+
+.ff-band-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.ff-rule-inv {
+  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+  color: #9aa8a0 !important;
+}
+
+.ff-h2-inv {
+  color: #f4f6f2 !important;
+}
+
+.ff-body-inv {
+  color: #adbab2 !important;
+}
+
+.ff-arch-dark {
+  background: #121916 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+}
+
+.ff-arch-dark .ff-arch-diagram-head {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  color: #a9b8af;
+}
+
+.ff-arch-dark .badge-green {
+  background: rgba(78, 168, 133, 0.16);
+  color: #8ee0be;
+  border-color: rgba(78, 168, 133, 0.36);
+}
+
+.ff-arch-legend-inv {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+  color: #b7c6bd !important;
+}
+
+.ff-arch-photo-frame {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #121916 !important;
+}
+
+.ff-cap-inv {
+  color: #9aa8a0 !important;
+}
+
+/* ---------- 3. INTERACTIVE SOLAR ARC TIMELINE ---------- */
+.ff-timeline-arc-card {
+  padding-top: 16px;
+}
+
+.ff-solar-arc-wrap {
+  padding: 12px 16px 4px;
+  margin-bottom: 8px;
+}
+
+.ff-solar-arc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- 4. DUAL INTERFACE CODED DEVICE SHOWCASE ---------- */
+.ff-showcase-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ff-device-stage {
+  position: relative;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 28px;
+  overflow: hidden;
+  background: #121916;
+}
+
+.ff-device-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  filter: saturate(0.88);
+}
+
+.ff-device-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10, 17, 13, 0.62) 0%, rgba(10, 17, 13, 0.44) 100%);
+}
+
+.ff-mock-phone {
+  position: relative;
+  z-index: 2;
+  width: 248px;
+  background: #111613;
+  color: #f2f5f2;
+  border-radius: 26px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  padding: 14px 16px 18px;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.5);
+  transition: transform 320ms var(--ease);
+}
+
+.ff-device-stage:hover .ff-mock-phone {
+  transform: translateY(-4px);
+}
+
+.ff-mp-notch {
+  width: 58px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 auto 14px;
+}
+
+.ff-mp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #c6d4cc;
+  margin-bottom: 12px;
+}
+
+.ff-mp-pill {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(78, 168, 133, 0.2);
+  color: #8ee0be;
+  font-size: 0.66rem;
+}
+
+.ff-mp-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 10px;
+}
+
+.ff-mp-gauge svg {
+  width: 128px;
+  height: auto;
+}
+
+.ff-mp-gauge strong {
+  font-size: 1.55rem;
+  line-height: 1;
+  color: #ffffff;
+  margin-top: -6px;
+}
+
+.ff-mp-gauge small {
+  font-size: 0.7rem;
+  color: #9aa8a0;
+  margin-top: 4px;
+}
+
+.ff-mp-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  padding: 7px 0;
+  color: #a9b8af;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ff-mp-row b {
+  color: #f2f5f2;
+  font-weight: 500;
+}
+
+.ff-mp-cta {
+  margin-top: 12px;
+  padding: 10px;
+  text-align: center;
+  border-radius: 8px;
+  background: #4ea885;
+  color: #091712;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ff-showcase-copy {
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ff-manager-scada {
+  align-items: center;
+  gap: 36px;
+}
+
+.ff-mock-scada {
+  background: #0d1310;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 20px;
+  color: #eef2ee;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+}
+
+.ff-ms-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 14px;
+}
+
+.ff-ms-bar .mono {
+  margin-left: auto;
+  color: #8fc4dd;
+}
+
+.ff-ms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ff-ms-grid>div {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.ff-ms-grid small {
+  display: block;
+  font-size: 0.68rem;
+  color: #9aa8a0;
+  margin-bottom: 2px;
+}
+
+.ff-ms-grid strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.ff-ms-pipe {
+  height: 8px;
+  border-radius: 4px;
+  background: #17211d;
+  border: 1px solid rgba(105, 169, 199, 0.35);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.ff-ms-flow {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, rgba(105, 169, 199, 0.16) 0 12px, rgba(143, 196, 221, 0.85) 12px 24px);
+  background-size: 48px 100%;
+  animation: pipeDash 1.4s linear infinite;
+}
+
+.ff-ms-valves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ff-ms-valves span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #dce4de;
+}
+
+.ff-ms-valves i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ---------- 5. FULL-BLEED CLOSING STAGE ---------- */
+.ff-closing-cinematic {
+  position: relative;
+  overflow: hidden;
+  padding: 104px 28px !important;
+  background: #0d1310;
+}
+
+.ff-closing-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ff-closing-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  opacity: 0.5;
+}
+
+.ff-closing-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 17, 14, 0.82) 0%, rgba(11, 17, 14, 0.66) 50%, rgba(11, 17, 14, 0.90) 100%);
+}
+
+.ff-closing-cinematic .ff-closing-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- 6. FARMER PORTAL — WEATHER-REACTIVE FIELD ALMANAC ---------- */
+.farmer-hero-atmos {
+  min-height: 228px;
+  padding: 32px 30px;
+  align-items: stretch;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 36px rgba(15, 24, 19, 0.14);
+}
+
+.fhb-atmos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.farmer-hero-atmos[data-weather-sky="sunny"] .fhb-atmos::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -12%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 195, 110, 0.34) 0%, transparent 66%);
+  animation: sunBloomDrift 9s ease-in-out infinite alternate;
+}
+
+.farmer-hero-atmos[data-weather-sky="rainy"] .fhb-atmos::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background-image: repeating-linear-gradient(108deg, transparent 0 26px, rgba(186, 224, 244, 0.18) 26px 27.5px);
+  background-size: 96px 96px;
+  animation: rainStreak 1.1s linear infinite;
+}
+
+@keyframes rainStreak {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-24px, 72px, 0);
+  }
+}
+
+.farmer-hero-atmos[data-weather-sky="partly-cloudy"] .fhb-atmos::after,
+.farmer-hero-atmos[data-weather-sky="overcast"] .fhb-atmos::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 65% 55% at 78% 20%, rgba(220, 232, 238, 0.2), transparent 68%);
+  animation: sunBloomDrift 14s ease-in-out infinite alternate;
+}
+
+.fhb-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fhb-sky-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: rgba(10, 16, 13, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.fhb-sky-btn {
+  background: transparent;
+  border: none;
+  color: rgba(235, 242, 238, 0.8);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.fhb-sky-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fhb-sky-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Asymmetric Field Cockpit Bento */
+.fc-bento-top {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+
+.fc-soil-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 24px;
+}
+
+.fc-card-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.fc-gauge-lg {
+  width: 196px !important;
+}
+
+.fc-soil-num {
+  font-size: 2.3rem !important;
+  margin-top: -6px;
+}
+
+.fc-soil-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fc-zone {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.fc-zone i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.fc-bento-stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+}
+
+.fc-bento-bottom .farmer-pipe-card,
+.fc-bento-bottom .card {
+  margin-bottom: 0;
+  height: 100%;
+}
+
+.farmer-tab-pane.active,
+.ff-stab-panel.active {
+  animation: panelGlide 300ms var(--ease);
+}
+
+@keyframes panelGlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 7. COORDINATOR PORTAL — UNIFIED DARK SCADA DECK ---------- */
+.scada-deck {
+  background: #0e1411;
+  border: 1px solid #26312b;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  color: #eef2ee;
+  box-shadow: 0 20px 48px rgba(10, 16, 13, 0.22);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.scada-deck .solar-telemetry-box.scada-section {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
+  padding: 22px 24px;
+  color: #eef2ee;
+}
+
+.scada-deck .st-emblem {
+  background: rgba(212, 154, 69, 0.16);
+  border-color: rgba(212, 154, 69, 0.36);
+  color: #f0c36e;
+}
+
+.scada-deck .st-title {
+  color: #f4f6f2;
+}
+
+.scada-deck .st-sub {
+  color: #9aa8a0;
+}
+
+.scada-deck .weather-chip-group {
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.scada-deck .weather-btn {
+  color: #b7c6bd;
+}
+
+.scada-deck .weather-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.scada-deck .weather-btn.active {
+  background: #d49a45;
+  color: #140f05;
+}
+
+.scada-deck .st-cell {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.scada-deck .st-cell-label {
+  color: #9aa8a0;
+}
+
+.scada-deck .st-cell-val,
+.scada-deck .battery-pct {
+  color: #f6f8f5;
+}
+
+.scada-deck .st-cell-sub,
+.scada-deck .battery-state {
+  color: #9aa8a0;
+}
+
+.scada-deck .battery-icon-visual {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.scada-deck .battery-icon-visual::after {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.scada-deck .mg-flow-wrap {
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+.scada-deck .mg-flow-label {
+  color: #9aa8a0;
+}
+
+.scada-deck .digital-twin-card.scada-section {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: 0;
+  padding: 20px 24px 24px;
+}
+
+.scada-deck .badge-neutral {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6eee9;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.fc-soil-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: center;
+  margin: auto 0;
+  padding-top: 8px;
+}
+
+.fc-bento-bottom {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.fc-bento-bottom .fp-box {
+  padding: 12px 10px;
+}
+
+.fc-bento-bottom .farmer-pipe-steps {
+  gap: 6px;
+  grid-template-columns: 1fr 34px 1fr 34px 1fr;
+}
+
+.fc-bento-bottom .fp-title {
+  font-size: 0.86rem;
+}
+
+.fc-bento-bottom .fp-sub {
+  font-size: 0.72rem;
+}
+
+/* Smooth Coordinator section enter */
+.section.active {
+  animation: panelGlide 280ms var(--ease);
+}
+
+/* ---------- 8. RESPONSIVE ---------- */
+@media (max-width: 960px) {
+  .ff-hero.ff-hero-cinematic {
+    min-height: auto;
+    padding: 54px 22px 58px;
+  }
+
+  .ff-hero-cin-inner,
+  .ff-showcase-grid,
+  .fc-bento-top,
+  .fc-bento-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .fhb-right {
+    align-items: flex-start;
+  }
+
+  .ff-band-dark {
+    padding: 60px 22px;
+  }
+
+  .ff-showcase-copy {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-hero-cin-title {
+    font-size: clamp(2.55rem, 11vw, 3.2rem);
+  }
+
+  .fc-soil-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .fc-zone {
+    justify-content: center;
+  }
+
+  .ff-hero-scroll-cue {
+    display: none;
+  }
+
+  .farmer-hero-atmos {
+    padding: 24px 20px;
+  }
+
+  .scada-deck .solar-telemetry-box.scada-section,
+  .scada-deck .digital-twin-card.scada-section {
+    padding: 18px 16px;
+  }
+
+  .fc-bento-bottom .farmer-pipe-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-hero-sunbloom,
+  .ff-hero-scroll-cue i,
+  .farmer-hero-atmos .fhb-atmos::before,
+  .farmer-hero-atmos .fhb-atmos::after,
+  .ff-ms-flow {
+    animation: none !important;
+  }
+}

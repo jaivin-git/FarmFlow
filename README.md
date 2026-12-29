@@ -21,7 +21,7 @@ FarmFlow bridges the gap between field-level agricultural physics, solar energy 
   * Field acreage and cumulative irrigation satisfaction history
 * Maximizes the Nash product $\prod (U_i - d_i)^{w_i}$ to ensure mathematical fairness and pareto efficiency.
 
-### 3. 🧑‍🌾 Curated Farmer Self-Service Portal
+### 3. 🧑‍🌾 Farmer Portal
 * **🌾 Multi-Plot & Multi-Crop Management**: Farmers can register, edit, and manage multiple cultivated parcels with different crops (e.g. Rice + Maize), individual acreages, sowing dates, soil types, and distinct water quotas.
 * **📅 Sowing Date Picker & Live Crop Age Calculator**: Automatically computes crop age in days from planting date, growth stage progress (Initial, Vegetative, Mid-Season, Ripening), harvest countdown, and dynamic water demand ($ET_c$).
 * **📍 Hyper-Local Real-Time Weather with GPS**: One-click live GPS location detection integrated with Open-Meteo satellite weather API and regional agricultural presets (Cauvery Delta, Punjab, Maharashtra, Karnataka, Haryana).
@@ -30,17 +30,17 @@ FarmFlow bridges the gap between field-level agricultural physics, solar energy 
 * **On-Demand Water Requests**: Farmers can request normal or emergency water delivery with coordinator notification.
 * **Agronomic Audio Assistant**: Web Speech API audio narration offering daily agricultural advice.
 
-### 4. ⚙️ Edge Coordinator / Admin Dashboard
-* **Canal & Valve Hydraulic Digital Twin**: Live hydraulic simulation with 5HP pump impeller RPM, line pressure (bar), head loss (m), friction loss, and solenoid valve manifold.
+### 4. ⚙️ Coordinator Portal
+* **Canal & Valve Hydraulic Digital Twin**: Interactive hydraulic schematic with 5HP pump impeller, line pressure (bar), head loss (m), keyboard-accessible lateral canal topology SVG, and valve inspector.
 * **Dual-Engine Visualization**: High-performance Chart.js analytics with native SVG fallback for 100% rendering reliability across all network conditions.
 * **Farmer Management & Security**: Multi-plot support, role-based access control, bcrypt password protection, status toggles, and downloadable official irrigation delivery slips.
 * **Audit Trail**: Real-time logging of all coordinator actions, weather changes, and distribution cycles.
 
-### 5. 🎨 Modern UI/UX Palette & High-Contrast Dark Mode
-* **Signature Trio Palette**: Deep Emerald Green (`#064e3b`), Crisp White (`#ffffff`), and **Solar Harvest Gold** (`#f59e0b` / `#fbbf24`), symbolizing solar energy and bountiful harvest.
-* **High-Contrast Dark Mode**: WCAG AA compliant contrast for all badges (`.badge-red` emergency, `.badge-sky` fulfilled, `.badge-amber` pending, `.badge-green`), table headers, and data cells.
-* **Persistent Preference**: Automatically saves theme choice to `localStorage` while honoring system `prefers-color-scheme` settings.
-* **Real-time Chart Re-rendering**: Chart.js doughnut/bar analytics and native SVG telemetry adapt text, axes, and legends instantaneously on theme toggle without refreshing.
+### 5. 🎨 Cohesive Design System & Dark Mode
+* **Design System Source of Truth**: See [design-system/farmflow/MASTER.md](design-system/farmflow/MASTER.md) for the complete 3-layer token architecture, spacing scale, typography, motion, and interface-specific rules.
+* **Agricultural Palette**: Warm stone neutrals (`#f6f6f3` light / `#111312` dark), Field Green (`#164e3e` / `#4ea885`), Solar Amber (`#8c5308` / `#d49a45`), and Canal Sky (`#1a5c7a` / `#69a9c7`).
+* **Typography**: `Instrument Serif` (landing hero & closing headlines), `Plus Jakarta Sans` (primary interface), and `JetBrains Mono` (telemetry, metrics, and tabular data).
+* **Persistent Preference & Live Sync**: Theme preference persists in `localStorage` honoring `prefers-color-scheme`; Chart.js and inline SVG visualizations read CSS variables directly and re-render cleanly on theme switches.
 
 ---
 
@@ -85,12 +85,12 @@ FarmFlow bridges the gap between field-level agricultural physics, solar energy 
 
 ## 🔐 Default Access & Credentials
 
-* **Edge Coordinator (Technical Mode / Admin)**:
+* **Coordinator Portal (`admin`)**:
   * Username: `jaivin` (or `admin`)
   * Demo Password: `jaivin`
-* **Farmer Self-Service (Farmer Mode)**:
+* **Farmer Portal (`farmer`)**:
   * Farmer ID: `JAI101`
-  * Demo Password: `jaivin` (or password configured in Admin panel)
+  * Demo Password: `jaivin` (or password configured in Coordinator Portal)
 
 ---
 
