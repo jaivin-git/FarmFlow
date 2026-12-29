@@ -4866,7 +4866,7 @@ html.theme-fade .landing-auth-card {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 42%;
   display: block;
 }
 
@@ -6558,7 +6558,7 @@ html.theme-fade .landing-auth-card {
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 18px;
-  background: #14362a url('/images/farmer-morning-banner.jpg') center/cover no-repeat;
+  background: #14362a url('/images/farmer-morning-banner.jpg?v=25') center/cover no-repeat;
   border: 1px solid var(--border);
   padding: 28px 28px;
   display: flex;
