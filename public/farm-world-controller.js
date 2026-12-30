@@ -174,6 +174,7 @@ function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
       btn.classList.toggle('done', i < idx);
       btn.setAttribute('aria-pressed', String(i === idx));
     });
+    window.dispatchEvent(new CustomEvent('ff:wj-stage', { detail: { idx, total: STAGES.length } }));
   }
 
   function closestStageIdx(p) {

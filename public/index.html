@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/experience.css?v=39"/>
   <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
   <link rel="stylesheet" href="/spatial-transitions.css?v=45"/>
-  <link rel="stylesheet" href="/chapter-nav.css?v=54"/>
+  <link rel="stylesheet" href="/chapter-nav.css?v=55"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -1591,26 +1591,30 @@
         <span>Photography: Wikimedia Commons (CC BY-SA 4.0) &middot; SMMIMAGES, Frank Schulenburg, iMahesh, Prabuddha Raj, Sustainable Intentions.</span>
       </div>
     </footer>
-    <aside class="ff-vrail" id="ff-chapter-rail" aria-label="FarmFlow chapters navigation">
-      <div class="ff-vr-track" aria-hidden="true"><i id="ff-vr-track-fill"></i></div>
-      <div class="ff-vr-foot" aria-hidden="true">
-        <span id="ff-vr-count">01/11</span>
-        <span class="ff-vr-foot-label" id="ff-vr-foot-label">Overview</span>
+    <div class="ff-dock-backdrop" id="ff-dock-backdrop" onclick="toggleChapterDock(false)" aria-hidden="true"></div>
+    <nav class="ff-dock-wrap" id="ff-chapter-dock" aria-label="Chapter navigation dock">
+      <div class="ff-dock-drawer" id="ff-dock-drawer" role="region" aria-label="All FarmFlow chapters">
+        <div class="ff-dd-head">
+          <strong>Explore FarmFlow</strong>
+          <span>11 Chapters &middot; Click to jump</span>
+        </div>
+        <div class="ff-dd-grid" id="ff-dd-grid"></div>
       </div>
-    </aside>
-    <button type="button" class="ff-mob-chap-pill" id="ff-mob-chap-pill" aria-expanded="false" aria-controls="ff-mob-chap-sheet" onclick="toggleMobileChapterSheet()">
-      <span class="mono" id="ff-mc-num">01 / 11</span>
-      <span class="lbl" id="ff-mc-title">Overview</span>
-      <span aria-hidden="true">&#9652;</span>
-      <i class="prog" id="ff-mc-prog" aria-hidden="true"></i>
-    </button>
-    <div class="ff-mob-chap-backdrop" id="ff-mob-chap-backdrop" onclick="toggleMobileChapterSheet(false)"></div>
-    <nav class="ff-mob-chap-sheet" id="ff-mob-chap-sheet" aria-label="Chapters index">
-      <div class="ff-mcs-head">
-        <strong>Explore FarmFlow (11 Chapters)</strong>
-        <button type="button" class="ff-mcs-close" aria-label="Close chapters menu" onclick="toggleMobileChapterSheet(false)">&times;</button>
+      <div class="ff-dock">
+        <button type="button" class="ff-dock-step" id="ff-dock-prev" aria-label="Previous chapter" onclick="stepChapter(-1)">&lsaquo;</button>
+        <button type="button" class="ff-dock-center" id="ff-dock-center" aria-expanded="false" aria-controls="ff-dock-drawer" onclick="toggleChapterDock()">
+          <i class="ff-dock-dot" aria-hidden="true"></i>
+          <span class="ff-dock-num" id="ff-dock-num">01/11</span>
+          <span class="ff-dock-title" id="ff-dock-title">Overview</span>
+          <span class="ff-dock-substage" id="ff-dock-substage">3D 1/7</span>
+        </button>
+        <button type="button" class="ff-dock-toggle" id="ff-dock-toggle" aria-expanded="false" aria-controls="ff-dock-drawer" onclick="toggleChapterDock()">
+          <span class="ff-dock-toggle-lbl">Chapters</span>
+          <span class="ff-dock-chev" aria-hidden="true">&#9652;</span>
+        </button>
+        <button type="button" class="ff-dock-step" id="ff-dock-next" aria-label="Next chapter" onclick="stepChapter(1)">&rsaquo;</button>
+        <div class="ff-dock-prog" aria-hidden="true"><i id="ff-dock-prog-fill"></i></div>
       </div>
-      <div class="ff-mcs-grid" id="ff-mcs-grid"></div>
     </nav>
     <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
       <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -2521,7 +2525,7 @@
   <script src="/experience.js?v=50"></script>
   <script src="/sun-to-soil.js?v=50"></script>
   <script src="/spatial-transitions.js?v=44"></script>
-  <script src="/chapter-nav.js?v=46"></script>
-  <script type="module" src="/farm-world-controller.js?v=53"></script>
+  <script src="/chapter-nav.js?v=56"></script>
+  <script type="module" src="/farm-world-controller.js?v=56"></script>
 </body>
 </html>

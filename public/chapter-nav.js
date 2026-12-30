@@ -1,10 +1,9 @@
 /* ==========================================================================
-   FARMFLOW — 11-CHAPTER NAVIGATION & UNIFIED SCROLL CONTROLLER (v46)
-   - Synchronized with Lenis + ScrollTrigger + Single Persistent 3D World
-   - Compact/Expanded desktop Waterline rail (>=1024px)
-   - Floating pill + bottom sheet (<1024px)
-   - Clean History pushState on explicit clicks + popstate/hashchange routing
-   - Full keyboard support (ArrowUp/ArrowDown/Enter/Escape)
+   FARMFLOW — FIELD COMPASS CHAPTER DOCK CONTROLLER (v55)
+   - Unified bottom-center navigation dock for desktop, tablet & mobile
+   - Prev / Next chapter stepping + upward 2-column chapter drawer
+   - Live sync with 3D walkthrough stages (e.g. "3D 5/7") when pinned
+   - Single scroll controller via Lenis + clean history pushState/popstate
    ========================================================================== */
 
 (function () {
@@ -12,17 +11,17 @@
   window.__ffNewChapterNav = true;
 
   const CHAPTERS = [
-    { id: 'main-landing-content', num: '01', title: 'Overview', sub: 'Full sunlit farm & live station' },
+    { id: 'main-landing-content', num: '01', title: 'Overview', sub: 'Sunlit farm & 3D walkthrough' },
     { id: 'the-story', num: '02', title: 'The Problem', sub: 'Why head-end canals fail' },
     { id: 'blueprint-system', num: '03', title: 'Solar & Water', sub: '7-stage PV to valve blueprint' },
     { id: 'irrigation-sim', num: '04', title: 'Irrigation Network', sub: 'Interactive 6-plot valve map' },
-    { id: 'farmers-day', num: '05', title: 'Farmer Experience', sub: 'Daily field notebook & mobile' },
+    { id: 'farmers-day', num: '05', title: 'Farmer Experience', sub: 'Field notebook & mobile preview' },
     { id: 'command-centre', num: '06', title: 'Command Centre', sub: 'SCADA telemetry & audit log' },
-    { id: 'ecosystem-net', num: '07', title: 'Connected Ecosystem', sub: 'End-to-end signal flow' },
+    { id: 'ecosystem-net', num: '07', title: 'Connected Ecosystem', sub: 'End-to-end signal propagation' },
     { id: 'crop-science', num: '08', title: 'Crop Intelligence', sub: 'Stage-weighted FAO-56 Kc' },
     { id: 'fairness-demo', num: '09', title: 'Fair Distribution', sub: 'Nash split vs first-come' },
     { id: 'how-it-works', num: '10', title: 'How It Works', sub: 'Daily cycle & key benefits' },
-    { id: 'auth-card', num: '11', title: 'Get Started', sub: 'FAQ, portals & closing view' }
+    { id: 'auth-card', num: '11', title: 'Get Started', sub: 'FAQ, live portals & closing CTA' }
   ];
 
   window.__ffChapters = CHAPTERS;
@@ -35,90 +34,69 @@
     'ff-manifesto', 'at-a-glance'
   ];
 
-  const rail = document.getElementById('ff-chapter-rail');
-  const railFill = document.getElementById('ff-vr-track-fill');
-  const railCount = document.getElementById('ff-vr-count');
-  const railLabel = document.getElementById('ff-vr-foot-label');
-  const mobPill = document.getElementById('ff-mob-chap-pill');
-  const mobCount = document.getElementById('ff-mc-num');
-  const mobTitle = document.getElementById('ff-mc-title');
-  const mobProg = document.getElementById('ff-mc-prog');
-  const mobSheet = document.getElementById('ff-mob-chap-sheet');
-  const mobBackdrop = document.getElementById('ff-mob-chap-backdrop');
+  const wrap = document.getElementById('ff-chapter-dock');
+  const backdrop = document.getElementById('ff-dock-backdrop');
+  const grid = document.getElementById('ff-dd-grid');
+  const numEl = document.getElementById('ff-dock-num');
+  const titleEl = document.getElementById('ff-dock-title');
+  const subEl = document.getElementById('ff-dock-substage');
+  const progEl = document.getElementById('ff-dock-prog-fill');
+  const prevBtn = document.getElementById('ff-dock-prev');
+  const nextBtn = document.getElementById('ff-dock-next');
+  const toggleBtn = document.getElementById('ff-dock-toggle');
+  if (!wrap || !grid) return;
 
-  if (!rail) return;
-
-  const railFoot = rail.querySelector('.ff-vr-foot');
-
-  // Populate desktop rail items above the compact footer badge
-  const deskItems = CHAPTERS.map((c, idx) => {
+  // Populate upward 2-column chapter grid
+  const items = CHAPTERS.map((c, idx) => {
     const a = document.createElement('a');
-    a.className = 'ff-vr-item';
+    a.className = 'ff-dd-item';
     a.href = `#${c.id}`;
     a.dataset.chapId = c.id;
-    a.dataset.chapIdx = String(idx);
-    a.setAttribute('aria-label', `${c.num} — ${c.title}: ${c.sub}`);
     a.innerHTML =
-      `<span class="ff-vr-node" aria-hidden="true"><i class="ff-vr-dot"></i></span>` +
-      `<span class="ff-vr-copy">` +
-        `<span class="ff-vr-copy-top"><span class="ff-vr-num">${c.num}</span><span class="ff-vr-title">${c.title}</span></span>` +
-        `<span class="ff-vr-sub">${c.sub}</span>` +
-      `</span>`;
+      `<span class="ff-dd-num">${c.num}</span>` +
+      `<span class="ff-dd-copy"><strong>${c.title}</strong><small>${c.sub}</small></span>`;
     a.addEventListener('click', e => {
       e.preventDefault();
+      window.toggleChapterDock(false);
       window.navigateToChapter(c.id, true);
     });
     a.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         e.preventDefault();
-        deskItems[(idx + 1) % deskItems.length].focus();
-      } else if (e.key === 'ArrowUp') {
+        items[(idx + 1) % items.length].focus();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        deskItems[(idx - 1 + deskItems.length) % deskItems.length].focus();
+        items[(idx - 1 + items.length) % items.length].focus();
       } else if (e.key === 'Escape') {
-        a.blur();
-        rail.classList.remove('expanded');
+        window.toggleChapterDock(false);
+        toggleBtn?.focus();
       }
     });
-    if (railFoot) rail.insertBefore(a, railFoot);
-    else rail.appendChild(a);
+    grid.appendChild(a);
     return a;
   });
 
-  // Populate mobile sheet list
-  const mobList = document.getElementById('ff-mcs-grid');
-  const mobItems = mobList ? CHAPTERS.map((c, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ff-mcs-btn';
-    btn.dataset.chapId = c.id;
-    btn.innerHTML =
-      `<span><b class="num">${c.num}</b>${c.title}<small>${c.sub}</small></span>` +
-      `<span aria-hidden="true" style="color:#8ee0be;font-size:0.78rem">&rarr;</span>`;
-    btn.addEventListener('click', () => {
-      window.toggleMobileChapterSheet(false);
-      window.navigateToChapter(c.id, true);
-    });
-    mobList.appendChild(btn);
-    return btn;
-  }) : [];
+  window.toggleChapterDock = function (force) {
+    const open = typeof force === 'boolean' ? force : !wrap.classList.contains('open');
+    wrap.classList.toggle('open', open);
+    if (backdrop) backdrop.classList.toggle('open', open);
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
+    const centerBtn = document.getElementById('ff-dock-center');
+    if (centerBtn) centerBtn.setAttribute('aria-expanded', String(open));
+  };
 
-  // Mobile sheet open/close
-  window.toggleMobileChapterSheet = function (force) {
-    if (!mobSheet || !mobBackdrop) return;
-    const open = typeof force === 'boolean' ? force : !mobSheet.classList.contains('open');
-    mobSheet.classList.toggle('open', open);
-    mobBackdrop.classList.toggle('open', open);
-    if (mobPill) mobPill.setAttribute('aria-expanded', String(open));
+  window.stepChapter = function (delta) {
+    const nextIdx = Math.max(0, Math.min(CHAPTERS.length - 1, window.__ffActiveChapterIdx + delta));
+    window.toggleChapterDock(false);
+    window.navigateToChapter(CHAPTERS[nextIdx].id, true);
   };
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && mobSheet?.classList.contains('open')) {
-      window.toggleMobileChapterSheet(false);
+    if (e.key === 'Escape' && wrap.classList.contains('open')) {
+      window.toggleChapterDock(false);
     }
   });
 
-  // Unified Chapter Scroll Navigation (resolves pin-spacer offsets via live DOM + Lenis!)
   window.navigateToChapter = function (id, pushHistory = true) {
     const target = document.getElementById(id);
     if (!target) return;
@@ -134,7 +112,7 @@
     if (typeof window.playSoftTap === 'function') window.playSoftTap(520);
 
     if (window.__ffLenis && !prefersReduced) {
-      window.__ffLenis.scrollTo(topOffset, { duration: 0.95 });
+      window.__ffLenis.scrollTo(topOffset, { duration: 0.9 });
     } else {
       window.scrollTo({ top: topOffset, behavior: prefersReduced ? 'auto' : 'smooth' });
     }
@@ -152,87 +130,99 @@
     window.__ffActiveChapter = c.id;
     window.__ffActiveChapterIdx = idx;
 
-    deskItems.forEach((a, i) => {
-      const active = i === idx;
-      a.classList.toggle('active', active);
+    items.forEach((a, i) => {
+      const act = i === idx;
+      a.classList.toggle('active', act);
       a.classList.toggle('viewed', i < idx);
-      if (active) a.setAttribute('aria-current', 'location');
+      if (act) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     });
 
-    mobItems.forEach((b, i) => {
-      b.classList.toggle('active', i === idx);
-      if (i === idx) b.setAttribute('aria-current', 'location');
-      else b.removeAttribute('aria-current');
-    });
-
-    if (railCount) railCount.textContent = `${c.num}/${CHAPTERS.length}`;
-    if (railLabel) railLabel.textContent = c.title;
-    if (mobCount) mobCount.textContent = `${c.num} / ${CHAPTERS.length}`;
-    if (mobTitle) mobTitle.textContent = c.title;
+    if (numEl) numEl.textContent = `${c.num}/${CHAPTERS.length}`;
+    if (titleEl) titleEl.textContent = c.title;
+    if (prevBtn) prevBtn.disabled = idx <= 0;
+    if (nextBtn) nextBtn.disabled = idx >= CHAPTERS.length - 1;
   }
 
   let ticking = false;
-  function updateNav() {
+  function updateDock() {
     ticking = false;
     const onLanding = document.getElementById('login-page')?.classList.contains('active');
     if (!onLanding) {
-      rail.classList.remove('visible');
-      if (mobPill) mobPill.style.display = 'none';
+      wrap.classList.remove('visible');
+      window.toggleChapterDock(false);
       return;
     }
 
-    rail.classList.toggle('visible', window.scrollY > 260);
-    if (mobPill && window.innerWidth < 1024) mobPill.style.display = '';
+    wrap.classList.toggle('visible', window.scrollY > 220);
 
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const prog = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    if (railFill) railFill.style.transform = `scaleY(${prog.toFixed(4)})`;
-    if (mobProg) mobProg.style.transform = `scaleX(${prog.toFixed(4)})`;
+    if (progEl) progEl.style.transform = `scaleX(${prog.toFixed(4)})`;
 
-    // Determine active chapter (last chapter whose top crossed 42% viewport line)
+    // Active chapter detection
     let activeIdx = 0;
     const threshold = window.innerHeight * 0.42;
     CHAPTERS.forEach((c, i) => {
       const sec = document.getElementById(c.id);
       if (sec && sec.getBoundingClientRect().top <= threshold) activeIdx = i;
     });
-    if (activeIdx !== window.__ffActiveChapterIdx || !railCount?.textContent) {
+    if (activeIdx !== window.__ffActiveChapterIdx || !numEl?.textContent) {
       applyActiveChapter(activeIdx);
     }
 
-    // Light vs Dark adaptive contrast check behind vertical rail midpoint
-    const midY = window.innerHeight / 2;
+    // Live 3D walkthrough sub-stage pill so dock never feels frozen on 01/11!
+    const wjEl = document.getElementById('farm-world-journey');
+    if (subEl && wjEl) {
+      const r = wjEl.getBoundingClientRect();
+      const inWj = r.top <= 40 && r.bottom >= window.innerHeight * 0.45;
+      if (inWj) {
+        const tagTxt = document.getElementById('ff-wj-tag')?.textContent || '01';
+        const stepMatch = tagTxt.match(/^(\d{2})/);
+        subEl.textContent = `3D ${stepMatch ? Number(stepMatch[1]) : 1}/7`;
+        subEl.classList.add('show');
+      } else {
+        subEl.classList.remove('show');
+      }
+    }
+
+    // Adaptive light/dark surface check right behind the bottom dock
+    const probeY = window.innerHeight - 44;
     let overDark = false;
     DARK_BAND_IDS.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       const r = el.getBoundingClientRect();
-      if (midY >= r.top && midY <= r.bottom) overDark = true;
+      if (probeY >= r.top && probeY <= r.bottom) overDark = true;
     });
     const closing = document.querySelector('.ff-closing-cinematic');
     if (closing) {
       const r = closing.getBoundingClientRect();
-      if (midY >= r.top && midY <= r.bottom) overDark = true;
+      if (probeY >= r.top && probeY <= r.bottom) overDark = true;
     }
-    rail.classList.toggle('on-dark', overDark);
+    wrap.classList.toggle('on-dark', overDark);
   }
 
+  window.addEventListener('ff:wj-stage', ev => {
+    if (!subEl) return;
+    const idx = Number(ev.detail?.idx ?? 0);
+    const total = Number(ev.detail?.total ?? 7);
+    subEl.textContent = `3D ${idx + 1}/${total}`;
+  });
+
   window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(updateNav); }
+    if (!ticking) { ticking = true; requestAnimationFrame(updateDock); }
   }, { passive: true });
   window.addEventListener('resize', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(updateNav); }
+    if (!ticking) { ticking = true; requestAnimationFrame(updateDock); }
   }, { passive: true });
 
-  // Browser Back / Forward sync
   window.addEventListener('popstate', () => {
     const hash = window.location.hash.replace('#', '');
     if (hash && document.getElementById(hash)) window.navigateToChapter(hash, false);
     else if (!hash) window.navigateToChapter('main-landing-content', false);
   });
 
-  // Direct URL anchor positioning after layout/pin-spacers settle
   function handleInitialHash() {
     const hash = window.location.hash.replace('#', '');
     if (!hash || !CHAPTERS.some(c => c.id === hash)) return;
@@ -241,7 +231,7 @@
   }
 
   applyActiveChapter(0);
-  updateNav();
+  updateDock();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => setTimeout(handleInitialHash, 120));
   } else {
