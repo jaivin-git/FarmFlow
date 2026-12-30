@@ -47,11 +47,11 @@
 #login-page .ff-manifesto { background: #102412 !important; }
 #login-page .ff-band-kpi { background: #142c13 !important; }
 
-/* Give desktop journey card even more breathing room with slim 48px rail */
+/* Give desktop journey stage pills clean clearance on the right for the slim 48px rail */
 @media (min-width: 1024px) {
   .ff-wj-bottom {
-    padding-left: 88px !important;
-    padding-right: 40px !important;
+    padding-left: 40px !important;
+    padding-right: 88px !important;
   }
 }
 
@@ -64,9 +64,11 @@
 [data-theme="dark"] #login-page .ff-band-sage {
   background-color: #131c14;
 }
+
 .ff-vrail {
   position: fixed;
-  left: 14px;
+  left: auto;
+  right: 14px;
   top: 50%;
   bottom: auto !important;
   transform: translateY(-50%);
@@ -110,7 +112,8 @@
 .ff-vrail:focus-within,
 .ff-vrail.expanded {
   width: 258px;
-  padding-right: 12px;
+  padding-left: 12px;
+  padding-right: 6px;
   box-shadow: 0 24px 56px rgba(10, 22, 9, 0.22);
 }
 
@@ -123,10 +126,11 @@
 /* Replace legacy slim left spine — Waterline now lives inside .ff-vrail! */
 #ff-waterline-spine { display: none !important; }
 
-/* Internal connecting FarmFlow Waterline track */
+/* Internal connecting FarmFlow Waterline track (anchored right!) */
 .ff-vr-track {
   position: absolute;
-  left: 23px;
+  left: auto;
+  right: 22px;
   top: 22px;
   bottom: 42px;
   width: 2px;
@@ -150,11 +154,11 @@
   background: linear-gradient(180deg, #d49a45 0%, #4ea885 38%, #69a9c7 72%, #d7f39d 100%);
 }
 
-/* Chapter link items */
+/* Chapter link items (mirrored for right-edge rail: copy left, dot right!) */
 .ff-vr-item {
   position: relative;
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 1fr 34px;
   align-items: center;
   gap: 8px;
   min-height: 30px;
@@ -164,7 +168,7 @@
   background: transparent;
   color: #3a5236;
   text-decoration: none;
-  text-align: left;
+  text-align: right;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 180ms var(--ease), color 180ms var(--ease);
@@ -191,6 +195,7 @@
 }
 
 .ff-vr-node {
+  order: 2;
   position: relative;
   z-index: 2;
   display: flex;
@@ -231,8 +236,9 @@
 }
 
 .ff-vr-copy {
+  order: 1;
   opacity: 0;
-  transform: translateX(-6px);
+  transform: translateX(6px);
   overflow: hidden;
   transition: opacity 200ms var(--ease), transform 220ms var(--ease);
   pointer-events: none;
@@ -248,6 +254,7 @@
 .ff-vr-copy-top {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
@@ -291,16 +298,17 @@
   color: #96ad93;
 }
 
-/* Compact progress counter at rail bottom */
+/* Compact progress counter at rail bottom (right-aligned) */
 .ff-vr-foot {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid rgba(35, 72, 32, 0.12);
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-left: 5px;
+  padding-right: 4px;
   font-family: var(--font-mono);
   font-size: 0.60rem;
   color: #234820;
@@ -330,8 +338,9 @@
 .ff-mob-chap-pill {
   display: none;
   position: fixed;
-  left: 14px;
-  bottom: 14px;
+  left: auto;
+  right: 68px;
+  bottom: 18px;
   z-index: 65;
   align-items: center;
   gap: 8px;
