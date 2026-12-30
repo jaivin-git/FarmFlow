@@ -339,7 +339,7 @@
     const rail = document.getElementById('ff-chapter-rail');
     if (!rail) return;
     const links = Array.from(rail.querySelectorAll('a[data-rail-sec]'));
-    const darkIds = ['ff-auto-slab', 'blueprint-system', 'architecture', 'irrigation-sim', 'command-centre', 'ff-manifesto', 'at-a-glance'];
+    const darkIds = ['farm-world-journey', 'ff-auto-slab', 'blueprint-system', 'architecture', 'irrigation-sim', 'command-centre', 'ff-manifesto', 'at-a-glance'];
 
     let ticking = false;
     const updateRail = () => {

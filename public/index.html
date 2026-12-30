@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/styles.css?v=31"/>
   <link rel="stylesheet" href="/experience.css?v=39"/>
   <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
+  <link rel="stylesheet" href="/spatial-transitions.css?v=43"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -288,6 +289,55 @@
         <i class="ff-mq-dot" aria-hidden="true"></i>
       </div>
     </div>
+
+    <section class="ff-wj-section" id="farm-world-journey" aria-label="Scroll-controlled 3D camera journey through FarmFlow">
+      <div class="ff-wj-stage" id="ff-wj-stage">
+        <div class="ff-wj-canvas-wrap" aria-hidden="true">
+          <canvas id="ff-wj-canvas" class="ff-wj-canvas"></canvas>
+          <img src="/images/canal-aerial-network.jpg?v=31" alt="" class="ff-wj-fallback-img" loading="eager" decoding="async"/>
+          <div class="ff-wj-vignette"></div>
+        </div>
+
+        <div class="ff-wj-pin" id="ff-wj-pin" aria-hidden="true">
+          <strong>N3 · Maize</strong> &nbsp;Tail-End &middot; Protected &middot; 58%
+        </div>
+
+        <div class="ff-wj-top">
+          <div class="ff-wj-top-left">
+            <span class="ff-wj-pill"><i aria-hidden="true"></i> 3D Camera Journey &middot; Scroll to fly</span>
+          </div>
+          <span class="ff-wj-disclaimer">&#9679; Illustrative 3D walkthrough — scroll up to reverse</span>
+        </div>
+
+        <div class="ff-wj-bottom">
+          <div class="ff-wj-card" aria-live="polite">
+            <div class="ff-wj-card-head">
+              <span class="ff-wj-tag" id="ff-wj-tag">01 &middot; Wide Aerial World</span>
+              <div class="ff-wj-metric">
+                <small id="ff-wj-metric-l">Camera Alt</small>
+                <strong id="ff-wj-metric-v">28 m</strong>
+              </div>
+            </div>
+            <h2 id="ff-wj-title">One sunlit farm, six shared plots.</h2>
+            <p id="ff-wj-body">Every acre starts beneath the same morning sky. Boundaries glow across the canal grid before the first valve opens.</p>
+            <div class="ff-wj-prog-row">
+              <div class="ff-wj-prog-track" aria-hidden="true"><i id="ff-wj-prog-fill"></i></div>
+              <span class="ff-wj-pct" id="ff-wj-pct">0%</span>
+            </div>
+          </div>
+
+          <div class="ff-wj-rail" role="group" aria-label="Jump to 3D camera stage">
+            <button type="button" class="ff-wj-dot active" data-wj-step="0" aria-pressed="true" onclick="jumpWorldStage(0)">01<span> Aerial</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="1" aria-pressed="false" onclick="jumpWorldStage(1)">02<span> Solar</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="2" aria-pressed="false" onclick="jumpWorldStage(2)">03<span> Pump</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="3" aria-pressed="false" onclick="jumpWorldStage(3)">04<span> Canal</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="4" aria-pressed="false" onclick="jumpWorldStage(4)">05<span> Field</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="5" aria-pressed="false" onclick="jumpWorldStage(5)">06<span> Blueprint</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="6" aria-pressed="false" onclick="jumpWorldStage(6)">07<span> System</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="ff-auto-slab-band" id="ff-auto-slab" aria-label="Automated walkthrough of one morning canal cycle">
       <div class="ff-slab-bg-type" aria-hidden="true">
@@ -633,7 +683,13 @@
             <h2 class="ff-h2 ff-h2-inv">Pick any plot. Flip its valve. Watch the network reroute live.</h2>
             <p class="ff-body ff-body-inv">Every toggle updates water particles, line pressure, the 3D hero grid, and the Coordinator Command Centre below.</p>
           </div>
-          <span class="ff-sim-disclaimer">&#9679; Illustrative simulation — not live hardware</span>
+          <div class="ff-sim-actions">
+            <div class="ff-view-toggle" id="ff-sim-view-toggle" role="group" aria-label="Toggle 2D or 3D field view">
+              <button type="button" class="ff-vt-btn active" data-vmode="2d" aria-pressed="true" onclick="setSimViewMode('2d')">2D Plan</button>
+              <button type="button" class="ff-vt-btn" data-vmode="3d" aria-pressed="false" onclick="setSimViewMode('3d')">3D Iso</button>
+            </div>
+            <span class="ff-sim-disclaimer">&#9679; Illustrative simulation — not live hardware</span>
+          </div>
         </div>
 
         <div class="ff-sim-grid">
@@ -1539,15 +1595,16 @@
     </footer>
     <nav class="ff-chapter-rail" id="ff-chapter-rail" aria-label="Landing page chapters">
       <a href="#main-landing-content" data-rail-sec="main-landing-content"><em>I</em><span>Sun &amp; Grid</span></a>
-      <a href="#ff-auto-slab" data-rail-sec="ff-auto-slab"><em>II</em><span>Cycle</span></a>
-      <a href="#the-story" data-rail-sec="the-story"><em>III</em><span>Problem</span></a>
-      <a href="#blueprint-system" data-rail-sec="blueprint-system"><em>IV</em><span>Blueprint</span></a>
-      <a href="#irrigation-sim" data-rail-sec="irrigation-sim"><em>V</em><span>Network</span></a>
-      <a href="#farmers-day" data-rail-sec="farmers-day"><em>VI</em><span>Farmer</span></a>
-      <a href="#command-centre" data-rail-sec="command-centre"><em>VII</em><span>Command</span></a>
-      <a href="#ecosystem-net" data-rail-sec="ecosystem-net"><em>VIII</em><span>Ecosystem</span></a>
-      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>IX</em><span>Fairness</span></a>
-      <a href="#auth-card" data-rail-sec="auth-card"><em>X</em><span>Sign in</span></a>
+      <a href="#farm-world-journey" data-rail-sec="farm-world-journey"><em>II</em><span>Journey</span></a>
+      <a href="#ff-auto-slab" data-rail-sec="ff-auto-slab"><em>III</em><span>Cycle</span></a>
+      <a href="#the-story" data-rail-sec="the-story"><em>IV</em><span>Problem</span></a>
+      <a href="#blueprint-system" data-rail-sec="blueprint-system"><em>V</em><span>Blueprint</span></a>
+      <a href="#irrigation-sim" data-rail-sec="irrigation-sim"><em>VI</em><span>Network</span></a>
+      <a href="#farmers-day" data-rail-sec="farmers-day"><em>VII</em><span>Farmer</span></a>
+      <a href="#command-centre" data-rail-sec="command-centre"><em>VIII</em><span>Command</span></a>
+      <a href="#ecosystem-net" data-rail-sec="ecosystem-net"><em>IX</em><span>Ecosystem</span></a>
+      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>X</em><span>Fairness</span></a>
+      <a href="#auth-card" data-rail-sec="auth-card"><em>XI</em><span>Sign in</span></a>
     </nav>
     <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
       <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -2457,6 +2514,8 @@
   <script src="/app.js?v=33"></script>
   <script src="/experience.js?v=36"></script>
   <script src="/sun-to-soil.js?v=41"></script>
-  <script type="module" src="/hero-field-3d.js?v=41"></script>
+  <script src="/spatial-transitions.js?v=42"></script>
+  <script type="module" src="/hero-field-3d.js?v=43"></script>
+  <script type="module" src="/world-journey-3d.js?v=43"></script>
 </body>
 </html>

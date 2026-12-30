@@ -1,0 +1,391 @@
+/* ==========================================================================
+   FARMFLOW — 3D CAMERA JOURNEY & SPATIAL TRANSITIONS (v42)
+   Pinned 7-stage WebGL camera viewport · World-projected callout pin
+   2D/3D isometric simulator view toggle · Perspective-to-flat reveals
+   ========================================================================== */
+
+/* ---------- 1. CENTERPIECE PINNED 3D CAMERA JOURNEY ---------- */
+.ff-wj-section {
+  position: relative;
+  width: 100%;
+  background: #0b170d;
+  color: #f0f5ea;
+  border-top: 1px solid rgba(215, 243, 157, 0.14);
+  border-bottom: 1px solid rgba(105, 199, 192, 0.18);
+  overflow-x: clip;
+}
+
+.ff-wj-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 620px;
+  max-height: 980px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: #0b170d;
+}
+
+.ff-wj-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ff-wj-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fallback backdrop if WebGL unavailable or reduced-motion */
+.ff-wj-fallback-img {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.42) saturate(0.88);
+}
+
+.ff-wj-stage.wj-fallback .ff-wj-canvas { display: none; }
+.ff-wj-stage.wj-fallback .ff-wj-fallback-img { display: block; }
+
+/* Subtle vignette ensuring editorial copy stays razor-sharp */
+.ff-wj-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 17, 10, 0.72) 0%, transparent 24%, transparent 56%, rgba(8, 17, 10, 0.88) 100%),
+    linear-gradient(90deg, rgba(8, 17, 10, 0.72) 0%, transparent 46%, transparent 100%);
+}
+
+/* World-projected Plot N3 floating pin */
+.ff-wj-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(14, 30, 17, 0.92);
+  border: 1px solid #ffe17d;
+  color: #f6f9ee;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  opacity: 0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: opacity 260ms var(--ease);
+}
+
+.ff-wj-pin.visible { opacity: 1; }
+.ff-wj-pin strong { color: #ffe17d; }
+
+/* Top HUD header strip */
+.ff-wj-top {
+  position: relative;
+  z-index: 4;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 84px 36px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ff-wj-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ff-wj-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  background: rgba(11, 23, 13, 0.78);
+  border: 1px solid rgba(215, 243, 157, 0.28);
+  color: #e4f2d4;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ff-wj-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ea885;
+  box-shadow: 0 0 0 3px rgba(78, 168, 133, 0.28);
+}
+
+.ff-wj-disclaimer {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(212, 154, 69, 0.16);
+  border: 1px solid rgba(212, 154, 69, 0.42);
+  color: #f0c36e;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+/* Bottom HUD editorial deck + clickable 7-stage rail */
+.ff-wj-bottom {
+  position: relative;
+  z-index: 4;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 36px 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) 1fr;
+  gap: 24px;
+  align-items: end;
+}
+
+.ff-wj-card {
+  background: rgba(11, 23, 13, 0.88);
+  border: 1px solid rgba(215, 243, 157, 0.24);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+.ff-wj-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ff-wj-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d7f39d;
+}
+
+.ff-wj-metric {
+  text-align: right;
+  line-height: 1.15;
+}
+
+.ff-wj-metric small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: #9bb39a;
+  text-transform: uppercase;
+}
+
+.ff-wj-metric strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: #8ee0be;
+}
+
+.ff-wj-card h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.ff-wj-card p {
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: #c8d9c4;
+}
+
+.ff-wj-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.ff-wj-prog-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.ff-wj-prog-track i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #d49a45 0%, #4ea885 45%, #69e2d8 80%, #d7f39d 100%);
+}
+
+.ff-wj-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #d7f39d;
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Right-hand interactive 7-stage dot rail */
+.ff-wj-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ff-wj-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 23, 13, 0.78);
+  color: #b7cbb5;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: transform 160ms var(--ease), border-color 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.ff-wj-dot:hover {
+  transform: translateY(-1px);
+  border-color: rgba(215, 243, 157, 0.55);
+  color: #ffffff;
+}
+
+.ff-wj-dot.done {
+  border-color: rgba(78, 168, 133, 0.55);
+  color: #9be4c6;
+}
+
+.ff-wj-dot.active {
+  background: #d7f39d;
+  border-color: #d7f39d;
+  color: #0e2212;
+  font-weight: 700;
+}
+
+/* ---------- 2. 2D / 3D ISOMETRIC TOGGLE IN #irrigation-sim ---------- */
+.ff-sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ff-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(105, 199, 192, 0.3);
+}
+
+.ff-vt-btn {
+  border: 0;
+  background: transparent;
+  color: #a9c1a6;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.ff-vt-btn.active {
+  background: #d7f39d;
+  color: #0d2010;
+}
+
+.ff-sim-map-card {
+  perspective: 1200px;
+}
+
+.ff-sim-map-card .ff-sim-svg {
+  transform-origin: center 54%;
+  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1), filter 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-sim-map-card.is-3d .ff-sim-svg {
+  transform: rotateX(26deg) rotateZ(-5deg) scale(0.95) translateY(-6px);
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.55));
+}
+
+.ff-sim-map-card.is-3d .ff-sim-plot.selected {
+  filter: drop-shadow(0 12px 14px rgba(215, 243, 157, 0.25));
+}
+
+/* ---------- 3. SPATIAL PERSPECTIVE-TO-FLAT WRAPPER ---------- */
+.ff-spatial-target {
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 1280px) {
+  .ff-wj-bottom {
+    padding-left: 162px;
+    padding-right: 40px;
+  }
+}
+
+/* ---------- 4. MOBILE / TABLET NON-PINNED MODE ---------- */
+@media (max-width: 1023px) {
+  .ff-wj-stage {
+    height: 620px;
+    min-height: 560px;
+    max-height: none;
+  }
+
+  .ff-wj-top { padding: 76px 20px 0; }
+  .ff-wj-bottom {
+    grid-template-columns: 1fr;
+    padding: 0 20px 22px;
+    gap: 12px;
+  }
+
+  .ff-wj-card { padding: 16px 18px; }
+  .ff-wj-rail { justify-content: flex-start; }
+  .ff-wj-dot span { display: none; }
+  .ff-wj-dot { padding: 7px 11px; }
+}
+
+@media (max-width: 640px) {
+  .ff-wj-stage {
+    height: 540px;
+    min-height: 500px;
+  }
+
+  .ff-wj-disclaimer { font-size: 0.62rem; }
+  .ff-wj-card h2 { font-size: 1.45rem; }
+  .ff-wj-card p { font-size: 0.82rem; }
+  .ff-sim-map-card.is-3d .ff-sim-svg {
+    transform: rotateX(18deg) rotateZ(-3deg) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-sim-map-card .ff-sim-svg { transition: none !important; }
+  .ff-spatial-target { transform: none !important; opacity: 1 !important; }
+}
