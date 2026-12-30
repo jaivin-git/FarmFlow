@@ -16,12 +16,39 @@
   visibility: hidden;
 }
 
-/* Remove old single-world translucent overrides so every section has rich, crisp identity */
-#login-page > section,
-#login-page > div:not(.ff-waterline-top):not(.ff-mob-chap-backdrop):not(.ff-mob-chap-sheet),
-#login-page > footer {
+/* Force clean stacking order:
+   - Hero section creates NO stacking context (so bg z:0 sits below canvas z:3, HUD z:4 sits above!)
+   - All other bands sit at z:1 (strictly below pooled canvas z:3!) */
+#login-page > #main-landing-content {
   position: relative;
-  z-index: 1;
+  z-index: auto !important;
+}
+
+#login-page > section:not(#main-landing-content),
+#login-page .ff-section,
+#login-page .ff-auto-slab-band,
+#login-page .ff-blueprint-band,
+#login-page .ff-band-dark,
+#login-page .ff-sim-band,
+#login-page .ff-paper-band,
+#login-page .ff-cmd-band,
+#login-page .ff-eco-band,
+#login-page .ff-manifesto,
+#login-page .ff-band-sage,
+#login-page .ff-band-kpi,
+#login-page .ff-formula-bridge,
+#login-page .ff-canal-bridge,
+#login-page .ff-day-bridge,
+#login-page .ff-portal-bridge-wrap,
+#login-page .ff-contour-bridge,
+#login-page .ff-farma-pillars,
+#login-page #live-microgrid,
+#login-page .ff-marquee,
+#login-page .ff-farma-audiences,
+#login-page .ff-closing-stage,
+#login-page .ff-footer {
+  position: relative;
+  z-index: 1 !important;
 }
 
 #login-page .ff-auto-slab-band { background: #102013 !important; }
@@ -67,17 +94,19 @@
   border: 1px solid rgba(215, 243, 157, 0.24);
   background: #0d1d11;
   box-shadow: 0 22px 48px rgba(8, 18, 9, 0.22);
+  overflow: visible;
+  margin-bottom: 36px;
 }
 
 .ff-scene-slot.ms-frame::after {
   content: attr(data-ms-badge);
   position: absolute;
-  right: 12px;
-  top: 12px;
+  right: 0;
+  top: calc(100% + 7px);
   z-index: 4;
-  padding: 4px 10px;
-  background: rgba(11, 23, 13, 0.84);
-  border: 1px solid rgba(215, 243, 157, 0.28);
+  padding: 2px 8px;
+  background: rgba(11, 23, 13, 0.88);
+  border: 1px solid rgba(215, 243, 157, 0.26);
   color: #d7f39d;
   font-family: var(--font-mono);
   font-size: 0.62rem;
