@@ -299,8 +299,8 @@ export function createCropCutawayScene(THREE) {
         d.mesh.position.set(d.x, 0.35 - d.t * (0.65 + growth * 0.85), 1.04);
       });
 
-      camera.position.set(0.55 + Math.sin(progress * Math.PI) * 0.35, 0.25 - (progress - 0.5) * 0.45, 5.2);
-      camera.lookAt(0, -0.05, 0);
+      camera.position.set(0.55 + Math.sin(progress * Math.PI) * 0.35, 0.28 - (progress - 0.5) * 0.4, 6.8);
+      camera.lookAt(0, 0.12, 0);
     },
     dispose() { window.removeEventListener('ff:crop-day', onDay); tr.dispose(); }
   };

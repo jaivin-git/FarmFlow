@@ -15,7 +15,7 @@ import {
   createCropCutawayScene,
   createFairnessScene,
   createProcessChainScene
-} from '/scenes/data-scenes.js?v=50';
+} from '/scenes/data-scenes.js?v=52';
 
 (function bootFarmSceneManager() {
   const canvas = document.getElementById('ff-scene-pool-canvas');
