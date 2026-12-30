@@ -521,6 +521,7 @@
     const orig = window.selectTimelineStep;
     window.selectTimelineStep = function (idx) {
       orig(idx); moveSolarArcTo(idx, false); syncDayBridge(idx);
+      window.dispatchEvent(new CustomEvent('ff:timeline-step', { detail: { idx: Number(idx) || 0 } }));
     };
     moveSolarArcTo(0, true); syncDayBridge(0);
   }

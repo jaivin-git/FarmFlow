@@ -1,0 +1,135 @@
+/* ==========================================================================
+   FARMFLOW — MULTI-SCENE 3D EXPERIENCE SYSTEM (v50)
+   Scissor-pooled single WebGL canvas (z:3) paints 8 distinct 3D scenes
+   strictly into their framed .ff-scene-slot DOM windows!
+   Opaque sections sit at z:1; HUD/text overlays sit cleanly at z:4; nav z:60+
+   ========================================================================== */
+
+/* Shared fixed scissor-pooled WebGL canvas */
+.ff-scene-pool-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Remove old single-world translucent overrides so every section has rich, crisp identity */
+#login-page > section,
+#login-page > div:not(.ff-waterline-top):not(.ff-mob-chap-backdrop):not(.ff-mob-chap-sheet),
+#login-page > footer {
+  position: relative;
+  z-index: 1;
+}
+
+#login-page .ff-auto-slab-band { background: #102013 !important; }
+#login-page .ff-blueprint-band { background-color: #0e2212 !important; }
+#login-page .ff-band-dark { background: #142c13 !important; }
+#login-page .ff-sim-band { background: #11261a !important; }
+#login-page .ff-cmd-band { background: #0b160d !important; }
+#login-page .ff-manifesto { background: #102412 !important; }
+#login-page .ff-band-kpi { background: #142c13 !important; }
+
+/* Keep Hero foreground HUD, notch & live card strictly above pooled WebGL canvas (z:3) */
+.ff-hero-farma .ff-hero-bg { z-index: 0; }
+.ff-hero-farma .ff-farma-hud-layer,
+.ff-hero-farma .ff-hero-hud,
+.ff-hero-farma .ff-farma-bottom,
+.ff-hero-farma .ff-solix-notch,
+.ff-hero-farma .ff-hero-3d-tag {
+  z-index: 4;
+  position: relative;
+}
+
+.ff-hero-farma .ff-hero-3d-tag,
+.ff-hero-farma .ff-solix-notch {
+  position: absolute;
+}
+
+.ff-hero-scene-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Framed Architectural 3D Viewport Slots for Scenes 02–10 */
+.ff-scene-slot {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.ff-scene-slot.ms-frame {
+  border: 1px solid rgba(215, 243, 157, 0.24);
+  background: #0d1d11;
+  box-shadow: 0 22px 48px rgba(8, 18, 9, 0.22);
+}
+
+.ff-scene-slot.ms-frame::after {
+  content: attr(data-ms-badge);
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 4;
+  padding: 4px 10px;
+  background: rgba(11, 23, 13, 0.84);
+  border: 1px solid rgba(215, 243, 157, 0.28);
+  color: #d7f39d;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Individual bespoke slot heights */
+.ff-ms-allocation { height: 290px; margin-bottom: 18px; }
+.ff-ms-solar { height: 340px; margin-bottom: 22px; }
+.ff-ms-network { height: 250px; margin-bottom: 22px; }
+.ff-ms-ecosystem { height: 290px; margin-bottom: 18px; }
+.ff-ms-crop { height: 260px; margin-bottom: 18px; }
+.ff-ms-fairness { height: 210px; margin-bottom: 18px; }
+.ff-ms-process { height: 200px; margin-bottom: 18px; }
+
+/* Graceful fallback inside slots when WebGL is disabled or reduced motion */
+.ff-scene-fb {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.65) saturate(0.9);
+}
+
+.ff-scene-slot.ms-fallback .ff-scene-fb {
+  display: block;
+}
+
+.ff-scene-slot.ms-fallback:not(.ff-hero-scene-slot) {
+  background: #142c13;
+}
+
+/* Keep sticky navbar & vertical chapter rail strictly above pooled canvas (z:3) */
+#ff-top-nav { z-index: 120 !important; }
+.ff-vrail { z-index: 60 !important; }
+.ff-mob-chap-pill { z-index: 65 !important; }
+.ff-mob-chap-backdrop { z-index: 70 !important; }
+.ff-mob-chap-sheet { z-index: 75 !important; }
+.ff-back-top { z-index: 55 !important; }
+
+/* Mobile compact slot heights */
+@media (max-width: 768px) {
+  .ff-ms-allocation { height: 210px; }
+  .ff-ms-solar { height: 230px; }
+  .ff-ms-network { height: 195px; }
+  .ff-ms-ecosystem { height: 210px; }
+  .ff-ms-crop { height: 205px; }
+  .ff-ms-fairness { height: 170px; }
+  .ff-ms-process { height: 165px; }
+  .ff-scene-slot.ms-frame::after { font-size: 0.56rem; padding: 3px 8px; }
+}

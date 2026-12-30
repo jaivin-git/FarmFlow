@@ -68,6 +68,7 @@
       const oldTone = pct >= 95 ? 'accent-ok' : (pct <= 70 ? 'accent-dry' : 'accent-warn');
       window.updateSplitFlap('ff-flap-old', oldStatus, oldTone);
       window.updateSplitFlap('ff-flap-new', `${pct}% OK`, 'accent-ok');
+      window.dispatchEvent(new CustomEvent('ff:fairness-change', { detail: { pct } }));
     };
     window.updateSplitFlap('ff-flap-old', '1 DRY', 'accent-dry');
     window.updateSplitFlap('ff-flap-new', '55% OK', 'accent-ok');
@@ -102,6 +103,7 @@
     set('ff-bp-m1-v', cfg.m1v);
     set('ff-bp-m2-l', cfg.m2l);
     set('ff-bp-m2-v', cfg.m2v);
+    window.dispatchEvent(new CustomEvent('ff:bp-step', { detail: { step } }));
   };
 
   /* ---------- 5. Chapter C — Genuine 6-Plot Irrigation Network Simulator ---------- */
@@ -302,12 +304,24 @@
       }
     }
     appendCmdLog(cfg.log, cfg.tone);
+    window.dispatchEvent(new CustomEvent('ff:eco-event', { detail: { key } }));
   };
+
+  /* ---------- 8. Crop Science 3D Cutaway Bridge ---------- */
+  function wrapCropScience() {
+    if (typeof window.updateCropScienceStage !== 'function') return;
+    const orig = window.updateCropScienceStage;
+    window.updateCropScienceStage = function (day) {
+      orig(day);
+      window.dispatchEvent(new CustomEvent('ff:crop-day', { detail: { day: Number(day) || 65 } }));
+    };
+  }
 
   /* ---------- Bootstrap ---------- */
   function bootSunToSoil() {
     initWaterline();
     wrapFairnessSplitFlap();
+    wrapCropScience();
     window.selectBlueprintStep(0);
     renderSimUI();
     emitValveSync();
