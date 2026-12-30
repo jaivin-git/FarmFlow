@@ -362,14 +362,14 @@ function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
     const hArea = intersectArea(hr, vw, vh);
     const wArea = intersectArea(wr, vw, vh);
 
-    // Three seamless states of ONE persistent world: Hero -> Journey -> Continuous Ambient!
+    // Continuous single shot ONLY from Hero straight through the pinned walkthrough;
+    // completely hide & suspend GPU rendering once past #farm-world-journey!
     let mode;
     if (hArea > 0 && hArea >= wArea) mode = 'hero';
     else if (wArea > 0) mode = 'journey';
-    else if (vw >= 1024) mode = 'ambient';
     else {
-      // On narrow mobile, suspend off-screen for battery & smooth touch scrolling
       if (host.style.visibility !== 'hidden') host.style.visibility = 'hidden';
+      if (elPin) elPin.classList.remove('visible');
       return;
     }
 

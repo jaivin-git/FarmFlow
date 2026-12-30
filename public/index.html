@@ -19,8 +19,7 @@
   <link rel="stylesheet" href="/experience.css?v=39"/>
   <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
   <link rel="stylesheet" href="/spatial-transitions.css?v=45"/>
-  <link rel="stylesheet" href="/chapter-nav.css?v=48"/>
-  <link rel="stylesheet" href="/multi-scene.css?v=52"/>
+  <link rel="stylesheet" href="/chapter-nav.css?v=53"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -49,7 +48,9 @@
   </div>
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
   <div class="page active" id="login-page">
-    <canvas id="ff-scene-pool-canvas" class="ff-scene-pool-canvas" aria-hidden="true"></canvas>
+    <div class="ff-persistent-world" id="ff-persistent-world" aria-hidden="true">
+      <canvas id="ff-persistent-canvas" class="ff-persistent-canvas"></canvas>
+    </div>
     <div class="ff-waterline-top" aria-hidden="true"><i id="ff-waterline-top-fill"></i></div>
     <div class="ff-waterline-spine" id="ff-waterline-spine" aria-hidden="true"><i id="ff-waterline-spine-fill"></i></div>
     <header class="ff-nav" id="ff-top-nav">
@@ -136,7 +137,6 @@
           <div class="ff-hero-sunbloom"></div>
           <canvas id="ff-hero-dew-canvas" class="ff-hero-dew-canvas" aria-hidden="true"></canvas>
         </div>
-        <div class="ff-scene-slot ff-hero-scene-slot" data-ff-scene="hero" aria-hidden="true"></div>
         <a href="#irrigation-sim" class="ff-hero-3d-tag" aria-label="Jump to interactive 6-plot irrigation simulator">
           <i aria-hidden="true"></i>
           <span>3D Field Grid &middot; Open simulator &darr;</span>
@@ -291,6 +291,52 @@
       </div>
     </div>
 
+    <section class="ff-wj-section" id="farm-world-journey" aria-label="Scroll-controlled 3D camera journey through FarmFlow">
+      <div class="ff-wj-stage" id="ff-wj-stage">
+        <img src="/images/canal-aerial-network.jpg?v=31" alt="" class="ff-wj-fallback-img" loading="eager" decoding="async"/>
+        <div class="ff-wj-vignette" aria-hidden="true"></div>
+
+        <div class="ff-wj-pin" id="ff-wj-pin" aria-hidden="true">
+          <strong>N3 · Maize</strong> &nbsp;Tail-End &middot; OPEN &middot; 58%
+        </div>
+
+        <div class="ff-wj-top">
+          <div class="ff-wj-top-left">
+            <span class="ff-wj-pill"><i aria-hidden="true"></i> 3D Camera Journey &middot; Scroll to fly</span>
+          </div>
+          <span class="ff-wj-disclaimer">&#9679; Illustrative 3D walkthrough — scroll up to reverse</span>
+        </div>
+
+        <div class="ff-wj-bottom">
+          <div class="ff-wj-card" aria-live="polite">
+            <div class="ff-wj-card-head">
+              <span class="ff-wj-tag" id="ff-wj-tag">01 &middot; Wide Aerial World</span>
+              <div class="ff-wj-metric">
+                <small id="ff-wj-metric-l">Array &amp; Bus</small>
+                <strong id="ff-wj-metric-v">4 kW &middot; 48V</strong>
+              </div>
+            </div>
+            <h2 id="ff-wj-title">One sunlit farm, six shared plots.</h2>
+            <p id="ff-wj-body">Every acre starts beneath the same morning sky. Boundaries glow across the canal grid before the first valve opens.</p>
+            <div class="ff-wj-prog-row">
+              <div class="ff-wj-prog-track" aria-hidden="true"><i id="ff-wj-prog-fill"></i></div>
+              <span class="ff-wj-pct" id="ff-wj-pct">0%</span>
+            </div>
+          </div>
+
+          <div class="ff-wj-rail" role="group" aria-label="Jump to 3D camera stage">
+            <button type="button" class="ff-wj-dot active" data-wj-step="0" aria-pressed="true" onclick="jumpWorldStage(0)">01<span> Aerial</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="1" aria-pressed="false" onclick="jumpWorldStage(1)">02<span> Solar</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="2" aria-pressed="false" onclick="jumpWorldStage(2)">03<span> Pump</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="3" aria-pressed="false" onclick="jumpWorldStage(3)">04<span> Canal</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="4" aria-pressed="false" onclick="jumpWorldStage(4)">05<span> Field</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="5" aria-pressed="false" onclick="jumpWorldStage(5)">06<span> Blueprint</span></button>
+            <button type="button" class="ff-wj-dot" data-wj-step="6" aria-pressed="false" onclick="jumpWorldStage(6)">07<span> System</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="ff-auto-slab-band" id="ff-auto-slab" aria-label="Automated walkthrough of one morning canal cycle">
       <div class="ff-slab-bg-type" aria-hidden="true">
         <div class="ff-slab-bg-row r1">SUNLIGHT PUMPS &middot; FAIRNESS SHARES &middot; NO DRY ROWS &middot; SUNLIGHT PUMPS &middot; FAIRNESS SHARES &middot;</div>
@@ -385,9 +431,6 @@
     </section>
 
     <section class="ff-section" id="the-story">
-      <div class="ff-scene-slot ms-frame ff-ms-allocation" data-ff-scene="allocation" data-ms-badge="Scene 02 · Split Scarcity Canal" role="img" aria-label="3D split canal model illustrating upstream overflow vs tail-end drought">
-        <img src="/images/canal-aerial-network.jpg?v=29" alt="" class="ff-scene-fb" loading="eager"/>
-      </div>
       <div class="ff-story-grid reveal">
         <figure class="ff-story-figure">
           <div class="ff-story-frame ff-img-clip">
@@ -462,9 +505,6 @@
           <p class="ff-kicker ff-kicker-left ff-kicker-inv">Chapter B &middot; System blueprint</p>
           <h2 class="ff-h2 ff-h2-inv">Sunlight to soil in seven connected stages.</h2>
           <p class="ff-body ff-body-inv">Select any block along the chain to trace how energy becomes pressurized, fair-share irrigation.</p>
-        </div>
-        <div class="ff-scene-slot ms-frame ff-ms-solar" data-ff-scene="solar" data-ms-badge="Scene 03 · Exploded Solar Cutaway" role="img" aria-label="Interactive exploded 3D solar pump and solenoid valve engineering cutaway">
-          <img src="/images/hero-solar-farm.jpg?v=29" alt="" class="ff-scene-fb" loading="eager"/>
         </div>
         <div class="ff-bp-chain" role="group" aria-label="Seven infrastructure stages">
           <button type="button" class="ff-bp-step active" aria-pressed="true" onclick="selectBlueprintStep(0)"><span class="ff-bp-num">01</span><strong>Sunlight</strong><small>10:00–15:30</small></button>
@@ -650,7 +690,6 @@
           </div>
         </div>
 
-        <div class="ff-scene-slot ms-frame ff-ms-network" data-ff-scene="network" data-ms-badge="Scene 04 · 3D Hydraulic Prism Table" role="img" aria-label="3D hydraulic prism model synced live to the 6-plot irrigation valves"></div>
         <div class="ff-sim-grid">
           <div class="ff-sim-map-card">
             <svg class="ff-sim-svg" viewBox="0 0 760 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 6-plot irrigation network map">
@@ -854,7 +893,6 @@
           <button type="button" class="ff-eco-btn" data-eco="request" onclick="triggerEcoEvent('request')">Farmer water request</button>
           <button type="button" class="ff-eco-btn" data-eco="battery" onclick="triggerEcoEvent('battery')">Battery hits 20% floor</button>
         </div>
-        <div class="ff-scene-slot ms-frame ff-ms-ecosystem" data-ff-scene="ecosystem" data-ms-badge="Scene 07 · Orbital Signal Constellation" role="img" aria-label="3D orbital constellation showing farm, pump, fairness core, and coordinator signals"></div>
         <div class="ff-eco-canvas">
           <svg class="ff-eco-svg" viewBox="0 0 880 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Signal propagation from field to engine to coordinator">
             <defs>
@@ -893,7 +931,6 @@
         <h2 class="ff-h2">A seedling and a flowering stalk don&rsquo;t drink the same.</h2>
         <p class="ff-body">Slide the crop clock forward. Watch roots deepen, leaves widen, and FAO-56 demand shift each plot&rsquo;s fair share in real time.</p>
       </div>
-      <div class="ff-scene-slot ms-frame ff-ms-crop" data-ff-scene="crop" data-ms-badge="Scene 08 · Soil &amp; Root Cutaway" role="img" aria-label="3D subsurface soil and root cutaway synced to crop growth day"></div>
       <div class="ff-science-stage reveal">
         <div class="ff-science-canvas" id="ff-plant-stage-wrap" aria-live="polite">
           <div class="ff-sc-head mono"><span id="ff-sc-crop-meta">RICE (PADDY) &middot; 120 DAYS</span><span id="ff-sc-phase-badge" class="badge badge-green">Mid-Season</span></div>
@@ -960,7 +997,6 @@
         <h2 class="ff-h2">Cut the water in half. Watch which method saves the whole village.</h2>
         <p class="ff-body">Three neighboring plots share one canal. Drag supply down toward drought and see what happens to the field farthest from the pump.</p>
       </div>
-      <div class="ff-scene-slot ms-frame ff-ms-fairness" data-ff-scene="fairness" data-ms-badge="Scene 09 · Twin 3D Water Columns" role="img" aria-label="3D comparison of first-come scarcity vs balanced FarmFlow water columns"></div>
       <div class="ff-a-flap-board" aria-label="Split-flap allocation status comparison">
         <div class="ff-afb-group">
           <span class="ff-afb-lbl">First-come status</span>
@@ -1053,7 +1089,6 @@
         <h2 class="ff-h2">Before the dew dries, the day&rsquo;s water plan is already settled.</h2>
         <p class="ff-body">Click any hour to follow one canal cycle — from soil check at sunrise to signed delivery slips at dusk.</p>
       </div>
-      <div class="ff-scene-slot ms-frame ff-ms-process" data-ff-scene="process" data-ms-badge="Scene 10 · 4-Station Clockwork" role="img" aria-label="3D four-station daily cycle turntable driven by the solar arc"></div>
       <div class="ff-timeline ff-timeline-arc-card">
         <div class="ff-solar-arc-wrap" aria-hidden="true">
           <svg class="ff-solar-arc-svg" viewBox="0 0 800 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2487,6 +2522,6 @@
   <script src="/sun-to-soil.js?v=50"></script>
   <script src="/spatial-transitions.js?v=44"></script>
   <script src="/chapter-nav.js?v=46"></script>
-  <script type="module" src="/farm-scene-manager.js?v=52"></script>
+  <script type="module" src="/farm-world-controller.js?v=53"></script>
 </body>
 </html>

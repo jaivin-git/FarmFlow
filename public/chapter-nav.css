@@ -5,10 +5,7 @@
    Translucent Cypress veils reveal the single persistent 3D world continuously!
    ========================================================================== */
 
-/* ---------- 1. CONTINUOUS 3D AMBIENT VEILS ON DARK BANDS ---------- */
-/* Light parchment editorial bands stay 100% opaque so dark typography is razor sharp;
-   dark Cypress technical bands become translucent on desktop (>=1024px) so the single
-   persistent 3D farm world (z:2) breathes subtly behind them! */
+/* ---------- 1. SOLID SECTION BACKGROUNDS (3D RUNS ONLY IN HERO + WALKTHROUGH) ---------- */
 #login-page .ff-section,
 #login-page .ff-formula-bridge,
 #login-page .ff-canal-bridge,
@@ -42,35 +39,13 @@
   background-color: var(--bg, #0e1410);
 }
 
-@media (min-width: 1024px) {
-  #login-page .ff-auto-slab-band {
-    background: rgba(11, 23, 13, 0.84) !important;
-  }
-
-  #login-page .ff-blueprint-band {
-    background-color: rgba(11, 26, 15, 0.82) !important;
-  }
-
-  #login-page .ff-band-dark {
-    background: rgba(11, 25, 14, 0.84) !important;
-  }
-
-  #login-page .ff-sim-band {
-    background: rgba(13, 30, 20, 0.80) !important;
-  }
-
-  #login-page .ff-cmd-band {
-    background: rgba(9, 19, 11, 0.82) !important;
-  }
-
-  #login-page .ff-manifesto {
-    background: rgba(12, 26, 14, 0.84) !important;
-  }
-
-  #login-page .ff-band-kpi {
-    background: rgba(14, 32, 16, 0.84) !important;
-  }
-}
+#login-page .ff-auto-slab-band { background: #102013 !important; }
+#login-page .ff-blueprint-band { background-color: #0e2212 !important; }
+#login-page .ff-band-dark { background: #142c13 !important; }
+#login-page .ff-sim-band { background: #11261a !important; }
+#login-page .ff-cmd-band { background: #0b160d !important; }
+#login-page .ff-manifesto { background: #102412 !important; }
+#login-page .ff-band-kpi { background: #142c13 !important; }
 
 /* Give desktop journey card even more breathing room with slim 48px rail */
 @media (min-width: 1024px) {
