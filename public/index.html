@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="/styles.css?v=31"/>
   <link rel="stylesheet" href="/experience.css?v=39"/>
+  <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -45,6 +46,8 @@
   </div>
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
   <div class="page active" id="login-page">
+    <div class="ff-waterline-top" aria-hidden="true"><i id="ff-waterline-top-fill"></i></div>
+    <div class="ff-waterline-spine" id="ff-waterline-spine" aria-hidden="true"><i id="ff-waterline-spine-fill"></i></div>
     <header class="ff-nav" id="ff-top-nav">
       <div class="ff-nav-inner">
         <a href="#login-page" class="brand-lockup ff-brand-link" aria-label="FarmFlow Home" onclick="smoothScrollTop(event)">
@@ -129,8 +132,15 @@
           <div class="ff-hero-sunbloom"></div>
           <canvas id="ff-hero-dew-canvas" class="ff-hero-dew-canvas" aria-hidden="true"></canvas>
         </div>
+        <div class="ff-hero-3d-wrap" id="ff-hero-3d-wrap" aria-hidden="true">
+          <canvas id="ff-hero-3d-canvas" class="ff-hero-3d-canvas"></canvas>
+        </div>
+        <a href="#irrigation-sim" class="ff-hero-3d-tag" aria-label="Jump to interactive 6-plot irrigation simulator">
+          <i aria-hidden="true"></i>
+          <span>3D Field Grid &middot; Open simulator &darr;</span>
+        </a>
 
-        <aside class="ff-hero-hud ff-farma-olive-card" aria-label="Live station readout">
+        <aside class="ff-hero-hud ff-farma-olive-card ff-farma-hud-layer" aria-label="Live station readout">
           <div class="ff-olive-top">
             <div class="ff-olive-avatars" aria-hidden="true">
               <span data-ico-only="sun"></span>
@@ -150,7 +160,7 @@
           </div>
         </aside>
 
-        <div class="ff-farma-bottom">
+        <div class="ff-farma-bottom ff-farma-hud-layer">
           <div class="ff-farma-head-col">
             <p class="ff-hero-eyebrow ff-farma-eyebrow"><span class="live-dot" aria-hidden="true"></span> Solar-first canal cooperatives</p>
             <h1 class="ff-hero-title ff-hero-editorial ff-hero-cin-title ff-farma-title">
@@ -441,6 +451,36 @@
       </svg>
     </div>
 
+    <section class="ff-blueprint-band" id="blueprint-system" aria-label="Seven-stage solar irrigation blueprint">
+      <div class="ff-bp-inner">
+        <div class="ff-sec-head ff-sec-head-left">
+          <p class="ff-kicker ff-kicker-left ff-kicker-inv">Chapter B &middot; System blueprint</p>
+          <h2 class="ff-h2 ff-h2-inv">Sunlight to soil in seven connected stages.</h2>
+          <p class="ff-body ff-body-inv">Select any block along the chain to trace how energy becomes pressurized, fair-share irrigation.</p>
+        </div>
+        <div class="ff-bp-chain" role="group" aria-label="Seven infrastructure stages">
+          <button type="button" class="ff-bp-step active" aria-pressed="true" onclick="selectBlueprintStep(0)"><span class="ff-bp-num">01</span><strong>Sunlight</strong><small>10:00–15:30</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(1)"><span class="ff-bp-num">02</span><strong>Solar Panels</strong><small>4.0 kW PV</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(2)"><span class="ff-bp-num">03</span><strong>5HP DC Pump</strong><small>1.85 bar</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(3)"><span class="ff-bp-num">04</span><strong>Reservoir</strong><small>Flow buffer</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(4)"><span class="ff-bp-num">05</span><strong>Main Pipeline</strong><small>100mm PVC</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(5)"><span class="ff-bp-num">06</span><strong>Valves</strong><small>ETc logic</small></button>
+          <button type="button" class="ff-bp-step" aria-pressed="false" onclick="selectBlueprintStep(6)"><span class="ff-bp-num">07</span><strong>Fields</strong><small>6 plots</small></button>
+        </div>
+        <div class="ff-bp-arrow" aria-hidden="true"><i id="ff-bp-prog-fill"></i></div>
+        <div class="ff-bp-readout" aria-live="polite">
+          <div>
+            <h3 id="ff-bp-title">01 &middot; Sunlight Hits the Field Array</h3>
+            <p id="ff-bp-desc">Direct daylight drives peak irrigation between 10:00 AM and 3:30 PM — eliminating diesel fuel runs during sunny weeks.</p>
+          </div>
+          <div class="ff-bp-metrics">
+            <div><small id="ff-bp-m1-l">Peak Window</small><strong id="ff-bp-m1-v">10:00–15:30</strong></div>
+            <div><small id="ff-bp-m2-l">Fuel Spec</small><strong id="ff-bp-m2-v">0 L diesel</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="ff-band-dark" id="architecture">
       <div class="ff-band-inner">
         <div class="ff-sec-head ff-sec-head-left reveal">
@@ -585,6 +625,252 @@
       </div>
     </div>
 
+    <section class="ff-sim-band" id="irrigation-sim" aria-label="Interactive 6-plot irrigation network simulator">
+      <div class="ff-sim-inner">
+        <div class="ff-sim-head">
+          <div class="ff-sec-head ff-sec-head-left" style="margin-bottom:0">
+            <p class="ff-kicker ff-kicker-left ff-kicker-inv">Chapter C &middot; Water distribution</p>
+            <h2 class="ff-h2 ff-h2-inv">Pick any plot. Flip its valve. Watch the network reroute live.</h2>
+            <p class="ff-body ff-body-inv">Every toggle updates water particles, line pressure, the 3D hero grid, and the Coordinator Command Centre below.</p>
+          </div>
+          <span class="ff-sim-disclaimer">&#9679; Illustrative simulation — not live hardware</span>
+        </div>
+
+        <div class="ff-sim-grid">
+          <div class="ff-sim-map-card">
+            <svg class="ff-sim-svg" viewBox="0 0 760 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive 6-plot irrigation network map">
+              <!-- Reservoir & Pump -->
+              <rect x="22" y="138" width="96" height="114" rx="12" fill="#132d2f" stroke="#4ea8a0" stroke-width="2"/>
+              <circle cx="70" cy="176" r="20" fill="rgba(105,199,192,0.22)" stroke="#8fe3f0" stroke-width="1.8"/>
+              <text x="70" y="180" text-anchor="middle" fill="#e6f7fa" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">RES</text>
+              <text x="70" y="218" text-anchor="middle" fill="#d7f39d" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">5HP Solar</text>
+              <text x="70" y="234" text-anchor="middle" fill="#9eb8a8" font-family="JetBrains Mono, monospace" font-size="9">48V DC</text>
+
+              <!-- Mainline & animated branch pipes -->
+              <path d="M118 195 H680" stroke="rgba(105,199,192,0.22)" stroke-width="12" stroke-linecap="round"/>
+              <path d="M118 195 H680" stroke="#69c7c0" stroke-width="3" stroke-linecap="round" class="ff-sim-pipe-flow"/>
+
+              <path id="ff-sim-pipe-N1" d="M230 195 V128" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow"/>
+              <path id="ff-sim-pipe-N2" d="M425 195 V128" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow"/>
+              <path id="ff-sim-pipe-N3" d="M620 195 V128" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow"/>
+              <path id="ff-sim-pipe-S1" d="M230 195 V262" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow"/>
+              <path id="ff-sim-pipe-S2" d="M425 195 V262" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow closed"/>
+              <path id="ff-sim-pipe-S3" d="M620 195 V262" stroke="#69c7c0" stroke-width="3.5" class="ff-sim-pipe-flow"/>
+
+              <!-- 6 Selectable Plots -->
+              <g class="ff-sim-plot selected" data-plot="N1" role="button" tabindex="0" aria-pressed="true" onclick="selectSimPlot('N1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('N1');}">
+                <rect class="plot-face" x="150" y="34" width="160" height="94" rx="10" fill="#234820" stroke="#d7f39d" stroke-width="3"/>
+                <text x="166" y="64" fill="#d7f39d" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">N1 &middot; UPSTREAM</text>
+                <text x="166" y="88" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Rice (Paddy)</text>
+                <text id="ff-sim-st-N1" x="166" y="110" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="10.5">OPEN &middot; 72%</text>
+              </g>
+              <g class="ff-sim-plot" data-plot="N2" role="button" tabindex="0" aria-pressed="false" onclick="selectSimPlot('N2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('N2');}">
+                <rect class="plot-face" x="345" y="34" width="160" height="94" rx="10" fill="#1e4228" stroke="#4ea885" stroke-width="1.6"/>
+                <text x="361" y="64" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">N2 &middot; MIDSTREAM</text>
+                <text x="361" y="88" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Tomato Row</text>
+                <text id="ff-sim-st-N2" x="361" y="110" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="10.5">OPEN &middot; 46%</text>
+              </g>
+              <g class="ff-sim-plot" data-plot="N3" role="button" tabindex="0" aria-pressed="false" onclick="selectSimPlot('N3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('N3');}">
+                <rect class="plot-face" x="540" y="34" width="160" height="94" rx="10" fill="#234824" stroke="#4ea885" stroke-width="1.6"/>
+                <text x="556" y="64" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">N3 &middot; TAIL-END</text>
+                <text x="556" y="88" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Maize Plot</text>
+                <text id="ff-sim-st-N3" x="556" y="110" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="10.5">OPEN &middot; 58%</text>
+              </g>
+
+              <g class="ff-sim-plot" data-plot="S1" role="button" tabindex="0" aria-pressed="false" onclick="selectSimPlot('S1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('S1');}">
+                <rect class="plot-face" x="150" y="262" width="160" height="94" rx="10" fill="#1d3c28" stroke="#4ea885" stroke-width="1.6"/>
+                <text x="166" y="292" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">S1 &middot; UPSTREAM</text>
+                <text x="166" y="316" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Groundnut</text>
+                <text id="ff-sim-st-S1" x="166" y="338" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="10.5">OPEN &middot; 41%</text>
+              </g>
+              <g class="ff-sim-plot closed" data-plot="S2" role="button" tabindex="0" aria-pressed="false" onclick="selectSimPlot('S2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('S2');}">
+                <rect class="plot-face" x="345" y="262" width="160" height="94" rx="10" fill="#1d2f24" stroke="#6f7f75" stroke-width="1.6"/>
+                <text x="361" y="292" fill="#a7b8ae" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">S2 &middot; MIDSTREAM</text>
+                <text x="361" y="316" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Pearl Millet</text>
+                <text id="ff-sim-st-S2" x="361" y="338" fill="#f4a4a4" font-family="JetBrains Mono, monospace" font-size="10.5">CLOSED</text>
+              </g>
+              <g class="ff-sim-plot" data-plot="S3" role="button" tabindex="0" aria-pressed="false" onclick="selectSimPlot('S3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimPlot('S3');}">
+                <rect class="plot-face" x="540" y="262" width="160" height="94" rx="10" fill="#1c3b29" stroke="#d49a45" stroke-width="1.6"/>
+                <text x="556" y="292" fill="#e5b869" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">S3 &middot; TAIL-END</text>
+                <text x="556" y="316" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600">Green Pulses</text>
+                <text id="ff-sim-st-S3" x="556" y="338" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="10.5">OPEN &middot; 39%</text>
+              </g>
+            </svg>
+          </div>
+
+          <aside class="ff-sim-inspector" aria-live="polite">
+            <div>
+              <div class="ff-si-top">
+                <div>
+                  <h3 id="ff-si-name">N1 &middot; Rice (Paddy)</h3>
+                  <small id="ff-si-meta">Upstream &middot; Kc 1.15 &middot; Illustrative</small>
+                </div>
+                <div class="ff-flap-row" id="ff-flap-sim"></div>
+              </div>
+              <button type="button" class="ff-valve-toggle" id="ff-valve-toggle-btn" style="width:100%;margin:16px 0" onclick="toggleSimValve()">Valve OPEN — Close</button>
+              <div class="ff-si-stats">
+                <div><small>Soil Moisture</small><strong id="ff-si-moist">72%</strong></div>
+                <div><small>Daily Allocation</small><strong id="ff-si-alloc">420 L/d</strong></div>
+                <div><small>Network Flow</small><strong id="ff-si-flow">24 L/min</strong></div>
+                <div><small>Line Pressure</small><strong id="ff-si-press">1.75 bar</strong></div>
+              </div>
+            </div>
+            <div>
+              <div class="ff-si-plots-bar" role="group" aria-label="Select field plot">
+                <button type="button" class="ff-si-chip selected" data-chip-plot="N1" onclick="selectSimPlot('N1')">N1 Rice</button>
+                <button type="button" class="ff-si-chip" data-chip-plot="N2" onclick="selectSimPlot('N2')">N2 Tomato</button>
+                <button type="button" class="ff-si-chip" data-chip-plot="N3" onclick="selectSimPlot('N3')">N3 Maize</button>
+                <button type="button" class="ff-si-chip" data-chip-plot="S1" onclick="selectSimPlot('S1')">S1 Groundnut</button>
+                <button type="button" class="ff-si-chip closed" data-chip-plot="S2" onclick="selectSimPlot('S2')">S2 Millet</button>
+                <button type="button" class="ff-si-chip" data-chip-plot="S3" onclick="selectSimPlot('S3')">S3 Pulses</button>
+              </div>
+              <div class="ff-si-summary">
+                <span>Active lateral valves</span>
+                <strong class="mono" id="ff-si-open-cnt">5 / 6 open</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="ff-paper-band" id="farmers-day" aria-label="The Farmer's Day planning desk">
+      <div class="ff-paper-inner">
+        <div class="ff-sec-head ff-sec-head-left" style="margin-bottom:0">
+          <p class="ff-kicker ff-kicker-left">Chapter D &middot; The farmer&rsquo;s day</p>
+          <h2 class="ff-h2">Warm as a field notebook. Clear in bright midday sun.</h2>
+          <p class="ff-body">Select a parcel tag below to see how plain-language instructions, schedules, and water slips travel straight to a grower&rsquo;s pocket.</p>
+        </div>
+        <div class="ff-paper-desk">
+          <div class="ff-ledger-sheet">
+            <div class="ff-field-tags" role="group" aria-label="Select sample field">
+              <button type="button" class="ff-ftag active" data-ffield="rice" onclick="selectFarmerDayField('rice')">Rice Parcel &middot; N1</button>
+              <button type="button" class="ff-ftag" data-ffield="tomato" onclick="selectFarmerDayField('tomato')">Tomato Row &middot; N2</button>
+              <button type="button" class="ff-ftag" data-ffield="millet" onclick="selectFarmerDayField('millet')">Pearl Millet &middot; S2</button>
+            </div>
+            <h3 id="ff-fd-title" style="font-size:1.3rem;margin-bottom:6px">Rice Parcel &middot; Plot N1</h3>
+            <div class="ff-ledger-rows">
+              <div><small>Watering Window</small><strong id="ff-fd-window">10:30 AM – 11:45 AM</strong></div>
+              <div><small>Today&rsquo;s Share</small><strong id="ff-fd-water" class="mono">420 L (Solar)</strong></div>
+              <div><small>Soil Moisture</small><strong id="ff-fd-moist" class="mono">72%</strong></div>
+              <div><small>Field Status</small><strong id="ff-fd-state">Healthy</strong></div>
+            </div>
+            <p class="ff-ledger-note" id="ff-fd-note">Roots sit comfortably moist ahead of midday sun. Wait for peak solar window before topping up the standing water depth.</p>
+            <button type="button" class="btn btn-primary ff-magnetic" onclick="focusLoginCard(null, 'farmer', true)">Try live Farmer Portal &rarr;</button>
+          </div>
+          <div class="ff-device-stage ff-device-farmer" style="border-radius:16px">
+            <img src="/images/farmer-phone-field.jpg?v=29" alt="Farmers beside solar irrigation station" class="ff-device-bg-photo" loading="eager" decoding="async"/>
+            <div class="ff-device-scrim"></div>
+            <div class="ff-mock-phone" aria-hidden="true">
+              <div class="ff-mp-notch"></div>
+              <div class="ff-mp-top"><span>Farmer Portal</span><span class="ff-mp-pill" id="ff-fd-phone-pill">Healthy</span></div>
+              <div class="ff-mp-gauge">
+                <svg viewBox="0 0 120 66"><path d="M12 58 A48 48 0 0 1 108 58" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M12 58 A48 48 0 0 1 88 22" stroke="#4ea885" stroke-width="10" stroke-linecap="round" fill="none"/></svg>
+                <strong class="mono" id="ff-fd-phone-pct">72%</strong>
+                <small>Soil moisture</small>
+              </div>
+              <div class="ff-mp-row"><span id="ff-fd-phone-plot">Rice Field (Plot N1)</span><b class="mono" id="ff-fd-phone-amt">420 L &middot; Solar DC</b></div>
+              <div class="ff-mp-row"><span>Spoken brief</span><b>Ready to play</b></div>
+              <div class="ff-mp-cta">Ask for Water</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ff-cmd-band" id="command-centre" aria-label="Coordinator Command Centre preview">
+      <div class="ff-cmd-inner">
+        <div class="ff-sim-head" style="margin-bottom:0">
+          <div class="ff-sec-head ff-sec-head-left" style="margin-bottom:0">
+            <p class="ff-kicker ff-kicker-left ff-kicker-inv">Chapter E &middot; Coordinator command centre</p>
+            <h2 class="ff-h2 ff-h2-inv">Full-network density when you need to steer the whole canal.</h2>
+            <p class="ff-body ff-body-inv">Synced live with Chapter C&rsquo;s valves and Chapter F&rsquo;s ecosystem signals — solar bus, valve matrix, and chronological audit log.</p>
+          </div>
+          <span class="ff-sim-disclaimer">&#9679; Simulated preview</span>
+        </div>
+        <div class="ff-cmd-deck">
+          <div class="ff-cmd-bar">
+            <span><i class="live-dot"></i> FarmFlow SCADA Rail &middot; 48V DC</span>
+            <span>Synced to 6-plot simulator</span>
+          </div>
+          <div class="ff-cmd-grid">
+            <div class="ff-cmd-pane">
+              <h4>Hydraulic &amp; Solar Telemetry</h4>
+              <div class="ff-cmd-kpis">
+                <div><small>Flow Rate</small><strong id="ff-cmd-flow">24 L/m</strong></div>
+                <div><small>Pressure</small><strong id="ff-cmd-press">1.75 bar</strong></div>
+                <div><small>Fairness Index</small><strong id="ff-cmd-fair" style="color:#8ee0be">0.94</strong></div>
+                <div><small>Open Valves</small><strong id="ff-cmd-open" style="color:#d7f39d">5/6</strong></div>
+              </div>
+              <div style="padding:10px 12px;border-radius:8px;background:rgba(215,243,157,0.06);border:1px solid rgba(215,243,157,0.16);font-size:0.74rem;color:#c9dec4">
+                Battery Reserve: <strong class="mono" style="color:#d7f39d">82% (51.9 V)</strong> &middot; Interlock <strong style="color:#8ee0be">SAFE</strong>
+              </div>
+            </div>
+            <div class="ff-cmd-pane">
+              <h4>Valve Matrix (Live Sync)</h4>
+              <div class="ff-cmd-valves">
+                <div class="ff-cv-row"><span>N1 &middot; Rice</span><b id="ff-cv-N1">OPEN (7 L/m)</b></div>
+                <div class="ff-cv-row"><span>N2 &middot; Tomato</span><b id="ff-cv-N2">OPEN (5 L/m)</b></div>
+                <div class="ff-cv-row"><span>N3 &middot; Maize</span><b id="ff-cv-N3">OPEN (4 L/m)</b></div>
+                <div class="ff-cv-row"><span>S1 &middot; Groundnut</span><b id="ff-cv-S1">OPEN (4 L/m)</b></div>
+                <div class="ff-cv-row"><span>S2 &middot; Pearl Millet</span><b id="ff-cv-S2" class="closed">CLOSED</b></div>
+                <div class="ff-cv-row"><span>S3 &middot; Pulses</span><b id="ff-cv-S3">OPEN (4 L/m)</b></div>
+              </div>
+            </div>
+            <div class="ff-cmd-pane">
+              <h4>Chronological Activity Log</h4>
+              <ul class="ff-cmd-log" id="ff-cmd-log" aria-live="polite"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ff-eco-band" id="ecosystem-net" aria-label="Connected FarmFlow ecosystem diagram">
+      <div class="ff-eco-inner">
+        <div class="ff-sec-head ff-sec-head-left" style="margin-bottom:0">
+          <p class="ff-kicker ff-kicker-left">Chapter F &middot; Connected ecosystem</p>
+          <h2 class="ff-h2">One field event ripples through the entire cooperative.</h2>
+          <p class="ff-body">Trigger an event below to watch signals propagate from sensor to valve to Coordinator Activity Log above.</p>
+        </div>
+        <div class="ff-eco-events" role="group" aria-label="Trigger simulated ecosystem event">
+          <button type="button" class="ff-eco-btn active" data-eco="moisture" onclick="triggerEcoEvent('moisture')">Low moisture (S3)</button>
+          <button type="button" class="ff-eco-btn" data-eco="rain" onclick="triggerEcoEvent('rain')">Rain incoming (14mm)</button>
+          <button type="button" class="ff-eco-btn" data-eco="request" onclick="triggerEcoEvent('request')">Farmer water request</button>
+          <button type="button" class="ff-eco-btn" data-eco="battery" onclick="triggerEcoEvent('battery')">Battery hits 20% floor</button>
+        </div>
+        <div class="ff-eco-canvas">
+          <svg class="ff-eco-svg" viewBox="0 0 880 144" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Signal propagation from field to engine to coordinator">
+            <defs>
+              <path id="eco-signal-path" d="M99 124 H788"/>
+            </defs>
+            <path d="M104 70 H776" stroke="rgba(215,243,157,0.24)" stroke-width="2" stroke-dasharray="5 5"/>
+            <path d="M99 106 V124 M273 106 V124 M447 106 V124 M621 106 V124 M788 106 V124" stroke="rgba(215,243,157,0.28)" stroke-width="1.5"/>
+            <path d="M99 124 H788" stroke="rgba(215,243,157,0.22)" stroke-width="3" stroke-linecap="round"/>
+            <g><rect x="26" y="28" width="146" height="78" rx="10" fill="#17301b" stroke="#4ea885" stroke-width="1.5"/><text x="99" y="62" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Farmer / Plot</text><text x="99" y="82" text-anchor="middle" fill="#8ee0be" font-family="JetBrains Mono, monospace" font-size="9.5">Moisture &amp; Request</text></g>
+            <g><rect x="200" y="28" width="146" height="78" rx="10" fill="#17301b" stroke="#69a9c7" stroke-width="1.5"/><text x="273" y="62" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Valves &amp; Pump</text><text x="273" y="82" text-anchor="middle" fill="#8fc4dd" font-family="JetBrains Mono, monospace" font-size="9.5">48V DC Interlock</text></g>
+            <g><rect x="374" y="28" width="146" height="78" rx="10" fill="#1c3a1f" stroke="#d7f39d" stroke-width="1.8"/><text x="447" y="62" text-anchor="middle" fill="#d7f39d" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Fairness Engine</text><text x="447" y="82" text-anchor="middle" fill="#e6f2d8" font-family="JetBrains Mono, monospace" font-size="9.5">FAO-56 &middot; Nash</text></g>
+            <g><rect x="548" y="28" width="146" height="78" rx="10" fill="#17301b" stroke="#d49a45" stroke-width="1.5"/><text x="621" y="62" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Coordinator</text><text x="621" y="82" text-anchor="middle" fill="#f0c36e" font-family="JetBrains Mono, monospace" font-size="9.5">Command Centre</text></g>
+            <g><rect x="722" y="28" width="132" height="78" rx="10" fill="#17301b" stroke="#7ba13a" stroke-width="1.5"/><text x="788" y="62" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600">Water Slip</text><text x="788" y="82" text-anchor="middle" fill="#c6ea96" font-family="JetBrains Mono, monospace" font-size="9.5">Village Record</text></g>
+            <circle cx="99" cy="124" r="3.5" fill="#4ea885"/>
+            <circle cx="273" cy="124" r="3.5" fill="#69a9c7"/>
+            <circle cx="447" cy="124" r="3.5" fill="#d7f39d"/>
+            <circle cx="621" cy="124" r="3.5" fill="#d49a45"/>
+            <circle cx="788" cy="124" r="3.5" fill="#7ba13a"/>
+            <g id="ff-eco-signal-pulse">
+              <circle class="ff-eco-pulse-halo" r="14" fill="#d7f39d" opacity="0.28"/>
+              <circle class="ff-eco-pulse-core" r="6" fill="#d7f39d" stroke="#102313" stroke-width="2"/>
+              <animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#eco-signal-path"/></animateMotion>
+            </g>
+          </svg>
+          <div class="ff-eco-status" aria-live="polite">
+            <strong id="ff-eco-title">Low moisture signal &middot; Tail-End S3 (39%)</strong>
+            <span id="ff-eco-desc">Plot S3 soil sensor &rarr; Allocation Engine raises ETc priority &rarr; Coordinator Desk highlights S3 valve.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="ff-section" id="crop-science">
       <div class="ff-sec-head ff-sec-head-left reveal">
         <p class="ff-kicker ff-kicker-left">Crop thirst, decoded</p>
@@ -656,6 +942,16 @@
         <p class="ff-kicker ff-kicker-left">Put scarcity on trial</p>
         <h2 class="ff-h2">Cut the water in half. Watch which method saves the whole village.</h2>
         <p class="ff-body">Three neighboring plots share one canal. Drag supply down toward drought and see what happens to the field farthest from the pump.</p>
+      </div>
+      <div class="ff-a-flap-board" aria-label="Split-flap allocation status comparison">
+        <div class="ff-afb-group">
+          <span class="ff-afb-lbl">First-come status</span>
+          <div class="ff-flap-row" id="ff-flap-old" aria-live="polite"></div>
+        </div>
+        <div class="ff-afb-group">
+          <span class="ff-afb-lbl">FarmFlow fair-share</span>
+          <div class="ff-flap-row" id="ff-flap-new" aria-live="polite"></div>
+        </div>
       </div>
       <div class="ff-workbench">
         <div class="ff-wb-controls">
@@ -1242,14 +1538,16 @@
       </div>
     </footer>
     <nav class="ff-chapter-rail" id="ff-chapter-rail" aria-label="Landing page chapters">
-      <a href="#main-landing-content" data-rail-sec="main-landing-content"><em>I</em><span>Overview</span></a>
+      <a href="#main-landing-content" data-rail-sec="main-landing-content"><em>I</em><span>Sun &amp; Grid</span></a>
       <a href="#ff-auto-slab" data-rail-sec="ff-auto-slab"><em>II</em><span>Cycle</span></a>
       <a href="#the-story" data-rail-sec="the-story"><em>III</em><span>Problem</span></a>
-      <a href="#architecture" data-rail-sec="architecture"><em>IV</em><span>Microgrid</span></a>
-      <a href="#crop-science" data-rail-sec="crop-science"><em>V</em><span>Crops</span></a>
-      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>VI</em><span>Scarcity</span></a>
-      <a href="#how-it-works" data-rail-sec="how-it-works"><em>VII</em><span>Schedule</span></a>
-      <a href="#who-its-for" data-rail-sec="who-its-for"><em>VIII</em><span>Portals</span></a>
+      <a href="#blueprint-system" data-rail-sec="blueprint-system"><em>IV</em><span>Blueprint</span></a>
+      <a href="#irrigation-sim" data-rail-sec="irrigation-sim"><em>V</em><span>Network</span></a>
+      <a href="#farmers-day" data-rail-sec="farmers-day"><em>VI</em><span>Farmer</span></a>
+      <a href="#command-centre" data-rail-sec="command-centre"><em>VII</em><span>Command</span></a>
+      <a href="#ecosystem-net" data-rail-sec="ecosystem-net"><em>VIII</em><span>Ecosystem</span></a>
+      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>IX</em><span>Fairness</span></a>
+      <a href="#auth-card" data-rail-sec="auth-card"><em>X</em><span>Sign in</span></a>
     </nav>
     <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
       <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -2158,5 +2456,7 @@
   </div>
   <script src="/app.js?v=33"></script>
   <script src="/experience.js?v=36"></script>
+  <script src="/sun-to-soil.js?v=41"></script>
+  <script type="module" src="/hero-field-3d.js?v=41"></script>
 </body>
 </html>

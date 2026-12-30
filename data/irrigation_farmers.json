@@ -7,7 +7,7 @@
     "area_acres": 0.05,
     "planting_date": "2026-10-07",
     "current_date": "2026-11-06",
-    "crop_age_days": 83,
+    "crop_age_days": 84,
     "crop_coefficient": 1.0625,
     "last_soil_moisture": 75,
     "total_allocated_litres": 4167.008745854536,
@@ -23,7 +23,7 @@
         "crop": "Rice (Paddy)",
         "area_acres": 0.05,
         "sowing_date": "2026-10-07",
-        "crop_age_days": 83,
+        "crop_age_days": 84,
         "soil_type": "Clay Loam",
         "notes": "Initial cultivated parcel"
       }
@@ -37,7 +37,7 @@
     "area_acres": 0.07,
     "planting_date": "2026-10-27",
     "current_date": "2026-11-06",
-    "crop_age_days": 63,
+    "crop_age_days": 64,
     "crop_coefficient": 0.3,
     "last_soil_moisture": 71.02,
     "total_allocated_litres": 1102.991254145464,
@@ -53,7 +53,7 @@
         "crop": "Pearl millet (Cumbu)",
         "area_acres": 0.07,
         "sowing_date": "2026-10-27",
-        "crop_age_days": 63,
+        "crop_age_days": 64,
         "soil_type": "Clay Loam",
         "notes": "Initial cultivated parcel"
       }
