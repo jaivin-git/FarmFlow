@@ -1,14 +1,78 @@
 /* ==========================================================================
-   FARMFLOW — 3D CAMERA JOURNEY & SPATIAL TRANSITIONS (v42)
-   Pinned 7-stage WebGL camera viewport · World-projected callout pin
-   2D/3D isometric simulator view toggle · Perspective-to-flat reveals
+   FARMFLOW — SINGLE PERSISTENT 3D WORLD & SPATIAL TRANSITIONS (v44)
+   1 fixed WebGL canvas spanning Hero -> Pinned 355vh 7-Stage Camera Journey
+   Opaque content bands cleanly sit at z-index: 5; zero WebGL context switch!
    ========================================================================== */
 
-/* ---------- 1. CENTERPIECE PINNED 3D CAMERA JOURNEY ---------- */
+/* ---------- 1. SINGLE PERSISTENT WEBGL LAYER ---------- */
+.ff-persistent-world {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: clip-path, opacity;
+}
+
+.ff-persistent-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ff-persistent-world.is-fallback {
+  display: none !important;
+}
+
+/* Keep Hero foreground HUD & notch strictly above persistent WebGL layer (z:2) */
+.ff-hero-farma .ff-hero-bg { z-index: 0; }
+.ff-hero-farma .ff-farma-hud-layer,
+.ff-hero-farma .ff-hero-hud,
+.ff-hero-farma .ff-farma-bottom,
+.ff-hero-farma .ff-solix-notch,
+.ff-hero-farma .ff-hero-3d-tag {
+  z-index: 4;
+}
+
+/* Opaque editorial & product sections cleanly pass IN FRONT of persistent canvas */
+.ff-farma-pillars,
+#live-microgrid,
+#login-page .ff-marquee,
+#login-page .ff-auto-slab-band,
+#login-page .ff-section,
+#login-page .ff-contour-bridge,
+#login-page .ff-blueprint-band,
+#login-page .ff-band-dark,
+#login-page .ff-formula-bridge,
+#login-page .ff-sim-band,
+#login-page .ff-paper-band,
+#login-page .ff-cmd-band,
+#login-page .ff-eco-band,
+#login-page .ff-manifesto,
+#login-page .ff-canal-bridge,
+#login-page .ff-day-bridge,
+#login-page .ff-farma-audiences,
+#login-page .ff-portal-bridge-wrap,
+#login-page .ff-band-sage,
+#login-page .ff-band-kpi,
+#login-page .ff-closing-stage,
+#login-page .ff-footer {
+  position: relative;
+  z-index: 5;
+}
+
+/* Keep floating controls & chapter rail strictly above all sections */
+#ff-chapter-rail,
+#ff-back-top,
+.ff-waterline-spine {
+  z-index: 45;
+}
+
+/* ---------- 2. PINNED 355vh 7-STAGE CAMERA JOURNEY HUD ---------- */
 .ff-wj-section {
   position: relative;
   width: 100%;
-  background: #0b170d;
+  background: transparent;
   color: #f0f5ea;
   border-top: 1px solid rgba(215, 243, 157, 0.14);
   border-bottom: 1px solid rgba(105, 199, 192, 0.18);
@@ -17,6 +81,7 @@
 
 .ff-wj-stage {
   position: relative;
+  z-index: 4;
   width: 100%;
   height: 100vh;
   min-height: 620px;
@@ -25,22 +90,17 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  background: #0b170d;
+  background: transparent;
+  pointer-events: none;
 }
 
-.ff-wj-canvas-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+.ff-wj-stage button,
+.ff-wj-stage a,
+.ff-wj-card {
+  pointer-events: auto;
 }
 
-.ff-wj-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Fallback backdrop if WebGL unavailable or reduced-motion */
+/* Fallback real-photo layer shown ONLY if WebGL fails or reduced-motion */
 .ff-wj-fallback-img {
   display: none;
   position: absolute;
@@ -49,9 +109,12 @@
   height: 100%;
   object-fit: cover;
   filter: brightness(0.42) saturate(0.88);
+  z-index: 0;
 }
 
-.ff-wj-stage.wj-fallback .ff-wj-canvas { display: none; }
+.ff-wj-stage.wj-fallback {
+  background: #0b170d;
+}
 .ff-wj-stage.wj-fallback .ff-wj-fallback-img { display: block; }
 
 /* Subtle vignette ensuring editorial copy stays razor-sharp */
@@ -61,11 +124,11 @@
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(8, 17, 10, 0.72) 0%, transparent 24%, transparent 56%, rgba(8, 17, 10, 0.88) 100%),
-    linear-gradient(90deg, rgba(8, 17, 10, 0.72) 0%, transparent 46%, transparent 100%);
+    linear-gradient(180deg, rgba(8, 17, 10, 0.62) 0%, transparent 22%, transparent 60%, rgba(8, 17, 10, 0.80) 100%),
+    linear-gradient(90deg, rgba(8, 17, 10, 0.64) 0%, transparent 44%, transparent 100%);
 }
 
-/* World-projected Plot N3 floating pin */
+/* World-projected Plot N3 floating pin (live synced!) */
 .ff-wj-pin {
   position: absolute;
   top: 0;
@@ -101,12 +164,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.ff-wj-top-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .ff-wj-pill {
@@ -151,13 +208,20 @@
   margin: 0 auto;
   padding: 0 36px 34px;
   display: grid;
-  grid-template-columns: minmax(0, 520px) 1fr;
+  grid-template-columns: minmax(0, 500px) 1fr;
   gap: 24px;
   align-items: end;
 }
 
+@media (min-width: 1280px) {
+  .ff-wj-bottom {
+    padding-left: 162px;
+    padding-right: 40px;
+  }
+}
+
 .ff-wj-card {
-  background: rgba(11, 23, 13, 0.88);
+  background: rgba(11, 23, 13, 0.90);
   border: 1px solid rgba(215, 243, 157, 0.24);
   border-radius: 16px;
   padding: 22px 24px;
@@ -193,10 +257,16 @@
   text-transform: uppercase;
 }
 
+.ff-wj-section .pin-spacer {
+  position: relative;
+  z-index: 4;
+}
+
 .ff-wj-metric strong {
   font-family: var(--font-mono);
   font-size: 0.86rem;
   color: #8ee0be;
+  white-space: nowrap;
 }
 
 .ff-wj-card h2 {
@@ -244,7 +314,6 @@
   text-align: right;
 }
 
-/* Right-hand interactive 7-stage dot rail */
 .ff-wj-rail {
   display: flex;
   flex-wrap: wrap;
@@ -285,7 +354,7 @@
   font-weight: 700;
 }
 
-/* ---------- 2. 2D / 3D ISOMETRIC TOGGLE IN #irrigation-sim ---------- */
+/* ---------- 3. 2D / 3D ISOMETRIC TOGGLE IN #irrigation-sim ---------- */
 .ff-sim-actions {
   display: flex;
   flex-wrap: wrap;
@@ -337,20 +406,13 @@
   filter: drop-shadow(0 12px 14px rgba(215, 243, 157, 0.25));
 }
 
-/* ---------- 3. SPATIAL PERSPECTIVE-TO-FLAT WRAPPER ---------- */
+/* ---------- 4. SPATIAL PERSPECTIVE-TO-FLAT REVEALS ---------- */
 .ff-spatial-target {
   transform-origin: center top;
   will-change: transform, opacity;
 }
 
-@media (min-width: 1280px) {
-  .ff-wj-bottom {
-    padding-left: 162px;
-    padding-right: 40px;
-  }
-}
-
-/* ---------- 4. MOBILE / TABLET NON-PINNED MODE ---------- */
+/* ---------- 5. MOBILE / TABLET NON-PINNED MODE (<1024px) ---------- */
 @media (max-width: 1023px) {
   .ff-wj-stage {
     height: 620px;

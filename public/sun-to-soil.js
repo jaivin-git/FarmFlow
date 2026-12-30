@@ -118,7 +118,9 @@
   function emitValveSync() {
     const states = {};
     Object.entries(SIM_PLOTS).forEach(([k, v]) => { states[k] = v.open; });
-    window.dispatchEvent(new CustomEvent('ff:valve-change', { detail: { states, selected: selectedSimPlot } }));
+    const openCount = Object.values(SIM_PLOTS).filter(p => p.open).length;
+    window.__ffSimState = { plots: SIM_PLOTS, openCount, selected: selectedSimPlot };
+    window.dispatchEvent(new CustomEvent('ff:valve-change', { detail: { states, plots: SIM_PLOTS, openCount, selected: selectedSimPlot } }));
   }
 
   function appendCmdLog(msg, tone = '') {
@@ -308,6 +310,7 @@
     wrapFairnessSplitFlap();
     window.selectBlueprintStep(0);
     renderSimUI();
+    emitValveSync();
     window.selectFarmerDayField('rice');
     appendCmdLog('Command Centre preview synced with 6-plot simulator (illustrative data).');
   }

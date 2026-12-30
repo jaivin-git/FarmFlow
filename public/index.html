@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="/styles.css?v=31"/>
   <link rel="stylesheet" href="/experience.css?v=39"/>
   <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
-  <link rel="stylesheet" href="/spatial-transitions.css?v=43"/>
+  <link rel="stylesheet" href="/spatial-transitions.css?v=45"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -47,6 +47,9 @@
   </div>
   <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
   <div class="page active" id="login-page">
+    <div class="ff-persistent-world" id="ff-persistent-world" aria-hidden="true">
+      <canvas id="ff-persistent-canvas" class="ff-persistent-canvas"></canvas>
+    </div>
     <div class="ff-waterline-top" aria-hidden="true"><i id="ff-waterline-top-fill"></i></div>
     <div class="ff-waterline-spine" id="ff-waterline-spine" aria-hidden="true"><i id="ff-waterline-spine-fill"></i></div>
     <header class="ff-nav" id="ff-top-nav">
@@ -132,9 +135,6 @@
           <div class="ff-hero-scrim ff-farma-scrim"></div>
           <div class="ff-hero-sunbloom"></div>
           <canvas id="ff-hero-dew-canvas" class="ff-hero-dew-canvas" aria-hidden="true"></canvas>
-        </div>
-        <div class="ff-hero-3d-wrap" id="ff-hero-3d-wrap" aria-hidden="true">
-          <canvas id="ff-hero-3d-canvas" class="ff-hero-3d-canvas"></canvas>
         </div>
         <a href="#irrigation-sim" class="ff-hero-3d-tag" aria-label="Jump to interactive 6-plot irrigation simulator">
           <i aria-hidden="true"></i>
@@ -292,11 +292,8 @@
 
     <section class="ff-wj-section" id="farm-world-journey" aria-label="Scroll-controlled 3D camera journey through FarmFlow">
       <div class="ff-wj-stage" id="ff-wj-stage">
-        <div class="ff-wj-canvas-wrap" aria-hidden="true">
-          <canvas id="ff-wj-canvas" class="ff-wj-canvas"></canvas>
-          <img src="/images/canal-aerial-network.jpg?v=31" alt="" class="ff-wj-fallback-img" loading="eager" decoding="async"/>
-          <div class="ff-wj-vignette"></div>
-        </div>
+        <img src="/images/canal-aerial-network.jpg?v=31" alt="" class="ff-wj-fallback-img" loading="eager" decoding="async"/>
+        <div class="ff-wj-vignette" aria-hidden="true"></div>
 
         <div class="ff-wj-pin" id="ff-wj-pin" aria-hidden="true">
           <strong>N3 · Maize</strong> &nbsp;Tail-End &middot; Protected &middot; 58%
@@ -2513,9 +2510,8 @@
   </div>
   <script src="/app.js?v=33"></script>
   <script src="/experience.js?v=36"></script>
-  <script src="/sun-to-soil.js?v=41"></script>
-  <script src="/spatial-transitions.js?v=42"></script>
-  <script type="module" src="/hero-field-3d.js?v=43"></script>
-  <script type="module" src="/world-journey-3d.js?v=43"></script>
+  <script src="/sun-to-soil.js?v=44"></script>
+  <script src="/spatial-transitions.js?v=44"></script>
+  <script type="module" src="/farm-world-controller.js?v=44"></script>
 </body>
 </html>
