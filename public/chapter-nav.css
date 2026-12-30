@@ -1,0 +1,499 @@
+/* ==========================================================================
+   FARMFLOW — TWO-STATE WATERLINE CHAPTER RAIL & MOBILE SHEET (v46)
+   Desktop >=1024px: 48px slim Waterline rail -> expands smoothly on hover/focus
+   Mobile/Tablet <1024px: Floating bottom-left pill -> accessible bottom sheet
+   Translucent Cypress veils reveal the single persistent 3D world continuously!
+   ========================================================================== */
+
+/* ---------- 1. CONTINUOUS 3D AMBIENT VEILS ON DARK BANDS ---------- */
+/* Light parchment editorial bands stay 100% opaque so dark typography is razor sharp;
+   dark Cypress technical bands become translucent on desktop (>=1024px) so the single
+   persistent 3D farm world (z:2) breathes subtly behind them! */
+#login-page .ff-section,
+#login-page .ff-formula-bridge,
+#login-page .ff-canal-bridge,
+#login-page .ff-day-bridge,
+#login-page .ff-portal-bridge-wrap,
+#login-page .ff-contour-bridge {
+  background-color: var(--bg, #f1f6e6);
+}
+
+#login-page > .ff-section {
+  width: 100%;
+  max-width: none;
+  padding-left: max(28px, calc((100% - 1124px) / 2));
+  padding-right: max(28px, calc((100% - 1124px) / 2));
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  #login-page > .ff-section {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+[data-theme="dark"] #login-page .ff-section,
+[data-theme="dark"] #login-page .ff-formula-bridge,
+[data-theme="dark"] #login-page .ff-canal-bridge,
+[data-theme="dark"] #login-page .ff-day-bridge,
+[data-theme="dark"] #login-page .ff-portal-bridge-wrap,
+[data-theme="dark"] #login-page .ff-contour-bridge {
+  background-color: var(--bg, #0e1410);
+}
+
+@media (min-width: 1024px) {
+  #login-page .ff-auto-slab-band {
+    background: rgba(11, 23, 13, 0.84) !important;
+  }
+
+  #login-page .ff-blueprint-band {
+    background-color: rgba(11, 26, 15, 0.82) !important;
+  }
+
+  #login-page .ff-band-dark {
+    background: rgba(11, 25, 14, 0.84) !important;
+  }
+
+  #login-page .ff-sim-band {
+    background: rgba(13, 30, 20, 0.80) !important;
+  }
+
+  #login-page .ff-cmd-band {
+    background: rgba(9, 19, 11, 0.82) !important;
+  }
+
+  #login-page .ff-manifesto {
+    background: rgba(12, 26, 14, 0.84) !important;
+  }
+
+  #login-page .ff-band-kpi {
+    background: rgba(14, 32, 16, 0.84) !important;
+  }
+}
+
+/* Give desktop journey card even more breathing room with slim 48px rail */
+@media (min-width: 1024px) {
+  .ff-wj-bottom {
+    padding-left: 88px !important;
+    padding-right: 40px !important;
+  }
+}
+
+/* Slightly darker backing on light bands inside #login-page when dark theme active */
+#login-page .ff-section.ff-band-sage,
+#login-page .ff-band-sage {
+  background-color: #e6eed6;
+}
+
+[data-theme="dark"] #login-page .ff-band-sage {
+  background-color: #131c14;
+}
+.ff-vrail {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  bottom: auto !important;
+  transform: translateY(-50%);
+  z-index: 60;
+  width: 48px;
+  padding: 12px 6px 10px;
+  border-radius: 16px;
+  background: rgba(244, 247, 234, 0.86);
+  border: 1px solid rgba(35, 72, 32, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 38px rgba(10, 22, 9, 0.12);
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition:
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms var(--ease),
+    background-color 240ms var(--ease),
+    border-color 240ms var(--ease),
+    box-shadow 260ms var(--ease);
+}
+
+.ff-vrail.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ff-vrail.on-dark,
+[data-theme="dark"] .ff-vrail {
+  background: rgba(10, 20, 12, 0.86);
+  border-color: rgba(215, 243, 157, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.ff-vrail:hover,
+.ff-vrail:focus-within,
+.ff-vrail.expanded {
+  width: 258px;
+  padding-right: 12px;
+  box-shadow: 0 24px 56px rgba(10, 22, 9, 0.22);
+}
+
+.ff-vrail.on-dark:hover,
+.ff-vrail.on-dark:focus-within,
+.ff-vrail.on-dark.expanded {
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56);
+}
+
+/* Replace legacy slim left spine — Waterline now lives inside .ff-vrail! */
+#ff-waterline-spine { display: none !important; }
+
+/* Internal connecting FarmFlow Waterline track */
+.ff-vr-track {
+  position: absolute;
+  left: 23px;
+  top: 22px;
+  bottom: 42px;
+  width: 2px;
+  border-radius: 99px;
+  background: rgba(35, 72, 32, 0.16);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ff-vrail.on-dark .ff-vr-track,
+[data-theme="dark"] .ff-vrail .ff-vr-track {
+  background: rgba(215, 243, 157, 0.16);
+}
+
+.ff-vr-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(180deg, #d49a45 0%, #4ea885 38%, #69a9c7 72%, #d7f39d 100%);
+}
+
+/* Chapter link items */
+.ff-vr-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #3a5236;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.ff-vrail.on-dark .ff-vr-item,
+[data-theme="dark"] .ff-vrail .ff-vr-item {
+  color: #c2d4be;
+}
+
+.ff-vr-item:hover,
+.ff-vr-item:focus-visible {
+  background: rgba(35, 72, 32, 0.08);
+  outline: none;
+}
+
+.ff-vrail.on-dark .ff-vr-item:hover,
+.ff-vrail.on-dark .ff-vr-item:focus-visible {
+  background: rgba(215, 243, 157, 0.10);
+}
+
+.ff-vr-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #4ea885;
+}
+
+.ff-vr-node {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 22px;
+}
+
+.ff-vr-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(58, 82, 54, 0.42);
+  border: 1.5px solid transparent;
+  transition: transform 220ms var(--ease), background-color 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+.ff-vrail.on-dark .ff-vr-dot,
+[data-theme="dark"] .ff-vrail .ff-vr-dot {
+  background: rgba(200, 218, 196, 0.38);
+}
+
+.ff-vr-item.viewed .ff-vr-dot {
+  background: #4ea885;
+}
+
+.ff-vr-item.active .ff-vr-dot {
+  background: #234820;
+  transform: scale(1.38);
+  box-shadow: 0 0 0 4px rgba(78, 168, 133, 0.28);
+}
+
+.ff-vrail.on-dark .ff-vr-item.active .ff-vr-dot,
+[data-theme="dark"] .ff-vrail .ff-vr-item.active .ff-vr-dot {
+  background: #d7f39d;
+  box-shadow: 0 0 0 4px rgba(215, 243, 157, 0.26);
+}
+
+.ff-vr-copy {
+  opacity: 0;
+  transform: translateX(-6px);
+  overflow: hidden;
+  transition: opacity 200ms var(--ease), transform 220ms var(--ease);
+  pointer-events: none;
+}
+
+.ff-vrail:hover .ff-vr-copy,
+.ff-vrail:focus-within .ff-vr-copy,
+.ff-vrail.expanded .ff-vr-copy {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ff-vr-copy-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ff-vr-num {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: #5b7556;
+}
+
+.ff-vrail.on-dark .ff-vr-num,
+[data-theme="dark"] .ff-vrail .ff-vr-num {
+  color: #9cb698;
+}
+
+.ff-vr-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.ff-vr-item.active .ff-vr-title {
+  color: #163014;
+}
+
+.ff-vrail.on-dark .ff-vr-item.active .ff-vr-title,
+[data-theme="dark"] .ff-vrail .ff-vr-item.active .ff-vr-title {
+  color: #d7f39d;
+}
+
+.ff-vr-sub {
+  display: block;
+  font-size: 0.64rem;
+  color: #60735c;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ff-vrail.on-dark .ff-vr-sub,
+[data-theme="dark"] .ff-vrail .ff-vr-sub {
+  color: #96ad93;
+}
+
+/* Compact progress counter at rail bottom */
+.ff-vr-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(35, 72, 32, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.60rem;
+  color: #234820;
+  white-space: nowrap;
+}
+
+.ff-vrail.on-dark .ff-vr-foot,
+[data-theme="dark"] .ff-vrail .ff-vr-foot {
+  border-top-color: rgba(215, 243, 157, 0.16);
+  color: #d7f39d;
+}
+
+.ff-vr-foot-label {
+  opacity: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 200ms var(--ease);
+}
+
+.ff-vrail:hover .ff-vr-foot-label,
+.ff-vrail:focus-within .ff-vr-foot-label,
+.ff-vrail.expanded .ff-vr-foot-label {
+  opacity: 0.85;
+}
+
+/* ---------- 2. MOBILE & TABLET FLOATING PILL & BOTTOM SHEET (<1024px) ---------- */
+.ff-mob-chap-pill {
+  display: none;
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 65;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 82px);
+  padding: 9px 14px;
+  border-radius: 9999px;
+  background: rgba(14, 28, 16, 0.92);
+  border: 1px solid rgba(215, 243, 157, 0.30);
+  color: #eef5ea;
+  font-size: 0.74rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.ff-mob-chap-pill .mono {
+  color: #d7f39d;
+  font-size: 0.68rem;
+}
+
+.ff-mob-chap-pill span.lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ff-mob-chap-pill i.prog {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #d49a45, #4ea885, #69a9c7, #d7f39d);
+}
+
+.ff-mob-chap-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(7, 14, 8, 0.54);
+  backdrop-filter: blur(4px);
+}
+
+.ff-mob-chap-backdrop.open { display: block; }
+
+.ff-mob-chap-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 75;
+  max-height: 76vh;
+  overflow-y: auto;
+  padding: 18px 16px 20px;
+  border-radius: 20px;
+  background: #0e1e11;
+  border: 1px solid rgba(215, 243, 157, 0.24);
+  color: #eef5ea;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.52);
+  transform: translateY(115%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ff-mob-chap-sheet.open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ff-mcs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ff-mcs-head strong { font-size: 0.92rem; color: #ffffff; }
+.ff-mcs-close {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #d7f39d;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ff-mcs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.ff-mcs-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: #d6e4d2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ff-mcs-btn.active {
+  background: rgba(215, 243, 157, 0.14);
+  border-color: rgba(215, 243, 157, 0.45);
+  color: #ffffff;
+}
+
+.ff-mcs-btn small { color: #9ab399; font-size: 0.7rem; display: block; }
+.ff-mcs-btn b.num { font-family: var(--font-mono); font-size: 0.68rem; color: #d7f39d; margin-right: 8px; }
+
+/* Breakpoints */
+@media (max-width: 1023px) {
+  .ff-vrail { display: none !important; }
+  .ff-mob-chap-pill { display: inline-flex; }
+}
+
+@media (min-width: 1024px) {
+  .ff-mob-chap-pill,
+  .ff-mob-chap-sheet,
+  .ff-mob-chap-backdrop {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-vrail, .ff-vr-copy, .ff-mob-chap-sheet { transition: none !important; }
+}

@@ -336,6 +336,7 @@
 
   /* ---------- 6. Fixed Roman Chapter Rail ---------- */
   function initChapterRail() {
+    if (window.__ffNewChapterNav) return;
     const rail = document.getElementById('ff-chapter-rail');
     if (!rail) return;
     const links = Array.from(rail.querySelectorAll('a[data-rail-sec]'));

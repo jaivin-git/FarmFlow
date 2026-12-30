@@ -1,9 +1,11 @@
 /* ==========================================================================
-   FARMFLOW — SINGLE PERSISTENT 3D WORLD CONTROLLER (v44)
+   FARMFLOW — ONE CONTINUOUS PERSISTENT 3D WORLD CONTROLLER (v46)
    ONE WebGLRenderer · ONE Scene · ONE Camera · ONE buildFarmWorld() · ONE rAF
-   Drives BOTH the Hero sunlit isometric diorama AND the pinned 355vh 7-stage
-   camera journey (desktop >=1024px) + compact tap-through storyboard (<1024px)
-   with live ff:valve-change state consistency & zero WebGL context switches!
+   Continuously spans:
+     1. Hero sunlit diorama (clearAlpha: 0.0, rounded frame clip)
+     2. Pinned 355vh 7-stage spline flight (#farm-world-journey, alpha: 1.0)
+     3. Continuous ambient evolving backdrop across Chapters 02–11 behind
+        translucent dark Cypress bands — zero resets, zero second canvas!
    ========================================================================== */
 
 import * as THREE from '/vendor/three/three.module.js';
@@ -75,13 +77,23 @@ const STAGES = [
   }
 ];
 
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
+// Ambient camera choreography mapped directly to all 11 landing chapters
+const AMBIENT_CHAPTER_POSES = {
+  'main-landing-content': { cam: [8.6, 6.4, 11.2], target: [-0.25, -0.25, 0.0], solar: 0.8, pump: 0.8, bp: 0.18, focus: null },
+  'the-story':            { cam: [4.2, 4.4, 7.6], target: [0.4, 0.0, 0.0], solar: 0.45, pump: 0.55, bp: 0.1, focus: null },
+  'blueprint-system':     { cam: [-2.2, 3.8, 6.2], target: [-3.2, 0.2, 0.6], solar: 0.95, pump: 0.75, bp: 0.45, focus: null },
+  'irrigation-sim':       { cam: [1.2, 5.2, 7.4], target: [0.5, 0.0, 0.0], solar: 0.65, pump: 0.92, bp: 0.35, focus: null },
+  'farmers-day':          { cam: [4.6, 3.2, 4.8], target: [2.6, 0.1, -1.2], solar: 0.55, pump: 0.62, bp: 0.05, focus: 'N3' },
+  'command-centre':       { cam: [0.6, 10.2, 4.8], target: [0.0, -0.2, 0.0], solar: 0.75, pump: 0.88, bp: 0.88, focus: null },
+  'ecosystem-net':        { cam: [7.8, 5.8, 10.2], target: [0.0, 0.0, 0.0], solar: 0.7, pump: 0.8, bp: 0.35, focus: null },
+  'crop-science':         { cam: [4.2, 2.8, 3.8], target: [2.8, 0.2, -1.38], solar: 0.55, pump: 0.65, bp: 0.12, focus: 'N3' },
+  'fairness-demo':        { cam: [3.0, 5.4, 7.8], target: [0.5, 0.0, 0.0], solar: 0.5, pump: 0.6, bp: 0.22, focus: null },
+  'how-it-works':         { cam: [7.2, 6.0, 9.8], target: [0.0, 0.0, 0.0], solar: 0.72, pump: 0.7, bp: 0.14, focus: null },
+  'auth-card':            { cam: [9.0, 6.8, 11.8], target: [0.0, 0.1, 0.0], solar: 0.35, pump: 0.3, bp: 0.08, focus: null }
+};
 
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
-}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 (function initPersistentFarmWorld() {
   const host = document.getElementById('ff-persistent-world');
@@ -114,10 +126,9 @@ function clamp(v, min, max) {
   let contextLost = false;
   let webglAvailable = false;
 
-  // Shared simulated state reader (single source of truth from sun-to-soil.js!)
   function getSimSummary() {
     const s = window.__ffSimState;
-    if (!s || !s.plots) return { openCount: 5, n3Open: true, n3Moist: 58, closedNames: ['S2 Millet'] };
+    if (!s || !s.plots) return { openCount: 5, n3Open: true, n3Moist: 58, closedNames: ['S2 Pearl'] };
     const entries = Object.entries(s.plots);
     const openCount = entries.filter(([, p]) => p.open).length;
     const closedNames = entries.filter(([, p]) => !p.open).map(([id, p]) => `${id} ${p.crop.split(' ')[0]}`);
@@ -166,8 +177,7 @@ function clamp(v, min, max) {
   }
 
   function closestStageIdx(p) {
-    let best = 0;
-    let bestD = Infinity;
+    let best = 0; let bestD = Infinity;
     STAGES.forEach((s, i) => {
       const d = Math.abs(s.p - p);
       if (d < bestD) { bestD = d; best = i; }
@@ -198,38 +208,27 @@ function clamp(v, min, max) {
 
   applyHudStage(0, 0);
 
-  if (prefersReduced) {
-    activateFallback();
-    return;
-  }
+  if (prefersReduced) { activateFallback(); return; }
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: window.innerWidth >= 768,
-      powerPreference: 'high-performance'
+      canvas, alpha: true, antialias: window.innerWidth >= 768, powerPreference: 'high-performance'
     });
-  } catch {
-    activateFallback();
-    return;
-  }
+  } catch { activateFallback(); return; }
+
   webglAvailable = true;
   host.dataset.webglMode = 'single-persistent';
 
-  // Adaptive DPR capping for integrated GPUs & mobile
   const getDpr = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
   renderer.setPixelRatio(getDpr());
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const fog = new THREE.FogExp2(0x0d1c10, 0.0);
+  const fog = new THREE.FogExp2(0x0b170d, 0.0);
   scene.fog = fog;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-
-  // Unified dawn/noon/blueprint lighting
   scene.add(new THREE.HemisphereLight(0xf3f9df, 0x162d14, 1.18));
   const sun = new THREE.DirectionalLight(0xfff1c9, 1.62);
   sun.position.set(8, 13, 7);
@@ -238,11 +237,9 @@ function clamp(v, min, max) {
   rim.position.set(-7, 5, -5);
   scene.add(rim);
 
-  // ONE shared procedural farm world!
   const world = buildFarmWorld(THREE, { simplified: window.innerWidth < 768, translucentBase: false });
   scene.add(world.root);
 
-  // Initial sync from window.__ffSimState + live event listener
   if (window.__ffSimState?.plots) {
     const initialStates = {};
     Object.entries(window.__ffSimState.plots).forEach(([id, p]) => { initialStates[id] = p.open; });
@@ -254,12 +251,7 @@ function clamp(v, min, max) {
     refreshLiveLabels();
   });
 
-  // WebGL context loss / restore handling
-  canvas.addEventListener('webglcontextlost', e => {
-    e.preventDefault();
-    contextLost = true;
-    activateFallback();
-  });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); contextLost = true; activateFallback(); });
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false;
     host.classList.remove('is-fallback');
@@ -268,7 +260,6 @@ function clamp(v, min, max) {
     host.dataset.webglMode = 'single-persistent';
   });
 
-  // Single coherent Catmull-Rom spline camera path across all 7 waypoints
   const camCurve = new THREE.CatmullRomCurve3(STAGES.map(s => new THREE.Vector3(...s.cam)), false, 'catmullrom', 0.45);
   const tgtCurve = new THREE.CatmullRomCurve3(STAGES.map(s => new THREE.Vector3(...s.target)), false, 'catmullrom', 0.45);
 
@@ -284,7 +275,6 @@ function clamp(v, min, max) {
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('orientationchange', resize, { passive: true });
 
-  // ScrollTrigger pin on desktop (>=1024px) — 355vh exact refined duration!
   const setupScrollPin = () => {
     if (stInstance) { stInstance.kill(); stInstance = null; }
     if (!isDesktopPin() || !window.ScrollTrigger) {
@@ -300,20 +290,14 @@ function clamp(v, min, max) {
       scrub: 0.45,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: self => {
-        targetProgress = self.progress;
-      }
+      onUpdate: self => { targetProgress = self.progress; }
     });
   };
   setupScrollPin();
 
   let resizeTimer = 0;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(setupScrollPin, 200);
-  });
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(setupScrollPin, 200); });
 
-  // Subtle pointer parallax while in Hero
   let ptrX = 0; let ptrY = 0;
   const onPointer = e => {
     ptrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 1.05;
@@ -321,39 +305,31 @@ function clamp(v, min, max) {
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
 
-  // Reusable math objects (zero per-frame allocations!)
   const tmpCam = new THREE.Vector3();
   const tmpTgt = new THREE.Vector3();
-  const tmpHeroCam = new THREE.Vector3();
-  const tmpHeroTgt = new THREE.Vector3();
+  const tmpAmbCam = new THREE.Vector3();
+  const tmpAmbTgt = new THREE.Vector3();
+  const curLook = new THREE.Vector3(0, 0, 0);
   const tmpPinWorld = new THREE.Vector3(2.86, 0.72, -1.38);
   const tmpProj = new THREE.Vector3();
   const colWarmFog = new THREE.Color(0x0b170d);
   const colMapFog = new THREE.Color(0x0a1c20);
   const colBg = new THREE.Color(0x0b170d);
+  let curBp = 0;
 
   function sampleStageScalar(p, key) {
-    let prev = STAGES[0];
-    let next = STAGES[STAGES.length - 1];
+    let prev = STAGES[0]; let next = STAGES[STAGES.length - 1];
     for (let i = 0; i < STAGES.length - 1; i++) {
-      if (p >= STAGES[i].p && p <= STAGES[i + 1].p) {
-        prev = STAGES[i];
-        next = STAGES[i + 1];
-        break;
-      }
+      if (p >= STAGES[i].p && p <= STAGES[i + 1].p) { prev = STAGES[i]; next = STAGES[i + 1]; break; }
     }
     const span = Math.max(0.0001, next.p - prev.p);
-    const localT = clamp((p - prev.p) / span, 0, 1);
-    return lerp(prev[key], next[key], localT);
+    return lerp(prev[key], next[key], clamp((p - prev.p) / span, 0, 1));
   }
 
   function intersectArea(rect, vw, vh) {
-    const x1 = Math.max(0, rect.left);
-    const y1 = Math.max(0, rect.top);
-    const x2 = Math.min(vw, rect.right);
-    const y2 = Math.min(vh, rect.bottom);
-    if (x2 <= x1 || y2 <= y1) return 0;
-    return (x2 - x1) * (y2 - y1);
+    const x1 = Math.max(0, rect.left); const y1 = Math.max(0, rect.top);
+    const x2 = Math.min(vw, rect.right); const y2 = Math.min(vh, rect.bottom);
+    return (x2 <= x1 || y2 <= y1) ? 0 : (x2 - x1) * (y2 - y1);
   }
 
   function getHeroPose(w) {
@@ -386,26 +362,23 @@ function clamp(v, min, max) {
     const hArea = intersectArea(hr, vw, vh);
     const wArea = intersectArea(wr, vw, vh);
 
-    // Completely suspend rendering when neither Hero nor Journey is visible!
-    if (hArea === 0 && wArea === 0) {
+    // Three seamless states of ONE persistent world: Hero -> Journey -> Continuous Ambient!
+    let mode;
+    if (hArea > 0 && hArea >= wArea) mode = 'hero';
+    else if (wArea > 0) mode = 'journey';
+    else if (vw >= 1024) mode = 'ambient';
+    else {
+      // On narrow mobile, suspend off-screen for battery & smooth touch scrolling
       if (host.style.visibility !== 'hidden') host.style.visibility = 'hidden';
       return;
     }
+
     if (host.style.visibility !== 'visible') host.style.visibility = 'visible';
+    if (mode !== lastMode) { lastMode = mode; host.dataset.owner = mode; }
 
-    // Determine dominant owner (Hero rounded frame vs full-bleed Journey viewport)
-    const activeOwner = wArea >= hArea ? 'journey' : 'hero';
-    if (activeOwner !== lastMode) {
-      lastMode = activeOwner;
-      host.dataset.owner = activeOwner;
-    }
-
-    if (activeOwner === 'hero') {
-      // Clip strictly to Hero rounded frame bounds
-      const t = Math.max(0, hr.top);
-      const r = Math.max(0, vw - hr.right);
-      const b = Math.max(0, vh - hr.bottom);
-      const l = Math.max(0, hr.left);
+    if (mode === 'hero') {
+      const t = Math.max(0, hr.top); const r = Math.max(0, vw - hr.right);
+      const b = Math.max(0, vh - hr.bottom); const l = Math.max(0, hr.left);
       host.style.clipPath = `inset(${t.toFixed(1)}px ${r.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round 22px)`;
       host.style.opacity = vw < 640 ? '0.36' : (vw < 1024 ? '0.58' : '0.96');
 
@@ -416,26 +389,24 @@ function clamp(v, min, max) {
       world.root.position.set(hp.px, hp.py, hp.pz);
       world.root.rotation.y = hp.rot + Math.sin(elapsed * 0.35) * 0.028 + ptrX * 0.1 + heroExit * 0.18;
 
-      tmpHeroCam.set(hp.cx * (1 - heroExit * 0.22) + ptrX * 0.58, hp.cy * (1 - heroExit * 0.2) - ptrY * 0.34, hp.cz * (1 - heroExit * 0.25));
-      tmpHeroTgt.set(hp.tx, hp.ty, hp.tz);
-      camera.fov = 32;
-      camera.updateProjectionMatrix();
-      camera.position.lerp(tmpHeroCam, Math.min(1, dt * 8));
-      camera.lookAt(tmpHeroTgt);
+      tmpCam.set(hp.cx * (1 - heroExit * 0.22) + ptrX * 0.58, hp.cy * (1 - heroExit * 0.2) - ptrY * 0.34, hp.cz * (1 - heroExit * 0.25));
+      tmpTgt.set(hp.tx, hp.ty, hp.tz);
+      camera.fov = 32; camera.updateProjectionMatrix();
+      camera.position.lerp(tmpCam, Math.min(1, dt * 8));
+      curLook.lerp(tmpTgt, Math.min(1, dt * 8));
+      camera.lookAt(curLook);
 
+      curBp = lerp(curBp, 0, Math.min(1, dt * 6));
       world.setMainlineProgress(1);
-      world.setBlueprintMix(0);
+      world.setBlueprintMix(curBp);
       world.setFocusPlot(null);
       fog.density = 0;
       renderer.setClearColor(0x000000, 0);
 
-      const riseProgress = Math.min(1.4, elapsed / 0.85);
-      world.updateVisuals(elapsed, dt, { solarBoost: 0.45 + heroExit * 0.5, pumpBoost: 0.48 + heroExit * 0.45, riseProgress });
+      world.updateVisuals(elapsed, dt, { solarBoost: 0.45 + heroExit * 0.5, pumpBoost: 0.48 + heroExit * 0.45, riseProgress: Math.min(1.4, elapsed / 0.85) });
       if (elPin) elPin.classList.remove('visible');
-    } else {
-      // Journey owns the SAME persistent renderer — zero reset, zero flash!
-      const t = Math.max(0, wr.top);
-      const b = Math.max(0, vh - wr.bottom);
+    } else if (mode === 'journey') {
+      const t = Math.max(0, wr.top); const b = Math.max(0, vh - wr.bottom);
       host.style.clipPath = `inset(${t.toFixed(1)}px 0px ${b.toFixed(1)}px 0px round 0px)`;
       host.style.opacity = '1';
 
@@ -448,22 +419,22 @@ function clamp(v, min, max) {
 
       camCurve.getPoint(p, tmpCam);
       tgtCurve.getPoint(p, tmpTgt);
-      camera.fov = 36;
-      camera.updateProjectionMatrix();
+      camera.fov = 36; camera.updateProjectionMatrix();
       camera.position.copy(tmpCam);
-      camera.lookAt(tmpTgt);
+      curLook.copy(tmpTgt);
+      camera.lookAt(curLook);
 
       const solar = sampleStageScalar(p, 'solar');
       const pump = sampleStageScalar(p, 'pump');
       const mainline = sampleStageScalar(p, 'mainline');
-      const bp = sampleStageScalar(p, 'bp');
+      curBp = sampleStageScalar(p, 'bp');
       const sIdx = closestStageIdx(p);
 
       world.setMainlineProgress(mainline);
-      world.setBlueprintMix(bp);
+      world.setBlueprintMix(curBp);
       world.setFocusPlot(STAGES[sIdx].focus);
 
-      colBg.lerpColors(colWarmFog, colMapFog, bp * 0.85);
+      colBg.lerpColors(colWarmFog, colMapFog, curBp * 0.85);
       fog.color.copy(colBg);
       fog.density = 0.032;
       renderer.setClearColor(colBg, 1.0);
@@ -471,7 +442,6 @@ function clamp(v, min, max) {
       world.updateVisuals(elapsed, dt, { solarBoost: solar, pumpBoost: pump, riseProgress: 1 });
       applyHudStage(sIdx, p);
 
-      // Live screen-space pin on Plot N3 during Stage 05
       if (elPin) {
         const showPin = p >= 0.59 && p <= 0.77;
         if (showPin) {
@@ -484,6 +454,38 @@ function clamp(v, min, max) {
           elPin.classList.remove('visible');
         }
       }
+    } else {
+      // Continuous Ambient World drifting behind translucent dark Cypress bands (Ch 02–11)!
+      host.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      host.style.opacity = '1';
+
+      const activeId = window.__ffActiveChapter || 'auth-card';
+      const pose = AMBIENT_CHAPTER_POSES[activeId] || AMBIENT_CHAPTER_POSES['main-landing-content'];
+      const drift = Math.sin(elapsed * 0.25) * 0.35;
+
+      world.root.scale.setScalar(1.0);
+      world.root.position.set(0, 0, 0);
+      world.root.rotation.y = lerp(world.root.rotation.y, Math.sin(elapsed * 0.16) * 0.04, Math.min(1, dt * 3));
+
+      tmpAmbCam.set(pose.cam[0] + drift, pose.cam[1], pose.cam[2]);
+      tmpAmbTgt.set(pose.target[0], pose.target[1], pose.target[2]);
+      camera.fov = 36; camera.updateProjectionMatrix();
+      camera.position.lerp(tmpAmbCam, Math.min(1, dt * 2.2));
+      curLook.lerp(tmpAmbTgt, Math.min(1, dt * 2.4));
+      camera.lookAt(curLook);
+
+      curBp = lerp(curBp, pose.bp, Math.min(1, dt * 2.4));
+      world.setMainlineProgress(1);
+      world.setBlueprintMix(curBp);
+      world.setFocusPlot(pose.focus);
+
+      colBg.lerpColors(colWarmFog, colMapFog, curBp * 0.72);
+      fog.color.copy(colBg);
+      fog.density = 0.028;
+      renderer.setClearColor(colBg, 1.0);
+
+      world.updateVisuals(elapsed, dt, { solarBoost: pose.solar, pumpBoost: pose.pump, riseProgress: 1 });
+      if (elPin) elPin.classList.remove('visible');
     }
 
     renderer.render(scene, camera);

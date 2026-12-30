@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/experience.css?v=39"/>
   <link rel="stylesheet" href="/sun-to-soil.css?v=41"/>
   <link rel="stylesheet" href="/spatial-transitions.css?v=45"/>
+  <link rel="stylesheet" href="/chapter-nav.css?v=48"/>
   <script src="/chart.umd.min.js"></script>
   <script>
     if (typeof Chart === 'undefined') {
@@ -1590,18 +1591,26 @@
         <span>Photography: Wikimedia Commons (CC BY-SA 4.0) &middot; SMMIMAGES, Frank Schulenburg, iMahesh, Prabuddha Raj, Sustainable Intentions.</span>
       </div>
     </footer>
-    <nav class="ff-chapter-rail" id="ff-chapter-rail" aria-label="Landing page chapters">
-      <a href="#main-landing-content" data-rail-sec="main-landing-content"><em>I</em><span>Sun &amp; Grid</span></a>
-      <a href="#farm-world-journey" data-rail-sec="farm-world-journey"><em>II</em><span>Journey</span></a>
-      <a href="#ff-auto-slab" data-rail-sec="ff-auto-slab"><em>III</em><span>Cycle</span></a>
-      <a href="#the-story" data-rail-sec="the-story"><em>IV</em><span>Problem</span></a>
-      <a href="#blueprint-system" data-rail-sec="blueprint-system"><em>V</em><span>Blueprint</span></a>
-      <a href="#irrigation-sim" data-rail-sec="irrigation-sim"><em>VI</em><span>Network</span></a>
-      <a href="#farmers-day" data-rail-sec="farmers-day"><em>VII</em><span>Farmer</span></a>
-      <a href="#command-centre" data-rail-sec="command-centre"><em>VIII</em><span>Command</span></a>
-      <a href="#ecosystem-net" data-rail-sec="ecosystem-net"><em>IX</em><span>Ecosystem</span></a>
-      <a href="#fairness-demo" data-rail-sec="fairness-demo"><em>X</em><span>Fairness</span></a>
-      <a href="#auth-card" data-rail-sec="auth-card"><em>XI</em><span>Sign in</span></a>
+    <aside class="ff-vrail" id="ff-chapter-rail" aria-label="FarmFlow chapters navigation">
+      <div class="ff-vr-track" aria-hidden="true"><i id="ff-vr-track-fill"></i></div>
+      <div class="ff-vr-foot" aria-hidden="true">
+        <span id="ff-vr-count">01/11</span>
+        <span class="ff-vr-foot-label" id="ff-vr-foot-label">Overview</span>
+      </div>
+    </aside>
+    <button type="button" class="ff-mob-chap-pill" id="ff-mob-chap-pill" aria-expanded="false" aria-controls="ff-mob-chap-sheet" onclick="toggleMobileChapterSheet()">
+      <span class="mono" id="ff-mc-num">01 / 11</span>
+      <span class="lbl" id="ff-mc-title">Overview</span>
+      <span aria-hidden="true">&#9652;</span>
+      <i class="prog" id="ff-mc-prog" aria-hidden="true"></i>
+    </button>
+    <div class="ff-mob-chap-backdrop" id="ff-mob-chap-backdrop" onclick="toggleMobileChapterSheet(false)"></div>
+    <nav class="ff-mob-chap-sheet" id="ff-mob-chap-sheet" aria-label="Chapters index">
+      <div class="ff-mcs-head">
+        <strong>Explore FarmFlow (11 Chapters)</strong>
+        <button type="button" class="ff-mcs-close" aria-label="Close chapters menu" onclick="toggleMobileChapterSheet(false)">&times;</button>
+      </div>
+      <div class="ff-mcs-grid" id="ff-mcs-grid"></div>
     </nav>
     <button type="button" class="ff-back-top" id="ff-back-top" onclick="smoothScrollTop(event)" aria-label="Back to top" title="Back to top">
       <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -2509,9 +2518,10 @@
     </div>
   </div>
   <script src="/app.js?v=33"></script>
-  <script src="/experience.js?v=36"></script>
+  <script src="/experience.js?v=46"></script>
   <script src="/sun-to-soil.js?v=44"></script>
   <script src="/spatial-transitions.js?v=44"></script>
-  <script type="module" src="/farm-world-controller.js?v=44"></script>
+  <script src="/chapter-nav.js?v=46"></script>
+  <script type="module" src="/farm-world-controller.js?v=46"></script>
 </body>
 </html>
